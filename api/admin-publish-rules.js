@@ -72,6 +72,32 @@ service cloud.firestore {
       allow write: if false;
     }
 
+// تنبيه «حساب جديد» للأدمن: يُنشأ مرة واحدة عند أول إنشاء لملف
+    // المستخدم (وثيقة باسم uid نفسه) وفيه الاسم واسم المستخدم ووقت
+    // الإنشاء فقط — لا كلمة مرور ولا أي سر أبداً. لا قراءة ولا تعديل
+    // ولا حذف لأي مستخدم عادي؛ الأدمن يقرأ ويعلّم كمقروء عبر الخادم
+    // (api/admin-new-accounts.js) بعد التحقق من توكنه وقائمة الأدمن.
+    // اسم المستخدم يجب أن يطابق البريد الاصطناعي للحساب، أو فارغاً
+    // لحسابات Google، فلا تزوير تنبيه باسم غيرك.
+    match /adminNewAccountAlerts/{alertUid} {
+      allow read, update, delete: if false;
+      allow create: if signedIn()
+        && request.auth.uid == alertUid
+        && request.resource.data.keys().hasOnly(
+             ['uid', 'displayName', 'username', 'createdAt', 'read'])
+        && request.resource.data.uid == alertUid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.username is string
+        && request.resource.data.username.size() <= 30
+        && (request.resource.data.username == ''
+            || request.auth.token.email
+                 == request.resource.data.username + '@users.alhloo-chat.app')
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.read == false;
+    }
+
     // روابط دعوة «مشاركة حسابي»: رمز عشوائي طويل صالح 24 ساعة.
     // القراءة المفردة عامة لمن يحمل الرابط (فيه الاسم واسم المستخدم فقط،
     // بلا أي بيانات حساسة) حتى يرى الزائر صفحة الدعوة قبل إنشاء حسابه؛
