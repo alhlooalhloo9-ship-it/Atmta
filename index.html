@@ -2,12 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v30-icon5-wordmark-fast-home"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v31-fast-open-permissions"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
 *{box-sizing:border-box}
-html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{background:#0b3d2e}html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:linear-gradient(160deg,#dcefe5,#f4f8f5 55%);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);overflow:hidden}
 button,input{font:inherit}button{cursor:pointer;border:0;transition:transform .15s ease,background .2s ease,box-shadow .2s ease,color .2s ease}
 button:active{transform:scale(.96)}
@@ -23,8 +23,8 @@ button:active{transform:scale(.96)}
 .top small#topStatus{color:#bfe9d6;font-size:10.5px;background:rgba(255,255,255,.10);padding:4px 8px;border-radius:20px;white-space:nowrap}
 .screen{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 14px 18px;scrollbar-width:none}
 .screen::-webkit-scrollbar{display:none}
-.screen.active{display:block;animation:screenIn .32s ease both}
-@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.screen.active{display:block;animation:screenIn .18s ease both}
+@keyframes screenIn{from{opacity:0}to{opacity:1}}
 .welcome{padding:26px 4px 18px;text-align:center}
 .welcome .biglogo{width:72px;height:72px;margin:auto auto 13px;border-radius:30px 30px 30px 9px;background:linear-gradient(145deg,#37c58d,#0b3d2e);color:#fff;display:grid;place-items:center;font-size:44px;box-shadow:0 16px 34px rgba(11,61,46,.30);animation:floaty 3.2s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -61,12 +61,12 @@ button:active{transform:scale(.96)}
 .tab.active{background:linear-gradient(140deg,#12a273,#0b6b4d);color:#fff;box-shadow:0 6px 16px rgba(14,138,99,.30)}
 .quickrow{display:none;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
 .quickrow::-webkit-scrollbar{display:none}
-.quickrow.show{display:flex}
+.quickrow.show{display:flex;min-height:98px}
 .quick{flex:none;display:grid;justify-items:center;gap:6px;background:transparent;color:var(--ink);font-size:11px;font-weight:700;max-width:64px}
 .quick span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
 .quick .avatar{width:56px;height:56px;font-size:20px;border:2.5px solid #37c58d;padding:2px;background-clip:padding-box}
 .quick.add .avatar{background:#fff;color:#0e8a63;border:2px dashed #9fd8bf;font-size:24px}
-.person{display:flex;align-items:center;gap:11px;padding:11px 13px;margin:0 0 10px;background:#fff;border:1px solid rgba(227,238,232,.7);border-radius:22px;box-shadow:0 7px 20px rgba(11,61,46,.06);cursor:pointer;animation:cardIn .35s ease both;transition:transform .15s ease,box-shadow .2s ease}
+.person{display:flex;align-items:center;gap:11px;padding:11px 13px;margin:0 0 10px;background:#fff;border:1px solid rgba(227,238,232,.7);border-radius:22px;box-shadow:0 7px 20px rgba(11,61,46,.06);cursor:pointer;transition:transform .15s ease,box-shadow .2s ease}
 .person:hover{box-shadow:0 10px 26px rgba(11,61,46,.12)}
 .person:active{transform:scale(.98)}
 .panel .person{box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:12px 4px;animation:none}
@@ -238,6 +238,7 @@ body.selecting .bubble{margin-inline-start:16px}
 .call-act.end{background:#e5484d;width:72px;height:72px;font-size:28px}
 .call-act.accept{background:#12a273;width:72px;height:72px;font-size:28px}
 .call-act small{font-size:9px;font-weight:800}
+body.no-save img{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 @media (max-width:430px){.top{padding-left:12px;padding-right:12px}.brand{gap:8px}.logo{width:36px;height:36px;border-radius:13px 13px 13px 5px}.iconbtn{width:32px;height:32px;font-size:17px}#installBtn{padding:5px 8px}}
 @media (max-width:400px){.top small#topStatus{display:none}.brand small{font-size:10px}}
 </style>
@@ -300,7 +301,7 @@ body.selecting .bubble{margin-inline-start:16px}
 <div class="panel" id="changePasswordPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">تغيير كلمة المرور</div><label class="label" for="newPasswordInput">كلمة المرور الجديدة</label><div class="pw-wrap"><input id="newPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل، والأطول أفضل" autocomplete="new-password" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('newPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><button class="primary" type="button" onclick="changeOwnPassword()">تغيير كلمة المرور</button><div id="changePasswordStatus" class="notice" style="display:none"></div></div>
 <div class="panel" id="pushPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:6px">🔔 إشعارات المكالمات والرسائل</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">فعّلها حتى ترن المكالمة وتصل الرسائل حتى لو كان التطبيق مغلقاً. يحتاج إذن إشعارات من المتصفح، والأفضل تثبيت التطبيق على الشاشة الرئيسية وعدم حظر الإشعارات أو تقييد البطارية عنه.</div><button class="primary" id="pushEnableBtn" type="button" onclick="enablePush()">تفعيل الإشعارات على هذا الجهاز</button><div id="pushStatus" class="notice" style="display:none"></div></div>
 <div class="panel" id="adminPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:6px">لوحة دعم الأدمن</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:12px">الأقسام مرتبة في مجلدات: اضغط عنوان المجلد لفتحه أو إغلاقه حتى لا تتراكم الطبقات.</div><details class="admin-folder" id="folderNewAccounts" open><summary>🆕 حسابات جديدة <span id="newAccountsBadge" style="display:none;background:#c0392b;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px"></span></summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">يظهر هنا كل حساب يُنشأ لأول مرة (الاسم و@username ووقت الإنشاء وموقع التسجيل التقريبي — الدولة والمدينة من عنوان الاتصال دون GPS، وVPN قد يغيّره — لا كلمة مرور أبداً). إذا نسي مستخدم كلمة سره أعد تعيينها له بكلمة مؤقتة من مجلد «إعادة تعيين كلمة المرور».</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="button" style="flex:1" onclick="loadNewAccounts()">تحديث الحسابات الجديدة</button><button class="primary" type="button" style="flex:1" onclick="markAllNewAccountsRead()">تعليم الكل كمقروء</button></div><div id="newAccountsList" style="margin-top:12px"></div></div></details><details class="admin-folder" id="folderAdminUsers" open><summary>👥 المستخدمون وصلاحيات الأدمن <span class="admin-count" id="adminUsersCount" style="display:none"></span></summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">كل إجراء خطير يطلب تأكيداً قبل التنفيذ ويُسجَّل في سجل الأدمن. جرّب أولاً على الحساب التجريبي. موقع التسجيل تقريبي (دولة/مدينة من عنوان الاتصال، وVPN قد يغيّره) والحسابات القديمة تظهر «غير معروف».</div><input id="adminUserSearch" class="field" placeholder="ابحث بالاسم أو @username" style="margin-bottom:10px" oninput="renderAdminUsers()"><button class="primary" type="button" onclick="loadAdminUsers()">تحديث قائمة المستخدمين</button><div id="adminUsersList" style="margin-top:12px"></div></div></details><details class="admin-folder" id="folderResetPassword"><summary>🔑 إعادة تعيين كلمة المرور</summary><div class="admin-folder-body"><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: mohammad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button></div></details><details class="admin-folder" id="folderServerSettings"><summary>⚙️ إعدادات الخادم (القواعد والإشعارات)</summary><div class="admin-folder-body"><div style="font-weight:800;font-size:14px;margin-bottom:6px">قواعد قاعدة البيانات</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">ينشر قواعد الأمان الحالية مباشرة دون فتح Firebase Console. اضغطه مرة واحدة بعد كل تحديث يطلب نشر القواعد.</div><button class="primary" id="adminPublishRulesBtn" type="button" onclick="adminPublishRules()">نشر قواعد قاعدة البيانات</button><div style="border-top:1px solid #dcebe4;margin:16px 0 12px"></div><div style="font-weight:800;font-size:14px;margin-bottom:6px">مفتاح إشعارات الويب (VAPID)</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">مرة واحدة: من Firebase Console ← إعدادات المشروع ← Cloud Messaging ← Web Push certificates ← Generate key pair، والصق المفتاح العام هنا واحفظه. بدونه لا تعمل إشعارات التطبيق المغلق.</div><label class="label" for="adminVapidInput">المفتاح العام VAPID</label><input id="adminVapidInput" class="field" placeholder="الصق المفتاح العام هنا" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><button class="primary" id="adminVapidBtn" type="button" onclick="adminSaveVapid()">حفظ مفتاح الإشعارات</button></div></details><div id="adminStatus" class="notice" style="display:none"></div></div>
-<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>عند إنشاء الحساب يُحفظ موقع تسجيل تقريبي (الدولة والمدينة من عنوان الاتصال، دون GPS) يراه مشرف التطبيق فقط، ولا يراه المستخدمون الآخرون.</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p id="aboutText">راسلني 📨 · إصدار الويب 30 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
+<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>عند إنشاء الحساب يُحفظ موقع تسجيل تقريبي (الدولة والمدينة من عنوان الاتصال، دون GPS) يراه مشرف التطبيق فقط، ولا يراه المستخدمون الآخرون.</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p id="aboutText">راسلني 📨 · إصدار الويب 31 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
 </section>
 <section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">محمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div><div class="sp"></div><button class="callbtn" type="button" aria-label="مكالمة صوتية" title="مكالمة صوتية" onclick="startCall('audio')">📞</button><button class="callbtn" type="button" aria-label="مكالمة فيديو" title="مكالمة فيديو" onclick="startCall('video')">🎥</button><button class="chatmenu" type="button" aria-label="خيارات المحادثة" onclick="chatMenu()">⋯</button></div><div class="selbar" id="selBar"><b id="selCount">0 محددة</b><button type="button" onclick="selectAllMine()">تحديد الكل</button><button type="button" class="danger" id="selDeleteBtn" onclick="deleteSelected()">🗑 حذف للجميع</button><button type="button" onclick="exitSelection()">إلغاء</button></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer" id="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><div class="rec-inline" id="recInline" aria-live="polite"><span class="recdot"></span><span id="recTimer">0:00</span><span id="recHint">اسحب للأعلى للقفل 🔒</span><button id="recCancelBtn" type="button" onclick="cancelRecording(true)" aria-label="إلغاء التسجيل">🗑 إلغاء</button></div><button class="attach" id="attachBtn" type="button" onclick="attachMenu()" title="إرسال صورة" aria-label="إرسال صورة من المعرض أو الكاميرا">📷</button><input id="imageInputGallery" type="file" accept="image/*" hidden onchange="onImagePicked(this)"><input id="imageInputCamera" type="file" accept="image/*" capture="environment" hidden onchange="onImagePicked(this)"><button class="mic" id="micBtn" type="button" title="اضغط مطولاً للتسجيل" aria-label="اضغط مطولاً لتسجيل رسالة صوتية، اسحب للأعلى للقفل، اسحب لليسار للإلغاء">🎤</button><button class="send" id="sendBtn" type="button" onclick="composerSend()" aria-label="إرسال">➤</button><div class="lock-ind" id="lockInd" aria-hidden="true">🔓<small>⌃</small></div><div class="voice-toast" id="voiceToast" role="status"></div></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
 <nav class="bottom" id="bottomNav" style="display:none" aria-label="التنقل الرئيسي"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>💬</b>المحادثات</button><button class="nav" data-tab="search" onclick="openTab('search')"><b>🔍</b>البحث</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>👥</b>جهات الاتصال</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>👤</b>حسابي</button></nav>
@@ -333,6 +334,22 @@ try{
   var __aliases={};try{__aliases=JSON.parse(localStorage.getItem('raselni_aliases_'+__uid)||'{}')||{};}catch(e){}
   var __list=document.getElementById('chatList');__list.textContent='';
   if(!__chats.length){var __e=document.createElement('div');__e.className='empty';var __b=document.createElement('b');__b.textContent='لا محادثات بعد';__e.appendChild(__b);__e.appendChild(document.createTextNode('ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));__list.appendChild(__e);}
+  var __qr=document.getElementById('quickRow');
+  if(__chats.length&&__qr){__qr.textContent='';__qr.classList.add('show');
+   var __add=document.createElement('button');__add.className='quick add';__add.type='button';
+   var __aav=document.createElement('div');__aav.className='avatar';__aav.textContent='＋';
+   var __asp=document.createElement('span');__asp.textContent='جديدة';
+   __add.appendChild(__aav);__add.appendChild(__asp);__qr.appendChild(__add);
+   __chats.slice(0,10).forEach(function(c){
+    var pid=(c.participants||[]).find(function(id){return id!==__uid;});
+    var inf=(c.participantInfo&&pid&&c.participantInfo[pid])||{};
+    var nm=(pid&&__aliases[pid])||inf.displayName||'مستخدم';
+    var qb=document.createElement('button');qb.className='quick';qb.type='button';
+    var qav=document.createElement('div');qav.className='avatar';qav.textContent=nm.trim().charAt(0)||'م';
+    var qsp=document.createElement('span');qsp.textContent=nm.split(' ')[0];
+    qb.appendChild(qav);qb.appendChild(qsp);__qr.appendChild(qb);
+   });
+  }
   __chats.slice(0,30).forEach(function(c){
    var peerId=(c.participants||[]).find(function(id){return id!==__uid;});
    var info=(c.participantInfo&&peerId&&c.participantInfo[peerId])||{};
@@ -352,7 +369,24 @@ try{
 <script>
 const firebaseConfig={apiKey:"AIzaSyBLhi--ZCnIN5U86EywBm1xDCUQ0RncK0w",authDomain:"alhloo1100.firebaseapp.com",projectId:"alhloo1100",storageBucket:"alhloo1100.firebasestorage.app",messagingSenderId:"568861798940",appId:"1:568861798940:web:47dfc637d0ee7b7da2e5d9"};
 let firebaseAuth=null,db=null,currentUser=null,activeChatId=null,activePeer=null;
-let myAccountStatus='active',unsubMyProfile=null,unsubAdminNotice=null,adminUsersCache=[];
+let myAccountStatus='active';
+let myPermissions={text:true,image:true,voice:true,calls:true,saveImages:true,screenshot:true};
+const PERMISSION_LABELS={text:'المراسلة النصية',image:'إرسال الصور',voice:'إرسال الصوتيات ومشاركة الصوت',calls:'المكالمات الصوتية والفيديو',saveImages:'حفظ الصور',screenshot:'تصوير الشاشة'};
+function permBlocked(key){if(myPermissions[key]!==false)return false;alert('أوقف إدارة التطبيق صلاحية «'+(PERMISSION_LABELS[key]||key)+'» عن حسابك. تواصل مع الإدارة إن احتجتها.');return true;}
+function applyMyPermissions(p){
+ myPermissions={text:true,image:true,voice:true,calls:true,saveImages:true,screenshot:true};
+ if(p&&typeof p==='object')for(const k of Object.keys(myPermissions))if(typeof p[k]==='boolean')myPermissions[k]=p[k];
+ document.body.classList.toggle('no-save',myPermissions.saveImages===false||myPermissions.screenshot===false);
+ // منع تصوير الشاشة فعلياً داخل غلاف أندرويد (FLAG_SECURE)؛ المتصفح لا يملك وسيلة لمنعه.
+ try{if(window.RaselniAndroid&&window.RaselniAndroid.setScreenshotAllowed)window.RaselniAndroid.setScreenshotAllowed(myPermissions.screenshot!==false);}catch(e){}
+}
+document.addEventListener('contextmenu',e=>{
+ if((myPermissions.saveImages===false||myPermissions.screenshot===false)&&e.target&&e.target.tagName==='IMG'){e.preventDefault();voiceToast(myPermissions.saveImages===false?'حفظ الصور موقوف عن حسابك من إدارة التطبيق':'تصوير الشاشة موقوف عن حسابك من إدارة التطبيق');}
+});
+document.addEventListener('dragstart',e=>{
+ if(myPermissions.saveImages===false&&e.target&&e.target.tagName==='IMG')e.preventDefault();
+});
+unsubMyProfile=null,unsubAdminNotice=null,adminUsersCache=[];
 let newAccountsCache=[],newAccountsUnseen=0,newAccountsTimer=null,newAccountBarDismissedFor=-1;
 function accountBlocked(){if(myAccountStatus==='active')return false;alert(myAccountStatus==='suspended'?'حسابك موقوف مؤقتاً من إدارة التطبيق، ولا يمكنك الإرسال أو الاتصال حتى رفع الإيقاف.':'حسابك مقيّد من إدارة التطبيق: يمكنك قراءة محادثاتك فقط، ولا يمكنك إرسال رسائل أو صوتيات أو صور أو الاتصال حتى رفع التقييد.');return true;}
 let unsubChats=null,unsubMessages=null,searchTimer=null;
@@ -554,6 +588,7 @@ async function saveUserProfile(user){
  if(isNewProfile){
   profile.createdAt=firebase.firestore.FieldValue.serverTimestamp();
   profile.adminAlertPending=true;
+  profile.permissions={text:true,image:true,voice:true,calls:true,saveImages:true,screenshot:true};
  }
  await ref.set(profile,{merge:true});
  // تنبيه «حساب جديد» للأدمن: مرة واحدة فقط عند أول إنشاء ملف،
@@ -1101,7 +1136,7 @@ async function deleteChatEverywhere(chatId,fromInside){
 const MAX_IMAGE_CHARS=600000,MAX_IMAGE_DIM=1280;
 let pendingImage=null,imageBusy=false,imageViewerOpen=false;
 function attachMenu(){
- if(accountBlocked())return;
+ if(accountBlocked()||permBlocked('image'))return;
  if(!currentUser||!db||!activeChatId){alert('سجّل دخولك وافتح محادثة حقيقية أولاً لإرسال صورة.');return;}
  if(recState!=='idle')return;
  showSheet('إرسال صورة','اختر مصدر الصورة. ستُضغط تلقائياً قبل الإرسال لتخفيف المساحة.',[
@@ -1169,6 +1204,7 @@ function cancelImagePreview(){
  const img=document.getElementById('imagePreviewImg');if(img)img.removeAttribute('src');
 }
 async function sendPendingImage(){
+ if(permBlocked('image'))return;
  if(!pendingImage||imageBusy)return;
  if(!currentUser||!db||!activeChatId){alert('سجّل دخولك وافتح محادثة حقيقية أولاً لإرسال صورة.');return;}
  const caption=document.getElementById('imageCaptionInput').value.trim().slice(0,1000);
@@ -1255,7 +1291,7 @@ function stopAndSend(){
  if(mediaRecorder&&mediaRecorder.state==='recording'){try{mediaRecorder.stop();}catch(e){resetRecording();}}
 }
 async function startRecording(mode){
- if(accountBlocked())return;
+ if(accountBlocked()||permBlocked('voice'))return;
  if(recState!=='idle')return;
  if(!currentUser||!db||!activeChatId){alert('سجّل دخولك وافتح محادثة حقيقية أولاً لإرسال رسالة صوتية.');return;}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){alert('متصفحك لا يدعم التسجيل الصوتي. جرّب Chrome أو حدّث المتصفح.');return;}
@@ -1305,6 +1341,7 @@ function composerSend(){
 }
 function blobToDataUrl(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob);});}
 async function sendVoiceBlob(blob,mime,durationSec){
+ if(permBlocked('voice'))return;
  if(!currentUser||!db||!activeChatId)return;
  try{
   const dataUrl=await blobToDataUrl(blob);
@@ -1370,7 +1407,7 @@ async function sendVoiceBlob(blob,mime,durationSec){
  });
 })();
 async function sendMessage(){
- if(accountBlocked())return;
+ if(accountBlocked()||permBlocked('text'))return;
  const i=document.getElementById('messageInput');
  const text=i.value.trim();
  if(!text)return;
@@ -1431,7 +1468,7 @@ if(firebaseAuth){
     if(window.__instantUid!==user.uid){const cl=document.getElementById('chatList');cl.textContent='';cl.appendChild(emptyBox('جارٍ تحميل محادثاتك…',''));}
     document.getElementById('contactList').textContent='';
     document.getElementById('chatListNote').style.display='none';
-    renderQuickRow([]);
+    if(window.__instantUid!==user.uid)renderQuickRow([]);
     navigate("home",true);
    }
    hideBoot();
@@ -1442,7 +1479,7 @@ if(firebaseAuth){
    saveUserProfile(user).then(()=>hideDbNotice()).catch(e=>showDbNotice(e));
   }else{
    const firstResolve=!authResolved;authResolved=true;window.__instantUid=null;try{localStorage.removeItem('alhloo_last_uid');}catch(e){}
-   stopAliases();stopIncomingListener();if(callState)endCall('ended');updatePushPanel(null);myAccountStatus='active';paintAccountStatus();if(unsubMyProfile){unsubMyProfile();unsubMyProfile=null;}if(unsubAdminNotice){unsubAdminNotice();unsubAdminNotice=null;}document.getElementById('adminNoticeBar').style.display='none';stopNewAccountsWatch();
+   stopAliases();stopIncomingListener();if(callState)endCall('ended');updatePushPanel(null);myAccountStatus='active';paintAccountStatus();applyMyPermissions(null);if(unsubMyProfile){unsubMyProfile();unsubMyProfile=null;}if(unsubAdminNotice){unsubAdminNotice();unsubAdminNotice=null;}document.getElementById('adminNoticeBar').style.display='none';stopNewAccountsWatch();
    if(unsubChats){unsubChats();unsubChats=null;}
    if(unsubMessages){unsubMessages();unsubMessages=null;}
    activeChatId=null;activePeer=null;
@@ -1635,7 +1672,7 @@ async function watchMyAccountStatus(user){
  await dbReady;if(!db||!currentUser||currentUser.uid!==user.uid)return;
  unsubMyProfile=db.collection('users').doc(user.uid).onSnapshot(doc=>{
   const d=doc.exists?doc.data():{};
-  myAccountStatus=d.accountStatus||'active';paintAccountStatus();
+  myAccountStatus=d.accountStatus||'active';paintAccountStatus();applyMyPermissions(d.permissions);
  },()=>{});
  unsubAdminNotice=db.collection('adminNotices').doc(user.uid).onSnapshot(doc=>{
   if(!doc.exists)return;const d=doc.data();
@@ -1712,7 +1749,47 @@ function renderAdminUsers(){
    });
    mk('حذف الحساب نهائياً',()=>adminDeleteUser(u),true);
   }
-  card.appendChild(row);list.appendChild(card);
+  card.appendChild(row);
+  if(!u.isSelf){
+   const perms=Object.assign({text:true,image:true,voice:true,calls:true,saveImages:true,screenshot:true},u.permissions||{});
+   const det=document.createElement('details');
+   det.style.cssText='margin-top:10px;border-top:1px solid #eef3f0;padding-top:8px';
+   const sum=document.createElement('summary');
+   sum.style.cssText='cursor:pointer;font-weight:800;font-size:13px;color:#0b3d2e';
+   const offCount=Object.keys(PERMISSION_LABELS).filter(k=>perms[k]===false).length;
+   sum.textContent='🔐 صلاحيات المستخدم'+(offCount?(' ('+offCount+' موقوفة)'):' (كلها مفعّلة)');
+   det.appendChild(sum);
+   const note=document.createElement('div');
+   note.style.cssText='font-size:12px;color:#49665c;line-height:1.8;margin:6px 0';
+   note.textContent='كل الصلاحيات مفعّلة عند إنشاء الحساب. أوقف ما تريد لهذا المستخدم فقط؛ يسري فوراً عنده. تصوير الشاشة يُمنع فعلياً داخل تطبيق أندرويد، وفي المتصفح لا توجد وسيلة تقنية لمنعه.';
+   det.appendChild(note);
+   Object.keys(PERMISSION_LABELS).forEach(key=>{
+    const lab=document.createElement('label');
+    lab.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:7px 0;border-bottom:1px solid #f0f5f2;cursor:pointer';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=perms[key]!==false;
+    cb.style.cssText='width:19px;height:19px;accent-color:#0e8a63';
+    const txt=document.createElement('span');txt.textContent=PERMISSION_LABELS[key];
+    const state=document.createElement('span');
+    state.style.cssText='margin-inline-start:auto;font-size:12px;color:'+(cb.checked?'#0e8a63':'#8a1f1f');
+    state.textContent=cb.checked?'مفعّلة':'موقوفة';
+    cb.onchange=async()=>{
+     cb.disabled=true;
+     try{
+      await adminUsersApi('POST',{action:'set_permission',uid:u.uid,key:key,value:cb.checked});
+      u.permissions=perms;perms[key]=cb.checked;
+      state.textContent=cb.checked?'مفعّلة':'موقوفة';
+      state.style.color=cb.checked?'#0e8a63':'#8a1f1f';
+      const off=Object.keys(PERMISSION_LABELS).filter(k=>perms[k]===false).length;
+      sum.textContent='🔐 صلاحيات المستخدم'+(off?(' ('+off+' موقوفة)'):' (كلها مفعّلة)');
+      adminSay((cb.checked?'فُعّلت':'أُوقفت')+' صلاحية «'+PERMISSION_LABELS[key]+'» عن '+((u.displayName||'المستخدم')+(u.username?(' @'+u.username):''))+'.');
+     }catch(e){cb.checked=!cb.checked;adminSay(e.message);}
+     cb.disabled=false;
+    };
+    lab.appendChild(cb);lab.appendChild(txt);lab.appendChild(state);det.appendChild(lab);
+   });
+   card.appendChild(det);
+  }
+  list.appendChild(card);
  });
 }
 async function adminUserAction(u,action,verb){
@@ -1924,7 +2001,7 @@ function listenRemoteCandidates(cs){
  },()=>{});
 }
 async function startCall(type){
- if(accountBlocked())return;
+ if(accountBlocked()||permBlocked('calls'))return;
  if(callState){alert('أنت في مكالمة حالياً.');return;}
  if(!currentUser||!db||!activePeer||!activePeer.uid){alert('سجّل دخولك وافتح محادثة حقيقية أولاً حتى تقدر تتصل.');return;}
  const peer=activePeer;
@@ -2430,13 +2507,13 @@ showInviteLanding();
  const inWrapper=/AlhlooChatAndroid/.test(ua)||new URLSearchParams(location.search).get('source')==='android';
  // رقم نسخة الغلاف المثبتة يظهر في «حسابي ← حول التطبيق» ليعرف المستخدم نسخته.
  const about=document.getElementById('aboutText');
- if(about)about.textContent='راسلني 📨 · إصدار الويب 30'+(m?' · نسخة التطبيق المثبتة '+m[1]:inWrapper?' · نسخة التطبيق المثبتة: غير معروفة (قديمة)':' · نسخة المتصفح')+' · تصميم أخضر ونعناعي';
+ if(about)about.textContent='راسلني 📨 · إصدار الويب 31'+(m?' · نسخة التطبيق المثبتة '+m[1]:inWrapper?' · نسخة التطبيق المثبتة: غير معروفة (قديمة)':' · نسخة المتصفح')+' · تصميم أخضر ونعناعي';
  if(!inWrapper)return; // متصفح/PWA: لا غلاف، لا تنبيه
  // غلاف قديم بلا رقم نسخة في User-Agent يُعامل كأقدم نسخة فيظهر له التنبيه.
  const mine=m?m[1].split('.').map(Number):[0];
  const newer=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0;}return false;};
  const fetchVersion=()=>fetch('/api/app-version',{cache:'no-store'}).then(r=>r.ok?r.json():null);
- fetchVersion().catch(()=>new Promise(res=>setTimeout(()=>fetchVersion().then(res,()=>res(null)),5000))).then(d=>{
+ setTimeout(()=>fetchVersion().catch(()=>new Promise(res=>setTimeout(()=>fetchVersion().then(res,()=>res(null)),5000))).then(d=>{
   const a=d&&d.android;if(!a||!a.versionName||!a.apkUrl)return;
   const latest=String(a.versionName).split('.').map(Number);
   if(!newer(latest,mine))return; // عنده أحدث نسخة: لا تنبيه
@@ -2466,7 +2543,7 @@ showInviteLanding();
   card.appendChild(icon);card.appendChild(h);card.appendChild(t);card.appendChild(btns);
   wrap.appendChild(card);document.body.appendChild(wrap);
   setTimeout(()=>wrap.classList.add('show'),600);
- }).catch(()=>{});
+ }).catch(()=>{}),2500);
 })();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
 try{if(new URLSearchParams(location.search).has('call'))history.replaceState(history.state,'',location.pathname);}catch(e){}

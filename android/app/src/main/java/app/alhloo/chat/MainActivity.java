@@ -20,6 +20,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
@@ -46,6 +47,13 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         webView = new WebView(this);
+        webView.setBackgroundColor(0xFF0B3D2E); // لا شاشة بيضاء أثناء تحميل الصفحة
+        // إن أوقف الأدمن تصوير الشاشة عن هذا الحساب سابقاً يبقى المنع
+        // مطبقاً من أول لحظة قبل تحميل الصفحة (يُحفظ على الجهاز).
+        if (!getSharedPreferences("raselni", MODE_PRIVATE)
+                .getBoolean("screenshotAllowed", true)) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
         webView.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
@@ -64,10 +72,27 @@ public class MainActivity extends Activity {
         s.setTextZoom(100); // مقياس خط ثابت: لا تتضخم الواجهة مع حجم خط النظام
         s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.3");
+        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.4");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+
+        // جسر صلاحيات الأدمن: منع تصوير الشاشة فعلياً (FLAG_SECURE)
+        // عندما يوقف الأدمن صلاحية «تصوير الشاشة» عن المستخدم.
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void setScreenshotAllowed(final boolean allowed) {
+                getSharedPreferences("raselni", MODE_PRIVATE).edit()
+                        .putBoolean("screenshotAllowed", allowed).apply();
+                runOnUiThread(() -> {
+                    if (allowed) {
+                        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                    } else {
+                        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                    }
+                });
+            }
+        }, "RaselniAndroid");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override

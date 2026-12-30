@@ -13,6 +13,16 @@ service cloud.firestore {
     // حالة الحساب من لوحة الأدمن (accountStatus في ملف المستخدم):
     // active يرسل ويتصل، restricted/suspended يقرأ فقط ولا يرسل ولا يتصل.
     // الخادم وحده يغيّر الحالة؛ المستخدم لا يقدر يمسحها عن نفسه (أدناه).
+    // صلاحيات لكل مستخدم يضبطها الأدمن (permissions في ملفه):
+    // كلها مفعّلة افتراضياً عند إنشاء الحساب، والمستخدم لا يقدر
+    // تغييرها بنفسه (أدناه)؛ الخادم وحده يبدّلها من لوحة الأدمن.
+    function userPerm(name) {
+      return signedIn()
+        && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            || get(/databases/$(database)/documents/users/$(request.auth.uid))
+                 .data.get('permissions', {}).get(name, true) == true);
+    }
+
     function accountActive() {
       return signedIn()
         && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
@@ -29,14 +39,20 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.auth.uid == userId
         && request.resource.data.uid == userId
-        && request.resource.data.get('accountStatus', 'active') == 'active';
+        && request.resource.data.get('accountStatus', 'active') == 'active'
+        && (!('permissions' in request.resource.data)
+            || (request.resource.data.permissions is map
+                && request.resource.data.permissions.keys().hasOnly(
+                     ['text', 'image', 'voice', 'calls', 'saveImages', 'screenshot'])));
       allow update: if signedIn()
         && request.auth.uid == userId
         && request.resource.data.uid == userId
         && request.resource.data.get('accountStatus', 'active')
              == resource.data.get('accountStatus', 'active')
         && request.resource.data.get('statusAt', '')
-             == resource.data.get('statusAt', '');
+             == resource.data.get('statusAt', '')
+        && request.resource.data.get('permissions', {})
+             == resource.data.get('permissions', {});
       allow delete: if false;
 
       // رموز إشعارات أجهزة المستخدم (FCM): صاحب الحساب فقط يقرأ/يكتب/يحذف
@@ -167,14 +183,17 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
           && (
             // رسالة نصية
-            (request.resource.data.text is string
+            (userPerm('text')
+              && request.resource.data.text is string
               && request.resource.data.text.size() > 0
               && request.resource.data.text.size() <= 4000
+              && !('type' in request.resource.data)
               && !('audioData' in request.resource.data)
               && !('imageData' in request.resource.data))
             ||
             // رسالة صوتية مضغوطة داخل الوثيقة حتى 4 دقائق (حد صارم للحجم والمدة والنوع)
-            (request.resource.data.type == 'voice'
+            (userPerm('voice')
+              && request.resource.data.type == 'voice'
               && request.resource.data.text == '🎤 رسالة صوتية'
               && request.resource.data.audioData is string
               && request.resource.data.audioData.size() > 0
@@ -186,7 +205,8 @@ service cloud.firestore {
               && !('imageData' in request.resource.data))
             ||
             // صورة مضغوطة داخل الوثيقة (حد صارم للحجم والنوع، والتعليق في text)
-            (request.resource.data.type == 'image'
+            (userPerm('image')
+              && request.resource.data.type == 'image'
               && request.resource.data.text is string
               && request.resource.data.text.size() > 0
               && request.resource.data.text.size() <= 4000
@@ -227,7 +247,7 @@ service cloud.firestore {
               || request.auth.uid == resource.data.callee);
       }
       allow read: if isParty();
-      allow create: if accountActive()
+      allow create: if accountActive() && userPerm('calls')
         && request.resource.data.caller == request.auth.uid
         && request.resource.data.callee is string
         && request.resource.data.callee != request.auth.uid

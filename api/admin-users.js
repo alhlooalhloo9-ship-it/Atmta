@@ -211,6 +211,9 @@ module.exports = async (req, res) => {
         signupCity: (alertByUid[u._id] && alertByUid[u._id].signupCity) || '',
         signupTimezone: (alertByUid[u._id] && alertByUid[u._id].signupTimezone) || '',
         accountStatus: u.accountStatus || 'active',
+        permissions: Object.assign(
+          { text: true, image: true, voice: true, calls: true, saveImages: true, screenshot: true },
+          (u.permissions && typeof u.permissions === 'object') ? u.permissions : {}),
         disabled: !!disabled[u._id],
         chatCount: counts[u._id] || 0,
         isSelf: u._id === caller.uid,
@@ -281,6 +284,29 @@ module.exports = async (req, res) => {
       });
       await audit(sa, token, caller, action, targetUid, targetUsername);
       return send(res, 200, { ok: true, action, uid: targetUid });
+    }
+    if (action === 'set_permission') {
+      const KEYS = ['text', 'image', 'voice', 'calls', 'saveImages', 'screenshot'];
+      const key = String(body.key || '');
+      if (!KEYS.includes(key) || typeof body.value !== 'boolean') {
+        return send(res, 400, { ok: false, error: 'invalid_permission' });
+      }
+      if (targetUid === caller.uid) return send(res, 400, { ok: false, error: 'cannot_target_self' });
+      if (uids.includes(targetUid)) return send(res, 400, { ok: false, error: 'cannot_target_admin' });
+      if (!prof.ok) return send(res, 404, { ok: false, error: 'user_not_found' });
+      const cur = docFields(prof.data).permissions;
+      const perms = Object.assign(
+        { text: true, image: true, voice: true, calls: true, saveImages: true, screenshot: true },
+        (cur && typeof cur === 'object') ? cur : {});
+      perms[key] = body.value;
+      const fields = {};
+      for (const k of KEYS) fields[k] = { booleanValue: perms[k] !== false };
+      await patchFields(sa, token, 'users/' + encodeURIComponent(targetUid), {
+        permissions: { mapValue: { fields } },
+        permissionsAt: { timestampValue: nowIso }
+      });
+      await audit(sa, token, caller, 'set_permission', targetUid, targetUsername, key + '=' + body.value);
+      return send(res, 200, { ok: true, action, uid: targetUid, key, value: body.value, permissions: perms });
     }
     if (action === 'notify') {
       const message = String(body.message || '').trim().slice(0, 1000);
