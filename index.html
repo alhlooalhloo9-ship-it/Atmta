@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v19-fast-open"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v20-instant-open"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -274,9 +274,37 @@ body.selecting .bubble{margin-inline-start:16px}
 <div class="call-actions" id="callActions"></div>
 </div>
 </main>
+<script>
+// فتح فوري: إن وُجدت جلسة سابقة ومحادثات مخزنة على هذا الجهاز، اعرضها فوراً
+// قبل تحميل مكتبات Firebase؛ تُستبدل بالبيانات الحية عند تأكيد الجلسة،
+// وتُمسح إن لم توجد جلسة أو تغيّر الحساب. تُمسح عند تسجيل الخروج.
+window.__instantUid=null;window.openTab=window.openTab||function(){};window.openChat=window.openChat||function(){};
+try{
+ var __uid=localStorage.getItem('alhloo_last_uid');
+ var __chats=__uid?JSON.parse(localStorage.getItem('alhloo_chats_'+__uid)||'null'):null;
+ if(__uid&&__chats&&__chats.length){
+  window.__instantUid=__uid;
+  document.getElementById('boot').classList.remove('on');
+  document.getElementById('home').classList.add('active');
+  document.getElementById('bottomNav').style.display='flex';
+  document.getElementById('topStatus').textContent='متصل';
+  document.getElementById('chatListNote').style.display='none';
+  var __list=document.getElementById('chatList');__list.textContent='';
+  __chats.slice(0,30).forEach(function(c){
+   var peerId=(c.participants||[]).find(function(id){return id!==__uid;});
+   var info=(c.participantInfo&&peerId&&c.participantInfo[peerId])||{};
+   var row=document.createElement('div');row.className='person';
+   var av=document.createElement('div');av.className='avatar';av.textContent=(info.displayName||'م').trim().charAt(0)||'م';
+   var meta=document.createElement('div');meta.className='meta';
+   var st=document.createElement('strong');st.textContent=info.displayName||'مستخدم';
+   var p=document.createElement('p');p.textContent=c.deletingBy?'جارٍ حذف المحادثة…':(c.lastMessage||'ابدأ المحادثة');
+   meta.appendChild(st);meta.appendChild(p);row.appendChild(av);row.appendChild(meta);__list.appendChild(row);
+  });
+ }
+}catch(e){}
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyBLhi--ZCnIN5U86EywBm1xDCUQ0RncK0w",authDomain:"alhloo1100.firebaseapp.com",projectId:"alhloo1100",storageBucket:"alhloo1100.firebasestorage.app",messagingSenderId:"568861798940",appId:"1:568861798940:web:47dfc637d0ee7b7da2e5d9"};
 let firebaseAuth=null,db=null,currentUser=null,activeChatId=null,activePeer=null;
@@ -284,7 +312,12 @@ let unsubChats=null,unsubMessages=null,searchTimer=null;
 let currentMessages=[],selectionMode=false,selectedMsgs=new Set(),deletingBusy=false;
 const demoChatListHTML=document.getElementById('chatList').innerHTML;
 const demoContactListHTML=document.getElementById('contactList').innerHTML;
-try{if(window.firebase){if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);firebaseAuth=firebase.auth();if(firebase.firestore){db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});}}}catch(e){console.error("Firebase initialization failed",e);}
+let dbReady=Promise.resolve(false);
+try{if(window.firebase){if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);firebaseAuth=firebase.auth();
+ // Firestore أثقل مكتبة (~102KB مضغوطة): حمّلها/نفّذها بعد أول رسم حتى لا تحجب الفتح،
+ // والتنزيل نفسه بدأ مبكراً عبر preload ويأتي من الكاش في الفتح الدافئ.
+ dbReady=new Promise(res=>{const load=()=>{const sc=document.createElement('script');sc.src='https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js';sc.onload=()=>{try{db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});res(true);}catch(e){res(false);}};sc.onerror=()=>res(false);document.head.appendChild(sc);};if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:600});else setTimeout(load,0);});
+}}catch(e){console.error("Firebase initialization failed",e);}
 const screens=['welcome','home','contacts','search','profile','chat'];
 let currentScreen='boot',navDepth=0,authResolved=false,wasLoggedIn=false;
 function renderScreen(id){
@@ -375,7 +408,7 @@ async function googleSignIn(){
   alert(authErrorMessage(e));
  }
 }
-async function googleSignOut(){if(!firebaseAuth)return;try{if(callState)await endCall('ended');stopIncomingListener();await unregisterPushDevice();try{if(currentUser)localStorage.removeItem('alhloo_chats_'+currentUser.uid);}catch(e){}await firebaseAuth.signOut();navigate("welcome",true);}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
+async function googleSignOut(){if(!firebaseAuth)return;try{if(callState)await endCall('ended');stopIncomingListener();await unregisterPushDevice();try{if(currentUser)localStorage.removeItem('alhloo_chats_'+currentUser.uid);localStorage.removeItem('alhloo_last_uid');}catch(e){}await firebaseAuth.signOut();navigate("welcome",true);}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
 let authMode='login';
 const USERNAME_DOMAIN='users.alhloo-chat.app';
 function setAuthMode(mode){
@@ -1151,23 +1184,26 @@ if(firebaseAuth){
   paintAvatar(document.getElementById("profileAvatar"),user?user.uid:"ح");document.getElementById("profileAvatar").textContent=user?(name.trim().charAt(0)||"ح"):"ح";
   document.getElementById("profileState").textContent=user?(username?"مسجل باسم مستخدم":"تم تسجيل الدخول عبر Google"):"وضع المعاينة";
   document.getElementById("signOutBtn").style.display=user?"block":"none";
-  checkAdminPanel(user);
+  setTimeout(()=>checkAdminPanel(user),900);
   if(user){
    const firstResolve=!authResolved;authResolved=true;wasLoggedIn=true;
+   try{localStorage.setItem('alhloo_last_uid',user.uid);}catch(e){}
    if(firstResolve||currentScreen==='boot'||currentScreen==='welcome'){
     // لا وميض: امسح البيانات التجريبية قبل إظهار القائمة، وادخل مباشرة.
-    const cl=document.getElementById('chatList');cl.textContent='';cl.appendChild(emptyBox('جارٍ تحميل محادثاتك…',''));
+    // إن عُرضت محادثات مخزنة فورياً لنفس الحساب أبقها حتى تصل الحية.
+    if(window.__instantUid!==user.uid){const cl=document.getElementById('chatList');cl.textContent='';cl.appendChild(emptyBox('جارٍ تحميل محادثاتك…',''));}
     document.getElementById('contactList').textContent='';
     document.getElementById('chatListNote').style.display='none';
     renderQuickRow([]);
     navigate("home",true);
    }
    hideBoot();
+   await dbReady;
    try{await saveUserProfile(user);hideDbNotice();}
    catch(e){showDbNotice(e);}
-   subscribeChats(user);startIncomingListener(user);refreshPushRegistration(user);
+   subscribeChats(user);startIncomingListener(user);setTimeout(()=>refreshPushRegistration(user),1200);
   }else{
-   const firstResolve=!authResolved;authResolved=true;
+   const firstResolve=!authResolved;authResolved=true;window.__instantUid=null;try{localStorage.removeItem('alhloo_last_uid');}catch(e){}
    stopIncomingListener();if(callState)endCall('ended');updatePushPanel(null);
    if(unsubChats){unsubChats();unsubChats=null;}
    if(unsubMessages){unsubMessages();unsubMessages=null;}

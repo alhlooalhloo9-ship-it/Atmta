@@ -1,4 +1,4 @@
-const CACHE='alhloo-chat-shell-v19';
+const CACHE='alhloo-chat-shell-v20';
 const ASSETS=['/','/manifest.webmanifest','/icon.svg','/api/icon?size=192&v=3','/api/icon?size=512&v=3',
 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
@@ -11,7 +11,9 @@ self.addEventListener('fetch',e=>{
  const sameOrigin=url.origin===location.origin;
  if(sameOrigin&&url.pathname.startsWith('/api/')&&url.pathname!=='/api/icon')return;
  if(!sameOrigin&&url.hostname!=='www.gstatic.com')return;
- // Stale-while-revalidate: اعرض المخزن فوراً وحدّث بالخلفية
+ // مكتبات Firebase بإصدار ثابت: كاش أولاً دون أي طلب شبكة في الفتح الدافئ
+ if(!sameOrigin){e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{if(r&&(r.ok||r.type==='opaque')){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;})));return;}
+ // الهيكل: stale-while-revalidate، اعرض المخزن فوراً وحدّث بالخلفية
  e.respondWith(caches.match(e.request).then(cached=>{
   const network=fetch(e.request).then(r=>{
    if(r&&(r.ok||r.type==='opaque')){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}
