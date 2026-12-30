@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100); // مقياس خط ثابت: لا تتضخم الواجهة مع حجم خط النظام
         s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.2");
+        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.3");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
