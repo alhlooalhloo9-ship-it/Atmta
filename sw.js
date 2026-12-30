@@ -1,4 +1,4 @@
-const CACHE='alhloo-chat-shell-v5';
+const CACHE='alhloo-chat-shell-v6';
 const ASSETS=['/','/manifest.webmanifest','/icon.svg','/api/icon?size=192&v=3','/api/icon?size=512&v=3'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
