@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102b28"><meta name="app-version" content="alhloo-chat-v7-chat-fix"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#102b28"><meta name="app-version" content="alhloo-chat-v8-search-fix"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#f3f6f4;--card:#fff;--ink:#172b27;--muted:#75827d;--green:#137c67;--green2:#0c5e50;--line:#e7eeea;--soft:#e8f4ef}
@@ -77,8 +77,9 @@ function dbErrorMessage(e){
  const code=(e&&e.code)||'';
  if(code==='permission-denied'||code==='unauthenticated')return 'قاعدة البيانات (Firestore) تحتاج تفعيلاً أو ضبط قواعد الأمان من مالك المشروع في Firebase Console. تسجيل الدخول يعمل، لكن البحث والمحادثات الحقيقية لن تعمل حتى يتم ذلك. راجع docs/AUTH_SETUP.md في المستودع.';
  if(code==='unavailable'||code==='deadline-exceeded')return 'تعذر الاتصال بقاعدة البيانات حالياً. تحقق من الإنترنت، وإذا استمر الأمر فقد تحتاج Firestore إلى تفعيل من مالك المشروع.';
- if(code==='failed-precondition')return 'قاعدة البيانات غير مهيأة بعد في مشروع Firebase. يحتاج مالك المشروع إلى إنشاء Firestore وضبط قواعدها.';
- return 'حدث خطأ في قاعدة البيانات ('+(code||'غير معروف')+'). إذا كنت مالك المشروع، تأكد من تفعيل Firestore وقواعد الأمان.';
+ if(code==='failed-precondition')return 'يحتاج هذا الاستعلام إلى فهرس في Firestore لم يُنشأ بعد. على مالك المشروع إنشاء الفهرس المطلوب من Firebase Console ثم إعادة المحاولة.';
+ if(code==='invalid-argument')return 'تعذر تنفيذ البحث بصيغته الحالية. جرّب كتابة الاسم أو اسم المستخدم من جديد.';
+ return 'حدث خطأ غير متوقع أثناء الاتصال بقاعدة البيانات. أعد المحاولة بعد قليل، وإذا استمر أخبر مالك التطبيق.';
 }
 function showDbNotice(e){const n=document.getElementById('dbNotice');n.textContent=dbErrorMessage(e);n.style.display='block';console.error('Firestore error',e);}
 function hideDbNotice(){document.getElementById('dbNotice').style.display='none';}
@@ -145,10 +146,10 @@ function setUsernameStatus(message){
 }
 function normalizeUsername(raw){return (raw||'').trim().toLowerCase().replace(/^@+/,'');}
 function usernameFromEmail(email){
-function peerHandle(peer){const u=(peer&&peer.username)||usernameFromEmail((peer&&peer.email)||'');if(u)return '@'+u;const e=(peer&&peer.email)||'';return e&&!e.endsWith('@'+USERNAME_DOMAIN)?e:'';}
  const suffix='@'+USERNAME_DOMAIN;
  return email&&email.toLowerCase().endsWith(suffix)?email.slice(0,-suffix.length).toLowerCase():'';
 }
+function peerHandle(peer){const u=(peer&&peer.username)||usernameFromEmail((peer&&peer.email)||'');if(u)return '@'+u;const e=(peer&&peer.email)||'';return e&&!e.endsWith('@'+USERNAME_DOMAIN)?e:'';}
 function usernameAuthError(e){
  const messages={
   'auth/email-already-in-use':'هذا الاسم مستخدم بالفعل. اختر اسم مستخدم آخر، أو سجّل دخولك إذا كان حسابك.',
@@ -263,10 +264,13 @@ async function searchUsers(query){
  if(!q)return[];
  const found=new Map();
  const fields=['nameLower','usernameLower','emailLower'];
- for(const field of fields){
-  const snap=await db.collection('users').where(field,'>=',q).where(field,'<',q+'\uf8ff').limit(20).get();
-  snap.forEach(doc=>{const u=doc.data();if(u.uid&&u.uid!==currentUser.uid)found.set(u.uid,u);});
- }
+ const results=await Promise.allSettled(fields.map(field=>db.collection('users').where(field,'>=',q).where(field,'<',q+'\uf8ff').limit(20).get()));
+ let firstError=null;
+ results.forEach(r=>{
+  if(r.status==='fulfilled'){r.value.forEach(doc=>{const u=doc.data();const uid=u.uid||doc.id;if(uid&&(!currentUser||uid!==currentUser.uid))found.set(uid,Object.assign({uid:uid},u));});}
+  else if(!firstError)firstError=r.reason;
+ });
+ if(!found.size&&firstError)throw firstError;
  return Array.from(found.values());
 }
 function renderSearchResults(container,users,query){
