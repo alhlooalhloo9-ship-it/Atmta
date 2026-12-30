@@ -148,6 +148,10 @@ module.exports = async (req, res) => {
           displayName: displayName,
           username: username,
           createdAt: a.createdAt || null,
+          signupCountry: a.signupCountry || '',
+          signupRegion: a.signupRegion || '',
+          signupCity: a.signupCity || '',
+          signupTimezone: a.signupTimezone || '',
           read: a.read === true
         });
       }

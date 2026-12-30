@@ -184,6 +184,12 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       const users = await listCollection(sa, token, 'users', 300);
       const chats = await listCollection(sa, token, 'chats', 500, ['participants']);
+      // موقع التسجيل التقريبي من تنبيهات «حساب جديد» (للأدمن فقط؛
+      // الحسابات القديمة بلا تنبيه تظهر «غير معروف» في الواجهة)
+      const alerts = await listCollection(sa, token, 'adminNewAccountAlerts', 300,
+        ['createdAt', 'signupCountry', 'signupRegion', 'signupCity', 'signupTimezone']);
+      const alertByUid = {};
+      for (const a of alerts) alertByUid[a._id] = a;
       const counts = {};
       for (const c of chats) for (const p of (c.participants || [])) counts[p] = (counts[p] || 0) + 1;
       // حالة التعطيل في Firebase Auth دفعة واحدة
@@ -199,6 +205,11 @@ module.exports = async (req, res) => {
         username: u.username || '',
         email: u.email || '',
         lastSeenAt: u.lastSeenAt || null,
+        createdAt: u.createdAt || (alertByUid[u._id] && alertByUid[u._id].createdAt) || null,
+        signupCountry: (alertByUid[u._id] && alertByUid[u._id].signupCountry) || '',
+        signupRegion: (alertByUid[u._id] && alertByUid[u._id].signupRegion) || '',
+        signupCity: (alertByUid[u._id] && alertByUid[u._id].signupCity) || '',
+        signupTimezone: (alertByUid[u._id] && alertByUid[u._id].signupTimezone) || '',
         accountStatus: u.accountStatus || 'active',
         disabled: !!disabled[u._id],
         chatCount: counts[u._id] || 0,
@@ -315,6 +326,7 @@ module.exports = async (req, res) => {
       } catch (e) { /* أكمل الحذف */ }
       await fsReq(sa, token, 'DELETE', '/users/' + encodeURIComponent(targetUid));
       await fsReq(sa, token, 'DELETE', '/adminNotices/' + encodeURIComponent(targetUid));
+      await fsReq(sa, token, 'DELETE', '/adminNewAccountAlerts/' + encodeURIComponent(targetUid));
       const del = await identityAdmin(sa, token, 'delete', { localId: targetUid });
       if (!del.ok) return send(res, 502, { ok: false, error: 'identity_delete_failed', wiped });
       await audit(sa, token, caller, 'delete_account', targetUid, targetUsername, 'wipeChats=' + !!body.wipeChats + ' wiped=' + wiped);
