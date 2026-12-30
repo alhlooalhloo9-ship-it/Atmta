@@ -5,6 +5,10 @@
 // الأمان: القراءة والتعليم كمقروء من الخادم فقط بعد التحقق من
 // Firebase ID token لحساب في ADMIN_UIDS و/أو ADMIN_EMAILS؛ قواعد
 // Firestore تمنع أي مستخدم عادي من قراءة التنبيهات أو تعديلها.
+// إجراء record_location وحده متاح لصاحب الحساب الجديد نفسه: الخادم
+// يقرأ الدولة/المدينة التقريبية من ترويسات Vercel الجغرافية ويحفظها
+// في تنبيهه مرة واحدة (لا GPS ولا IP خام؛ VPN قد يغيّر الظاهر).
+// دُمج هنا بدل نقطة منفصلة حتى لا يتجاوز عدد دوال الخادم حد الخطة.
 const crypto = require('crypto');
 
 function send(res, status, body) {
@@ -109,6 +113,73 @@ async function listAlerts(sa, token) {
   return docs;
 }
 
+
+function cleanHeader(raw, max) {
+  let s = String(raw || '').trim();
+  try { s = decodeURIComponent(s); } catch (e) { /* اتركها كما هي */ }
+  s = s.replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  return s.slice(0, max || 80);
+}
+function geoFromHeaders(headers) {
+  const countryRaw = cleanHeader(headers['x-vercel-ip-country'], 8).toUpperCase();
+  return {
+    country: /^[A-Z]{2}$/.test(countryRaw) ? countryRaw : '',
+    region: cleanHeader(headers['x-vercel-ip-country-region'], 40),
+    city: cleanHeader(headers['x-vercel-ip-city'], 80),
+    timezone: cleanHeader(headers['x-vercel-ip-timezone'], 60)
+  };
+}
+// تسجيل موقع التسجيل التقريبي لصاحب الحساب الجديد نفسه، مرة واحدة.
+async function recordSignupLocation(sa, token, caller, headers) {
+  const geo = geoFromHeaders(headers || {});
+  if (!geo.country && !geo.city) return { recorded: false, reason: 'geo_unavailable' };
+  const alertPath = '/adminNewAccountAlerts/' + encodeURIComponent(caller.uid);
+  const alertRes = await fsReq(sa, token, 'GET', alertPath);
+  const nowIso = new Date().toISOString();
+  const locFields = {
+    signupCountry: { stringValue: geo.country },
+    signupRegion: { stringValue: geo.region },
+    signupCity: { stringValue: geo.city },
+    signupTimezone: { stringValue: geo.timezone },
+    signupLocationAt: { timestampValue: nowIso }
+  };
+  const mask = Object.keys(locFields).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&');
+  if (alertRes.ok) {
+    const alert = docFields(alertRes.data);
+    if (alert.signupCountry || alert.signupCity) return { recorded: false, reason: 'already_recorded' };
+    const createdMs = alert.createdAt ? Date.parse(alert.createdAt) : NaN;
+    if (!createdMs || Date.now() - createdMs > 7 * 24 * 60 * 60 * 1000) {
+      return { recorded: false, reason: 'not_new_account' };
+    }
+    const patch = await fsReq(sa, token, 'PATCH', alertPath + '?' + mask, { fields: locFields });
+    if (!patch.ok) throw new Error('location_patch_failed');
+    return { recorded: true };
+  }
+  if (alertRes.status !== 404) throw new Error('alert_lookup_failed');
+  const profRes = await fsReq(sa, token, 'GET', '/users/' + encodeURIComponent(caller.uid));
+  if (!profRes.ok) return { recorded: false, reason: 'no_profile' };
+  const prof = docFields(profRes.data);
+  const profCreatedMs = prof.createdAt ? Date.parse(prof.createdAt) : NaN;
+  const isPendingNew = prof.adminAlertPending === true &&
+    profCreatedMs && Date.now() - profCreatedMs <= 7 * 24 * 60 * 60 * 1000;
+  if (!isPendingNew) return { recorded: false, reason: 'not_new_account' };
+  const fields = Object.assign({
+    uid: { stringValue: caller.uid },
+    displayName: { stringValue: String(prof.displayName || 'مستخدم').slice(0, 80) },
+    username: { stringValue: String(prof.username || '').slice(0, 30) },
+    createdAt: { timestampValue: prof.createdAt },
+    read: { booleanValue: false }
+  }, locFields);
+  const create = await fsReq(sa, token, 'PATCH', alertPath, { fields });
+  if (!create.ok) throw new Error('alert_create_failed');
+  try {
+    await fsReq(sa, token, 'PATCH',
+      '/users/' + encodeURIComponent(caller.uid) + '?updateMask.fieldPaths=adminAlertPending',
+      { fields: { adminAlertPending: { booleanValue: false } } });
+  } catch (e) { /* التنبيه أُنشئ؛ بقاء العلم يعيد المحاولة بأمان */ }
+  return { recorded: true };
+}
+
 module.exports = async (req, res) => {
   const sa = parseServiceAccount();
   const { emails, uids } = allowList();
@@ -120,8 +191,21 @@ module.exports = async (req, res) => {
   try { caller = await verifyIdToken(idToken, apiKey); } catch (e) { return send(res, 502, { ok: false, error: 'verify_failed' }); }
   if (!caller) return send(res, 401, { ok: false, error: 'unauthorized' });
   const isAdmin = uids.includes(caller.uid) || (caller.email && emails.includes(caller.email));
-  if (!isAdmin) return send(res, 403, { ok: false, error: 'forbidden' });
   if (!sa) return send(res, 503, { ok: false, error: 'not_configured' });
+
+  // إجراء موقع التسجيل: لصاحب الحساب الجديد نفسه فقط، دون صلاحية أدمن.
+  let earlyBody = req.body;
+  if (typeof earlyBody === 'string') { try { earlyBody = JSON.parse(earlyBody); } catch (e) { earlyBody = {}; } }
+  if (req.method === 'POST' && earlyBody && earlyBody.action === 'record_location') {
+    try {
+      const token = await serviceAccountToken(sa);
+      const out = await recordSignupLocation(sa, token, caller, req.headers);
+      return send(res, 200, Object.assign({ ok: true }, out));
+    } catch (e) {
+      return send(res, 502, { ok: false, error: 'signup_location_failed' });
+    }
+  }
+  if (!isAdmin) return send(res, 403, { ok: false, error: 'forbidden' });
 
   try {
     const token = await serviceAccountToken(sa);
