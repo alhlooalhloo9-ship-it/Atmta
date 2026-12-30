@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v14-publish-rules"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v15-images"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -121,6 +121,24 @@ button:active{transform:scale(.96)}
 .voice{display:flex;align-items:center;gap:9px;min-width:190px}
 .vplay{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#12a273,#0b6b4d);color:#fff;font-size:15px;flex:none}
 .vdur{font-size:12px;color:var(--muted)}
+.attach{width:44px;height:44px;border-radius:50%;background:var(--soft);color:#0b6b4d;font-size:18px;flex:none}
+.composer.recording .attach{display:none}
+.bubble.img-bubble{padding:6px;max-width:min(82%,300px)}
+.msg-img{display:block;width:100%;max-width:288px;border-radius:16px;cursor:pointer;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#e8f7ef}
+.img-caption{padding:7px 8px 4px;font-size:13.5px;line-height:1.7;word-break:break-word}
+.img-overlay{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:rgba(6,32,24,.96);padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));animation:bubbleIn .2s ease both}
+.img-overlay.on{display:flex}
+.img-overlay .bar{display:flex;align-items:center;gap:10px;color:#dff2e9;font-weight:900;margin-bottom:12px}
+.img-overlay .bar span{flex:1}
+.img-overlay .x{background:rgba(255,255,255,.14);color:#fff;border-radius:50%;width:42px;height:42px;font-size:19px;flex:none}
+.img-overlay .stage{flex:1;min-height:0;display:grid;place-items:center}
+.img-overlay .stage img{max-width:100%;max-height:100%;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.img-preview .stage img{border-radius:18px}
+.img-preview .caprow{display:flex;gap:8px;margin-top:14px}
+.img-preview .caprow input{flex:1;min-width:0;border:0;outline:0;border-radius:999px;padding:13px 16px;background:#fff}
+.img-preview .caprow .sendimg{background:linear-gradient(145deg,#12a273,#0b6b4d);color:#fff;border-radius:999px;padding:0 22px;font-weight:900;flex:none}
+.img-preview .caprow .sendimg:disabled{opacity:.55}
+.img-viewer .vcaption{color:#dff2e9;text-align:center;padding:12px 8px 2px;line-height:1.8;word-break:break-word}
 .empty{text-align:center;padding:38px 15px;color:var(--muted);line-height:1.9;background:#fff;border:1px dashed #cfe3d8;border-radius:24px;animation:cardIn .3s ease both}
 .empty b{display:block;color:var(--deep);font-size:16px;margin-bottom:6px}
 .profile{text-align:center;padding:24px}
@@ -217,12 +235,14 @@ body.selecting .bubble{margin-inline-start:16px}
 </section>
 <section id="profile" class="screen">
  <div class="section-head"><h2>حسابي</h2></div><div class="panel profile"><div class="avatar" id="profileAvatar">ح</div><h3 id="profileName">زائر</h3><p id="profileEmail">لم تسجل الدخول</p><span class="pill" id="profileState">وضع المعاينة</span><button class="secondary" id="signOutBtn" style="display:none" onclick="googleSignOut()">تسجيل الخروج</button></div><div class="panel" id="changePasswordPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">تغيير كلمة المرور</div><label class="label" for="newPasswordInput">كلمة المرور الجديدة</label><div class="pw-wrap"><input id="newPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل، والأطول أفضل" autocomplete="new-password" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('newPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><button class="primary" type="button" onclick="changeOwnPassword()">تغيير كلمة المرور</button><div id="changePasswordStatus" class="notice" style="display:none"></div></div>
-<div class="panel" id="adminPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">لوحة دعم الأدمن</div><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: ahmad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button><div style="border-top:1px solid #dcebe4;margin:16px 0 12px"></div><div style="font-weight:800;font-size:14px;margin-bottom:6px">قواعد قاعدة البيانات</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">ينشر قواعد الأمان الحالية (الحذف للجميع + الصوتيات حتى 4 دقائق) مباشرة دون فتح Firebase Console. اضغطه مرة واحدة بعد كل تحديث يطلب نشر القواعد.</div><button class="primary" id="adminPublishRulesBtn" type="button" onclick="adminPublishRules()">نشر قواعد قاعدة البيانات</button><div id="adminStatus" class="notice" style="display:none"></div></div>
-<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 12 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
+<div class="panel" id="adminPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">لوحة دعم الأدمن</div><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: ahmad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button><div style="border-top:1px solid #dcebe4;margin:16px 0 12px"></div><div style="font-weight:800;font-size:14px;margin-bottom:6px">قواعد قاعدة البيانات</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">ينشر قواعد الأمان الحالية (الحذف للجميع + الصوتيات حتى 4 دقائق + الصور) مباشرة دون فتح Firebase Console. اضغطه مرة واحدة بعد كل تحديث يطلب نشر القواعد.</div><button class="primary" id="adminPublishRulesBtn" type="button" onclick="adminPublishRules()">نشر قواعد قاعدة البيانات</button><div id="adminStatus" class="notice" style="display:none"></div></div>
+<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 15 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
 </section>
-<section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div><button class="chatmenu" type="button" aria-label="خيارات المحادثة" onclick="chatMenu()">⋯</button></div><div class="selbar" id="selBar"><b id="selCount">0 محددة</b><button type="button" onclick="selectAllMine()">تحديد الكل</button><button type="button" class="danger" id="selDeleteBtn" onclick="deleteSelected()">🗑 حذف للجميع</button><button type="button" onclick="exitSelection()">إلغاء</button></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer" id="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><div class="rec-inline" id="recInline" aria-live="polite"><span class="recdot"></span><span id="recTimer">0:00</span><span id="recHint">اسحب للأعلى للقفل 🔒</span><button id="recCancelBtn" type="button" onclick="cancelRecording(true)" aria-label="إلغاء التسجيل">🗑 إلغاء</button></div><button class="mic" id="micBtn" type="button" title="اضغط مطولاً للتسجيل" aria-label="اضغط مطولاً لتسجيل رسالة صوتية، اسحب للأعلى للقفل، اسحب لليسار للإلغاء">🎤</button><button class="send" id="sendBtn" type="button" onclick="composerSend()" aria-label="إرسال">➤</button><div class="lock-ind" id="lockInd" aria-hidden="true">🔓<small>⌃</small></div><div class="voice-toast" id="voiceToast" role="status"></div></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
+<section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div><button class="chatmenu" type="button" aria-label="خيارات المحادثة" onclick="chatMenu()">⋯</button></div><div class="selbar" id="selBar"><b id="selCount">0 محددة</b><button type="button" onclick="selectAllMine()">تحديد الكل</button><button type="button" class="danger" id="selDeleteBtn" onclick="deleteSelected()">🗑 حذف للجميع</button><button type="button" onclick="exitSelection()">إلغاء</button></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer" id="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><div class="rec-inline" id="recInline" aria-live="polite"><span class="recdot"></span><span id="recTimer">0:00</span><span id="recHint">اسحب للأعلى للقفل 🔒</span><button id="recCancelBtn" type="button" onclick="cancelRecording(true)" aria-label="إلغاء التسجيل">🗑 إلغاء</button></div><button class="attach" id="attachBtn" type="button" onclick="attachMenu()" title="إرسال صورة" aria-label="إرسال صورة من المعرض أو الكاميرا">📷</button><input id="imageInputGallery" type="file" accept="image/*" hidden onchange="onImagePicked(this)"><input id="imageInputCamera" type="file" accept="image/*" capture="environment" hidden onchange="onImagePicked(this)"><button class="mic" id="micBtn" type="button" title="اضغط مطولاً للتسجيل" aria-label="اضغط مطولاً لتسجيل رسالة صوتية، اسحب للأعلى للقفل، اسحب لليسار للإلغاء">🎤</button><button class="send" id="sendBtn" type="button" onclick="composerSend()" aria-label="إرسال">➤</button><div class="lock-ind" id="lockInd" aria-hidden="true">🔓<small>⌃</small></div><div class="voice-toast" id="voiceToast" role="status"></div></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
 <nav class="bottom" id="bottomNav" style="display:none" aria-label="التنقل الرئيسي"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>💬</b>المحادثات</button><button class="nav" data-tab="search" onclick="openTab('search')"><b>🔍</b>البحث</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>👥</b>جهات الاتصال</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>👤</b>حسابي</button></nav>
 <div class="sheetwrap" id="sheetWrap" role="dialog" aria-modal="true"><div class="sheet" id="sheetBox"></div></div>
+<div class="img-overlay img-preview" id="imagePreview" role="dialog" aria-modal="true" aria-label="معاينة الصورة قبل الإرسال"><div class="bar"><span>معاينة الصورة</span><button class="x" type="button" onclick="cancelImagePreview()" aria-label="إلغاء إرسال الصورة">✕</button></div><div class="stage"><img id="imagePreviewImg" alt="الصورة المختارة"></div><div class="caprow"><input id="imageCaptionInput" placeholder="تعليق اختياري…" maxlength="1000" onkeydown="if(event.key==='Enter')sendPendingImage()"><button class="sendimg" id="imageSendBtn" type="button" onclick="sendPendingImage()">إرسال ➤</button></div></div>
+<div class="img-overlay img-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="عرض الصورة"><div class="bar"><span>📷 صورة</span><button class="x" type="button" onclick="closeImageViewer()" aria-label="إغلاق الصورة">✕</button></div><div class="stage"><img id="imageViewerImg" alt="صورة مرسلة"></div><div class="vcaption" id="imageViewerCaption"></div></div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -238,7 +258,7 @@ try{if(window.firebase){if(!firebase.apps.length)firebase.initializeApp(firebase
 const screens=['welcome','home','contacts','search','profile','chat'];
 let currentScreen='boot',navDepth=0,authResolved=false,wasLoggedIn=false;
 function renderScreen(id){
- if(id!=='chat'&&currentScreen==='chat'){try{if(mediaRecorder&&mediaRecorder.state==='recording')cancelRecording();}catch(e){}exitSelection();}
+ if(id!=='chat'&&currentScreen==='chat'){try{if(mediaRecorder&&mediaRecorder.state==='recording')cancelRecording();}catch(e){}exitSelection();try{hideImageViewer();cancelImagePreview();}catch(e){}}
  currentScreen=id;
  screens.forEach(x=>{const el=document.getElementById(x);el.classList.toggle('active',x===id);if(x===id&&x!=='chat')el.scrollTop=0;});
  document.getElementById('bottomNav').style.display=['welcome','chat','boot'].includes(id)?'none':'flex';
@@ -262,6 +282,7 @@ function goBack(){
 }
 window.addEventListener('popstate',e=>{
  navDepth=Math.max(0,navDepth-1);
+ if(imageViewerOpen){hideImageViewer();renderScreen('chat');return;}
  const id=(e.state&&screens.includes(e.state.screen))?e.state.screen:(currentUser?'home':'welcome');
  renderScreen(id);
 });
@@ -580,7 +601,18 @@ function subscribeMessages(){
    b.className='bubble '+(mine?'out':'in')+(mine?'':' notmine')+(selectedMsgs.has(doc.id)?' selected':'');
    b.dataset.msgId=doc.id;
    const mark=document.createElement('span');mark.className='selmark';mark.textContent=selectedMsgs.has(doc.id)?'✓':'';b.appendChild(mark);
-   if(m.type==='voice'&&typeof m.audioData==='string'&&m.audioData.indexOf('data:audio/')===0){
+   if(m.type==='image'&&typeof m.imageData==='string'&&m.imageData.indexOf('data:image/')===0){
+    b.classList.add('img-bubble');
+    const img=document.createElement('img');img.className='msg-img';img.src=m.imageData;img.alt='صورة مرسلة';img.draggable=false;img.loading='lazy';
+    if(m.imageWidth&&m.imageHeight){img.width=m.imageWidth;img.height=m.imageHeight;}
+    img.onclick=e=>{
+     if(b.dataset.longPressed){delete b.dataset.longPressed;return;}
+     e.stopPropagation();
+     if(selectionMode)toggleSelect(m);else openImageViewer(m);
+    };
+    b.appendChild(img);
+    if(m.text&&m.text!=='📷 صورة'){const cap=document.createElement('div');cap.className='img-caption';cap.textContent=m.text;b.appendChild(cap);}
+   }else if(m.type==='voice'&&typeof m.audioData==='string'&&m.audioData.indexOf('data:audio/')===0){
     const wrap=document.createElement('div');wrap.className='voice';
     const btn=document.createElement('button');btn.className='vplay';btn.textContent='▶';btn.setAttribute('aria-label','تشغيل الرسالة الصوتية');
     const dur=document.createElement('span');dur.className='vdur';dur.textContent='🎤 '+formatDur(m.durationSec||0);
@@ -679,7 +711,7 @@ async function refreshLastMessage(chatId){
    await ref.set({lastMessage:'',lastSenderId:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }else{
    const m=snap.docs[0].data();
-   const upd={lastMessage:m.type==='voice'?'🎤 رسالة صوتية':(m.text||''),lastSenderId:m.senderId||''};
+   const upd={lastMessage:m.type==='voice'?'🎤 رسالة صوتية':(m.type==='image'?((m.text&&m.text!=='📷 صورة')?'📷 '+m.text:'📷 صورة'):(m.text||'')),lastSenderId:m.senderId||''};
    if(m.createdAt)upd.updatedAt=m.createdAt;
    await ref.set(upd,{merge:true});
   }
@@ -690,7 +722,7 @@ function deleteSelected(){
  if(!ids.length||deletingBusy)return;
  const n=ids.length;
  confirmSheet('حذف للجميع؟',
-  'ستُحذف '+(n===1?'الرسالة المحددة':n+' رسالة محددة')+' من البيانات عندك وعند الطرف الآخر نهائياً، ولا يمكن التراجع. الصوتيات المحذوفة تحرّر مساحتها فوراً.',
+  'ستُحذف '+(n===1?'الرسالة المحددة':n+' رسالة محددة')+' من البيانات عندك وعند الطرف الآخر نهائياً، ولا يمكن التراجع. الصوتيات والصور المحذوفة تحرّر مساحتها فوراً.',
   '🗑 حذف للجميع ('+n+')',
   async()=>{
    deletingBusy=true;updateSelBar();
@@ -727,7 +759,7 @@ function chatListMenu(chatId,peer){
 function confirmDeleteChat(chatId,peer,fromInside){
  if(deletingBusy)return;
  confirmSheet('حذف المحادثة كاملة؟',
-  'ستُحذف كل رسائل هذه المحادثة (نصية وصوتية) من البيانات عندك وعند '+((peer&&peer.displayName)||'الطرف الآخر')+' نهائياً لتخفيف المساحة، ولا يمكن التراجع أو الاسترجاع.',
+  'ستُحذف كل رسائل هذه المحادثة (نصية وصوتية وصور) من البيانات عندك وعند '+((peer&&peer.displayName)||'الطرف الآخر')+' نهائياً لتخفيف المساحة، ولا يمكن التراجع أو الاسترجاع.',
   '🗑 حذف المحادثة نهائياً',
   ()=>deleteChatEverywhere(chatId,fromInside));
 }
@@ -755,6 +787,123 @@ async function deleteChatEverywhere(chatId,fromInside){
   console.error('deleteChatEverywhere',e);
   alert('تعذر إكمال حذف المحادثة، وقد يكون حُذف جزء من رسائلها. '+deleteErrorText(e)+' يمكنك إعادة محاولة الحذف من قائمة المحادثات وسيكمل من حيث توقف.');
  }finally{deletingBusy=false;}
+}
+
+
+// ===== إرسال الصور: ضغط في المتصفح وحفظ داخل وثيقة الرسالة مثل الصوتيات =====
+// وثيقة Firestore محدودة بـ1MB، لذا تُصغّر الصورة إلى 1280px كحد أقصى
+// وتُضغط WebP/JPEG حتى يبقى نص base64 دون ~600 ألف حرف بهامش أمان
+// (حد القواعد 850 ألف حرف). الصور الأكبر/الملفات تحتاج Firebase Storage لاحقاً.
+const MAX_IMAGE_CHARS=600000,MAX_IMAGE_DIM=1280;
+let pendingImage=null,imageBusy=false,imageViewerOpen=false;
+function attachMenu(){
+ if(!currentUser||!db||!activeChatId){alert('سجّل دخولك وافتح محادثة حقيقية أولاً لإرسال صورة.');return;}
+ if(recState!=='idle')return;
+ showSheet('إرسال صورة','اختر مصدر الصورة. ستُضغط تلقائياً قبل الإرسال لتخفيف المساحة.',[
+  {label:'🖼 من المعرض',fn:()=>document.getElementById('imageInputGallery').click()},
+  {label:'📷 من الكاميرا',fn:()=>document.getElementById('imageInputCamera').click()}
+ ]);
+}
+async function onImagePicked(input){
+ const file=input.files&&input.files[0];
+ input.value='';
+ if(!file)return;
+ if(file.type&&file.type.indexOf('image/')!==0){alert('الملف المختار ليس صورة. اختر صورة من المعرض أو الكاميرا.');return;}
+ if(imageBusy)return;
+ imageBusy=true;voiceToast('جارٍ تجهيز الصورة…');
+ try{
+  pendingImage=await compressImage(file);
+  document.getElementById('imagePreviewImg').src=pendingImage.dataUrl;
+  document.getElementById('imageCaptionInput').value='';
+  document.getElementById('imagePreview').classList.add('on');
+  setTimeout(()=>{try{document.getElementById('imageCaptionInput').focus();}catch(e){}},80);
+ }catch(e){
+  console.error('compressImage',e);
+  alert((e&&e.message)||'تعذر تجهيز هذه الصورة. جرّب صورة أخرى أصغر.');
+ }finally{imageBusy=false;}
+}
+async function loadImageSource(file){
+ if(window.createImageBitmap){
+  try{return await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){}
+  try{return await createImageBitmap(file);}catch(e){}
+ }
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('تعذر قراءة هذه الصورة. جرّب صورة أخرى.'));img.src=url;});
+  return img;
+ }finally{setTimeout(()=>URL.revokeObjectURL(url),4000);}
+}
+async function compressImage(file){
+ const src=await loadImageSource(file);
+ const sw=src.width||src.naturalWidth,sh=src.height||src.naturalHeight;
+ if(!sw||!sh)throw new Error('تعذر قراءة أبعاد هذه الصورة. جرّب صورة أخرى.');
+ const canvas=document.createElement('canvas');
+ const ctx=canvas.getContext('2d');
+ const attempts=[];
+ [1280,1024,800,640].forEach(dim=>{[0.82,0.7,0.58,0.46].forEach(q=>attempts.push([dim,q]));});
+ for(const [dim,q] of attempts){
+  const scale=Math.min(1,dim/Math.max(sw,sh));
+  const w=Math.max(1,Math.round(sw*scale)),hh=Math.max(1,Math.round(sh*scale));
+  canvas.width=w;canvas.height=hh;
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,hh);
+  ctx.drawImage(src,0,0,w,hh);
+  let dataUrl=canvas.toDataURL('image/webp',q);
+  if(dataUrl.indexOf('data:image/webp')!==0)dataUrl=canvas.toDataURL('image/jpeg',q);
+  if(dataUrl.length<=MAX_IMAGE_CHARS){
+   if(src.close)try{src.close();}catch(e){}
+   return {dataUrl:dataUrl,width:w,height:hh,mime:dataUrl.slice(5,dataUrl.indexOf(';'))};
+  }
+ }
+ if(src.close)try{src.close();}catch(e){}
+ throw new Error('هذه الصورة كبيرة جداً حتى بعد الضغط على التخزين الحالي. جرّب صورة أصغر أو لقطة شاشة منها.');
+}
+function cancelImagePreview(){
+ pendingImage=null;
+ const p=document.getElementById('imagePreview');if(p)p.classList.remove('on');
+ const img=document.getElementById('imagePreviewImg');if(img)img.removeAttribute('src');
+}
+async function sendPendingImage(){
+ if(!pendingImage||imageBusy)return;
+ if(!currentUser||!db||!activeChatId){alert('سجّل دخولك وافتح محادثة حقيقية أولاً لإرسال صورة.');return;}
+ const caption=document.getElementById('imageCaptionInput').value.trim().slice(0,1000);
+ const img=pendingImage;
+ const btn=document.getElementById('imageSendBtn');
+ imageBusy=true;btn.disabled=true;btn.textContent='جارٍ الإرسال…';
+ try{
+  await db.collection('chats').doc(activeChatId).collection('messages').add({
+   senderId:currentUser.uid,type:'image',text:caption||'📷 صورة',
+   imageData:img.dataUrl,imageMime:img.mime,imageWidth:img.width,imageHeight:img.height,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  await db.collection('chats').doc(activeChatId).set({
+   lastMessage:caption?('📷 '+caption.slice(0,80)):'📷 صورة',lastSenderId:currentUser.uid,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+  cancelImagePreview();
+  hideDbNotice();
+ }catch(e){
+  showDbNotice(e);
+  alert('تعذر إرسال الصورة. '+dbErrorMessage(e));
+ }finally{imageBusy=false;btn.disabled=false;btn.textContent='إرسال ➤';}
+}
+function openImageViewer(m){
+ document.getElementById('imageViewerImg').src=m.imageData;
+ document.getElementById('imageViewerCaption').textContent=(m.text&&m.text!=='📷 صورة')?m.text:'';
+ document.getElementById('imageViewer').classList.add('on');
+ imageViewerOpen=true;
+ // إدخال في السجل حتى يغلق زر رجوع الهاتف الصورة بدل الخروج من المحادثة.
+ try{history.pushState({screen:'chat',viewer:true},'',location.pathname+location.search);navDepth++;}catch(e){}
+}
+function hideImageViewer(){
+ imageViewerOpen=false;
+ const v=document.getElementById('imageViewer');if(v)v.classList.remove('on');
+ const img=document.getElementById('imageViewerImg');if(img)img.removeAttribute('src');
+}
+function closeImageViewer(){
+ if(!imageViewerOpen)return;
+ if(navDepth>0){history.back();return;}
+ hideImageViewer();
 }
 
 function formatDur(sec){sec=Math.max(0,Math.round(sec||0));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}

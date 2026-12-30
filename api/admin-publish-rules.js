@@ -65,7 +65,8 @@ service cloud.firestore {
             (request.resource.data.text is string
               && request.resource.data.text.size() > 0
               && request.resource.data.text.size() <= 4000
-              && !('audioData' in request.resource.data))
+              && !('audioData' in request.resource.data)
+              && !('imageData' in request.resource.data))
             ||
             // رسالة صوتية مضغوطة داخل الوثيقة حتى 4 دقائق (حد صارم للحجم والمدة والنوع)
             (request.resource.data.type == 'voice'
@@ -76,7 +77,27 @@ service cloud.firestore {
               && request.resource.data.audioData.matches('data:audio/(webm|mp4|ogg|mpeg|wav).*')
               && request.resource.data.durationSec is number
               && request.resource.data.durationSec > 0
-              && request.resource.data.durationSec <= 245)
+              && request.resource.data.durationSec <= 245
+              && !('imageData' in request.resource.data))
+            ||
+            // صورة مضغوطة داخل الوثيقة (حد صارم للحجم والنوع، والتعليق في text)
+            (request.resource.data.type == 'image'
+              && request.resource.data.text is string
+              && request.resource.data.text.size() > 0
+              && request.resource.data.text.size() <= 4000
+              && request.resource.data.imageData is string
+              && request.resource.data.imageData.size() > 0
+              && request.resource.data.imageData.size() <= 850000
+              && request.resource.data.imageData.matches('data:image/(jpeg|png|webp|gif);base64,.*')
+              && !('audioData' in request.resource.data)
+              && (!('imageWidth' in request.resource.data)
+                  || (request.resource.data.imageWidth is number
+                      && request.resource.data.imageWidth > 0
+                      && request.resource.data.imageWidth <= 10000))
+              && (!('imageHeight' in request.resource.data)
+                  || (request.resource.data.imageHeight is number
+                      && request.resource.data.imageHeight > 0
+                      && request.resource.data.imageHeight <= 10000)))
           );
 
         allow update: if false;
@@ -97,8 +118,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
   }
-}
-`;
+}`;
 
 function send(res, status, body) {
   res.statusCode = status;
