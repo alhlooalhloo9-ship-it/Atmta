@@ -77,3 +77,8 @@ keytool -genkeypair -v -keystore alhloo-release.keystore \
 افتح **Actions ← New workflow ← set up a workflow yourself**، سمِّ الملف
 `android-apk.yml` والصق محتوى `docs/android-apk-workflow.yml` من هذا
 المستودع ثم Commit. بعدها يعمل زر **Run workflow** كما في الأعلى.
+
+## الإصدار 1.1 — إصلاح تضخّم الواجهة
+- `textZoom=100` وتخطيط `NORMAL` و`loadWithOverviewMode=false`: مقياس خط ثابت فلا تبدو الرسومات/النصوص مكبّرة داخل التطبيق مهما كان حجم خط النظام.
+- واجهة الويب (v21) تخفي زر/بانر التثبيت داخل الغلاف وتضغط الهيدر، فلا يلتفّ العنوان ولا تُقصّ الأزرار.
+- التحديث من 1.0: ثبّت APK الجديد فوق القديم (نفس مفتاح التوقيع التجريبي) دون حذف، فيبقى الدخول والبيانات.

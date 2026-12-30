@@ -54,11 +54,13 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false); // رنين/صوت مكالمة دون لمس
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(true);
-        s.setLoadWithOverviewMode(true);
+        s.setLoadWithOverviewMode(false); // الصفحة متجاوبة أصلاً؛ لا تصغير/تكبير تلقائي
         s.setUseWideViewPort(true);
         s.setSupportZoom(false);
+        s.setTextZoom(100); // مقياس خط ثابت: لا تتضخم الواجهة مع حجم خط النظام
+        s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.1");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
