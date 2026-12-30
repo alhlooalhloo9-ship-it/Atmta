@@ -51,7 +51,7 @@ service cloud.firestore {
               && request.resource.data.text.size() <= 4000
               && !('audioData' in request.resource.data))
             ||
-            // رسالة صوتية قصيرة مضغوطة داخل الوثيقة (حد صارم للحجم والمدة والنوع)
+            // رسالة صوتية مضغوطة داخل الوثيقة حتى 4 دقائق (حد صارم للحجم والمدة والنوع)
             (request.resource.data.type == 'voice'
               && request.resource.data.text == '🎤 رسالة صوتية'
               && request.resource.data.audioData is string
@@ -60,7 +60,7 @@ service cloud.firestore {
               && request.resource.data.audioData.matches('data:audio/(webm|mp4|ogg|mpeg|wav).*')
               && request.resource.data.durationSec is number
               && request.resource.data.durationSec > 0
-              && request.resource.data.durationSec <= 125)
+              && request.resource.data.durationSec <= 245)
           );
 
         allow update, delete: if false;

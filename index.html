@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v11-back-boot"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v12-whatsapp-voice"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -96,14 +96,28 @@ button:active{transform:scale(.96)}
 .composer{flex:none;display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 10px 24px rgba(11,61,46,.10)}
 .composer input{border:0;outline:0;flex:1;min-width:0;padding:9px 12px;background:transparent}
 .send{width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#12a273,#0b6b4d);color:#fff;font-size:18px;flex:none;box-shadow:0 8px 18px rgba(14,138,99,.35)}
-.mic{width:44px;height:44px;border-radius:50%;background:var(--soft);color:#0b6b4d;font-size:18px;flex:none}
-.mic.rec{background:#fde8e8;color:#b42318;animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(180,35,24,.25)}50%{box-shadow:0 0 0 8px rgba(180,35,24,0)}}
-.recbar{display:none;flex:none;align-items:center;gap:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:18px;padding:9px 11px;margin-top:8px;font-size:13px}
-.recbar.on{display:flex;animation:cardIn .25s ease both}
-.recbar audio{flex:1;min-width:0;height:36px}
-.recbtn{border-radius:12px;padding:8px 12px;font-weight:800;background:var(--green);color:#fff}
-.reccancel{background:#f1f6f3;color:#64736c}
+.composer{position:relative}
+.mic{width:44px;height:44px;border-radius:50%;background:var(--soft);color:#0b6b4d;font-size:18px;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,background .15s ease;position:relative;z-index:3}
+.mic.rec{background:linear-gradient(145deg,#e5484d,#b42318);color:#fff;transform:scale(1.35);box-shadow:0 10px 24px rgba(180,35,24,.40)}
+.mic.cancel-armed{background:#7a271a}
+.rec-inline{display:none;flex:1;min-width:0;align-items:center;gap:8px;padding:0 6px;font-size:12.5px;color:#14503d;user-select:none;-webkit-user-select:none}
+.composer.recording .rec-inline{display:flex}
+.composer.recording #messageInput{display:none}
+.composer.locked .mic{display:none}
+.composer.recording:not(.locked) #sendBtn{opacity:.35;pointer-events:none}
+.recdot{width:11px;height:11px;border-radius:50%;background:#d92d20;flex:none;animation:blink 1s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+#recTimer{font-weight:900;color:#b42318;font-variant-numeric:tabular-nums;flex:none}
+#recHint{color:#64736c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s ease,transform .15s ease}
+#recHint.cancel-armed{color:#b42318;font-weight:900}
+#recCancelBtn{display:none;background:#fde8e8;color:#b42318;border-radius:999px;padding:8px 12px;font-weight:900;flex:none}
+.composer.locked #recCancelBtn{display:block}
+.lock-ind{position:absolute;bottom:calc(100% + 10px);left:64px;display:none;flex-direction:column;align-items:center;gap:1px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 9px;font-size:16px;box-shadow:0 10px 24px rgba(11,61,46,.16);color:#0b6b4d;z-index:4;pointer-events:none;transition:transform .15s ease,background .15s ease}
+.lock-ind small{font-size:13px;line-height:1;color:#82958c}
+.composer.holding .lock-ind{display:flex}
+.lock-ind.near{background:var(--mint);transform:scale(1.15)}
+.voice-toast{position:absolute;bottom:calc(100% + 12px);right:50%;transform:translate(50%,8px);background:#0b3d2e;color:#fff;border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:800;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:5;box-shadow:0 10px 24px rgba(11,61,46,.30)}
+.voice-toast.show{opacity:1;transform:translate(50%,0)}
 .voice{display:flex;align-items:center;gap:9px;min-width:190px}
 .vplay{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#12a273,#0b6b4d);color:#fff;font-size:15px;flex:none}
 .vdur{font-size:12px;color:var(--muted)}
@@ -179,9 +193,9 @@ button:active{transform:scale(.96)}
 <section id="profile" class="screen">
  <div class="section-head"><h2>حسابي</h2></div><div class="panel profile"><div class="avatar" id="profileAvatar">ح</div><h3 id="profileName">زائر</h3><p id="profileEmail">لم تسجل الدخول</p><span class="pill" id="profileState">وضع المعاينة</span><button class="secondary" id="signOutBtn" style="display:none" onclick="googleSignOut()">تسجيل الخروج</button></div><div class="panel" id="changePasswordPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">تغيير كلمة المرور</div><label class="label" for="newPasswordInput">كلمة المرور الجديدة</label><div class="pw-wrap"><input id="newPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل، والأطول أفضل" autocomplete="new-password" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('newPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><button class="primary" type="button" onclick="changeOwnPassword()">تغيير كلمة المرور</button><div id="changePasswordStatus" class="notice" style="display:none"></div></div>
 <div class="panel" id="adminPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">لوحة دعم الأدمن</div><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: ahmad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button><div id="adminStatus" class="notice" style="display:none"></div></div>
-<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 11 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
+<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 12 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
 </section>
-<section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="mic" id="micBtn" onclick="toggleRecording()" title="رسالة صوتية" aria-label="رسالة صوتية">🎤</button><button class="send" onclick="sendMessage()">➤</button></div><div class="recbar" id="recBar"><span id="recStatus">● جاري التسجيل 0:00</span><audio id="recPreview" controls style="display:none"></audio><button class="recbtn" id="recStopBtn" onclick="stopRecording()">إيقاف</button><button class="recbtn" id="recSendBtn" onclick="sendVoice()" style="display:none">إرسال</button><button class="recbtn reccancel" onclick="cancelRecording()">إلغاء</button></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
+<section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer" id="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><div class="rec-inline" id="recInline" aria-live="polite"><span class="recdot"></span><span id="recTimer">0:00</span><span id="recHint">اسحب للأعلى للقفل 🔒</span><button id="recCancelBtn" type="button" onclick="cancelRecording(true)" aria-label="إلغاء التسجيل">🗑 إلغاء</button></div><button class="mic" id="micBtn" type="button" title="اضغط مطولاً للتسجيل" aria-label="اضغط مطولاً لتسجيل رسالة صوتية، اسحب للأعلى للقفل، اسحب لليسار للإلغاء">🎤</button><button class="send" id="sendBtn" type="button" onclick="composerSend()" aria-label="إرسال">➤</button><div class="lock-ind" id="lockInd" aria-hidden="true">🔓<small>⌃</small></div><div class="voice-toast" id="voiceToast" role="status"></div></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
 <nav class="bottom" id="bottomNav" style="display:none" aria-label="التنقل الرئيسي"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>💬</b>المحادثات</button><button class="nav" data-tab="search" onclick="openTab('search')"><b>🔍</b>البحث</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>👥</b>جهات الاتصال</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>👤</b>حسابي</button></nav>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -551,76 +565,160 @@ function subscribeMessages(){
 }
 
 function formatDur(sec){sec=Math.max(0,Math.round(sec||0));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
-let mediaRecorder=null,recChunks=[],recStream=null,recStartedAt=0,recTimer=null,recBlob=null,recMime='',recDuration=0;
-const MAX_VOICE_SEC=120,MAX_VOICE_BYTES=600000;
-function recUi(state){
- const bar=document.getElementById('recBar'),st=document.getElementById('recStatus'),pv=document.getElementById('recPreview'),stop=document.getElementById('recStopBtn'),send=document.getElementById('recSendBtn'),mic=document.getElementById('micBtn');
- bar.className='recbar'+(state==='off'?'':' on');
- mic.className='mic'+(state==='recording'?' rec':'');
- mic.textContent=state==='recording'?'⏹':'🎤';
- pv.style.display=state==='preview'?'':'none';
- stop.style.display=state==='recording'?'':'none';
- send.style.display=state==='preview'?'':'none';
- st.style.display=state==='preview'?'none':'';
+// حد 4 دقائق: Opus ~16kbps = ~2KB/ثانية، فـ4 دقائق ≈ 480KB صوتاً ≈ 640 ألف حرف base64،
+// دون حد القواعد (850 ألف حرف) ودون حد وثيقة Firestore (1MB) بهامش أمان.
+// لا يمكن جعله مفتوحاً لأن الصوت يُحفظ داخل الوثيقة نفسها؛ الرسائل الأطول تحتاج Firebase Storage.
+let mediaRecorder=null,recChunks=[],recStream=null,recStartedAt=0,recTimer=null,recMime='',recBytes=0;
+let recState='idle'; // idle | pending | holding | locked | stopping
+let recAction='send',recPointerId=null,recStartX=0,recStartY=0,recCancelArmed=false,recReleasedEarly=false,toastTimer=null;
+const MAX_VOICE_SEC=240,MAX_VOICE_BYTES=620000,MIN_VOICE_SEC=0.6;
+function voiceToast(msg){const t=document.getElementById('voiceToast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
+function recUi(){
+ const c=document.getElementById('composer'),mic=document.getElementById('micBtn'),hint=document.getElementById('recHint'),lock=document.getElementById('lockInd');
+ const recording=recState==='holding'||recState==='locked'||recState==='pending';
+ c.classList.toggle('recording',recording);
+ c.classList.toggle('holding',recState==='holding');
+ c.classList.toggle('locked',recState==='locked');
+ mic.classList.toggle('rec',recording);
+ mic.classList.toggle('cancel-armed',recCancelArmed);
+ if(recState==='locked')hint.textContent='التسجيل مقفل 🔒 اضغط الإرسال عند الانتهاء';
+ else if(recCancelArmed)hint.textContent='اترك للإلغاء 🗑';
+ else hint.textContent='اسحب للأعلى للقفل 🔒 · لليسار للإلغاء';
+ hint.classList.toggle('cancel-armed',recCancelArmed);
+ lock.firstChild.textContent=recState==='locked'?'🔒':'🔓';
+ if(!recording){mic.style.transform='';lock.classList.remove('near');}
 }
-async function toggleRecording(){
- if(mediaRecorder&&mediaRecorder.state==='recording'){stopRecording();return;}
+function resetRecording(){
+ clearInterval(recTimer);recTimer=null;
+ if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null;}
+ mediaRecorder=null;recChunks=[];recBytes=0;recState='idle';recPointerId=null;recCancelArmed=false;recReleasedEarly=false;
+ recUi();
+}
+function cancelRecording(notify){
+ if(recState==='idle')return;
+ recAction='cancel';
+ if(mediaRecorder&&mediaRecorder.state==='recording'){try{mediaRecorder.stop();}catch(e){resetRecording();}}
+ else resetRecording();
+ if(notify)voiceToast('أُلغي التسجيل 🗑');
+}
+function stopAndSend(){
+ if(recState!=='holding'&&recState!=='locked')return;
+ recAction='send';recState='stopping';recUi();
+ if(mediaRecorder&&mediaRecorder.state==='recording'){try{mediaRecorder.stop();}catch(e){resetRecording();}}
+}
+async function startRecording(mode){
+ if(recState!=='idle')return;
  if(!currentUser||!db||!activeChatId){alert('سجّل دخولك وافتح محادثة حقيقية أولاً لإرسال رسالة صوتية.');return;}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){alert('متصفحك لا يدعم التسجيل الصوتي. جرّب Chrome أو حدّث المتصفح.');return;}
+ recState='pending';recReleasedEarly=false;recUi();
  let stream;
  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}
- catch(e){alert('لم يُسمح باستخدام الميكروفون. فعّل إذن الميكروفون لهذا الموقع من إعدادات المتصفح ثم أعد المحاولة.');return;}
- recStream=stream;recChunks=[];recBlob=null;
+ catch(e){resetRecording();alert('لم يُسمح باستخدام الميكروفون. فعّل إذن الميكروفون لهذا الموقع من إعدادات المتصفح ثم أعد المحاولة.');return;}
+ if(recReleasedEarly&&mode==='holding'){stream.getTracks().forEach(t=>t.stop());resetRecording();voiceToast('اضغط مطولاً للتسجيل 🎤');return;}
+ recStream=stream;recChunks=[];recBytes=0;
  const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg'];
  recMime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||'';
  try{mediaRecorder=new MediaRecorder(stream,recMime?{mimeType:recMime,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000});}
  catch(e){mediaRecorder=new MediaRecorder(stream);}
  recMime=mediaRecorder.mimeType||recMime||'audio/webm';
- mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data);};
- mediaRecorder.onstop=()=>{
-  clearInterval(recTimer);
-  if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null;}
-  recDuration=Math.min(MAX_VOICE_SEC,(Date.now()-recStartedAt)/1000);
-  recBlob=new Blob(recChunks,{type:recMime});
-  mediaRecorder=null;
-  if(!recBlob.size){cancelRecording();alert('لم يُسجَّل صوت. أعد المحاولة.');return;}
-  if(recBlob.size>MAX_VOICE_BYTES){const kb=Math.round(recBlob.size/1024);cancelRecording();alert('الرسالة الصوتية كبيرة ('+kb+'KB). الحد الأقصى دقيقتان تقريباً؛ سجّل رسالة أقصر.');return;}
-  const pv=document.getElementById('recPreview');pv.src=URL.createObjectURL(recBlob);
-  recUi('preview');
+ mediaRecorder.ondataavailable=e=>{
+  if(e.data&&e.data.size){recChunks.push(e.data);recBytes+=e.data.size;
+   if(recBytes>=MAX_VOICE_BYTES&&(recState==='holding'||recState==='locked')){voiceToast('بلغ التسجيل الحد الأقصى، يُرسل الآن');stopAndSend();}}
  };
- recStartedAt=Date.now();mediaRecorder.start(250);recUi('recording');
- const st=document.getElementById('recStatus');
- const tick=()=>{const sec=(Date.now()-recStartedAt)/1000;st.textContent='● جاري التسجيل '+formatDur(sec)+' / '+formatDur(MAX_VOICE_SEC);if(sec>=MAX_VOICE_SEC)stopRecording();};
+ mediaRecorder.onstop=()=>{
+  const duration=(Date.now()-recStartedAt)/1000;
+  const blob=new Blob(recChunks,{type:recMime});
+  const action=recAction,mime=recMime;
+  resetRecording();
+  if(action==='cancel')return;
+  if(duration<MIN_VOICE_SEC||!blob.size){voiceToast('اضغط مطولاً للتسجيل 🎤');return;}
+  if(blob.size>MAX_VOICE_BYTES){alert('الرسالة الصوتية كبيرة جداً على التخزين الحالي. سجّل رسالة أقصر (الحد الأقصى 4 دقائق تقريباً).');return;}
+  sendVoiceBlob(blob,mime,Math.min(MAX_VOICE_SEC,duration));
+ };
+ recStartedAt=Date.now();
+ try{mediaRecorder.start(250);}catch(e){resetRecording();alert('تعذر بدء التسجيل. أعد المحاولة.');return;}
+ recState=mode;recUi();
+ const timerEl=document.getElementById('recTimer');
+ const tick=()=>{const sec=(Date.now()-recStartedAt)/1000;timerEl.textContent=formatDur(sec);
+  if(sec>=MAX_VOICE_SEC&&(recState==='holding'||recState==='locked')){voiceToast('بلغ التسجيل 4 دقائق، يُرسل الآن');stopAndSend();}};
  tick();recTimer=setInterval(tick,250);
+ if(navigator.vibrate)try{navigator.vibrate(30);}catch(e){}
 }
-function stopRecording(){if(mediaRecorder&&mediaRecorder.state==='recording')mediaRecorder.stop();}
-function cancelRecording(){
- clearInterval(recTimer);
- if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.onstop=null;try{mediaRecorder.stop();}catch(e){}}
- if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null;}
- mediaRecorder=null;recChunks=[];recBlob=null;
- const pv=document.getElementById('recPreview');pv.pause();pv.removeAttribute('src');
- recUi('off');
+function lockRecording(){
+ if(recState!=='holding')return;
+ recState='locked';recCancelArmed=false;recUi();
+ voiceToast('قُفل التسجيل 🔒');
+ if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}
+}
+function composerSend(){
+ if(recState==='locked'){stopAndSend();return;}
+ sendMessage();
 }
 function blobToDataUrl(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob);});}
-async function sendVoice(){
- if(!recBlob||!currentUser||!db||!activeChatId)return;
- const send=document.getElementById('recSendBtn');send.disabled=true;send.textContent='جاري الإرسال…';
+async function sendVoiceBlob(blob,mime,durationSec){
+ if(!currentUser||!db||!activeChatId)return;
  try{
-  const dataUrl=await blobToDataUrl(recBlob);
+  const dataUrl=await blobToDataUrl(blob);
   await db.collection('chats').doc(activeChatId).collection('messages').add({
    senderId:currentUser.uid,type:'voice',text:'🎤 رسالة صوتية',
-   audioData:dataUrl,audioMime:recMime,durationSec:Math.round(recDuration),
+   audioData:dataUrl,audioMime:mime,durationSec:Math.max(1,Math.round(durationSec)),
    createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
   await db.collection('chats').doc(activeChatId).set({
    lastMessage:'🎤 رسالة صوتية',lastSenderId:currentUser.uid,
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   },{merge:true});
-  cancelRecording();hideDbNotice();
+  hideDbNotice();
  }catch(e){showDbNotice(e);alert(dbErrorMessage(e));}
- send.disabled=false;send.textContent='إرسال';
 }
+// سلوك واتساب: ضغطة طويلة تسجّل، الرفع يرسل، السحب للأعلى يقفل، لليسار يلغي.
+(function(){
+ const mic=document.getElementById('micBtn');if(!mic)return;
+ mic.addEventListener('contextmenu',e=>e.preventDefault());
+ mic.addEventListener('click',e=>e.preventDefault());
+ mic.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  if(recState!=='idle')return;
+  recPointerId=e.pointerId;recStartX=e.clientX;recStartY=e.clientY;recCancelArmed=false;
+  try{mic.setPointerCapture(e.pointerId);}catch(err){}
+  startRecording('holding');
+ });
+ mic.addEventListener('pointermove',e=>{
+  if(e.pointerId!==recPointerId||recState!=='holding')return;
+  e.preventDefault();
+  const dx=e.clientX-recStartX,dy=e.clientY-recStartY;
+  const lock=document.getElementById('lockInd');
+  lock.classList.toggle('near',dy<-35);
+  if(dy<-70){lockRecording();return;}
+  const armed=dx<-70;
+  if(armed!==recCancelArmed){recCancelArmed=armed;recUi();}
+  mic.style.transform='translate('+Math.max(-90,Math.min(0,dx))+'px,'+Math.max(-60,Math.min(0,dy))+'px) scale(1.35)';
+ });
+ const release=e=>{
+  if(e.pointerId!==recPointerId)return;
+  recPointerId=null;
+  if(recState==='pending'){recReleasedEarly=true;return;}
+  if(recState!=='holding')return;
+  if(recCancelArmed){recCancelArmed=false;cancelRecording(true);return;}
+  stopAndSend();
+ };
+ mic.addEventListener('pointerup',release);
+ mic.addEventListener('pointercancel',e=>{
+  if(e.pointerId!==recPointerId)return;
+  recPointerId=null;
+  if(recState==='pending'){recReleasedEarly=true;return;}
+  if(recState==='holding')cancelRecording(true);
+ });
+ // بديل لوحة المفاتيح: مسافة/إدخال يبدأ مقفلاً، وضغطة ثانية ترسل، Esc يلغي.
+ mic.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&(recState==='holding'||recState==='locked')){e.preventDefault();cancelRecording(true);return;}
+  if((e.key===' '||e.key==='Enter')&&!e.repeat){
+   e.preventDefault();
+   if(recState==='idle')startRecording('locked');
+   else if(recState==='locked')stopAndSend();
+  }
+ });
+})();
 async function sendMessage(){
  const i=document.getElementById('messageInput');
  const text=i.value.trim();
