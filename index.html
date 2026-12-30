@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v18-camera-push"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v19-fast-open"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -277,7 +277,6 @@ body.selecting .bubble{margin-inline-start:16px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyBLhi--ZCnIN5U86EywBm1xDCUQ0RncK0w",authDomain:"alhloo1100.firebaseapp.com",projectId:"alhloo1100",storageBucket:"alhloo1100.firebasestorage.app",messagingSenderId:"568861798940",appId:"1:568861798940:web:47dfc637d0ee7b7da2e5d9"};
 let firebaseAuth=null,db=null,currentUser=null,activeChatId=null,activePeer=null;
@@ -285,7 +284,7 @@ let unsubChats=null,unsubMessages=null,searchTimer=null;
 let currentMessages=[],selectionMode=false,selectedMsgs=new Set(),deletingBusy=false;
 const demoChatListHTML=document.getElementById('chatList').innerHTML;
 const demoContactListHTML=document.getElementById('contactList').innerHTML;
-try{if(window.firebase){if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);firebaseAuth=firebase.auth();if(firebase.firestore)db=firebase.firestore();}}catch(e){console.error("Firebase initialization failed",e);}
+try{if(window.firebase){if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);firebaseAuth=firebase.auth();if(firebase.firestore){db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});}}}catch(e){console.error("Firebase initialization failed",e);}
 const screens=['welcome','home','contacts','search','profile','chat'];
 let currentScreen='boot',navDepth=0,authResolved=false,wasLoggedIn=false;
 function renderScreen(id){
@@ -376,7 +375,7 @@ async function googleSignIn(){
   alert(authErrorMessage(e));
  }
 }
-async function googleSignOut(){if(!firebaseAuth)return;try{if(callState)await endCall('ended');stopIncomingListener();await unregisterPushDevice();await firebaseAuth.signOut();navigate("welcome",true);}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
+async function googleSignOut(){if(!firebaseAuth)return;try{if(callState)await endCall('ended');stopIncomingListener();await unregisterPushDevice();try{if(currentUser)localStorage.removeItem('alhloo_chats_'+currentUser.uid);}catch(e){}await firebaseAuth.signOut();navigate("welcome",true);}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
 let authMode='login';
 const USERNAME_DOMAIN='users.alhloo-chat.app';
 function setAuthMode(mode){
@@ -517,27 +516,33 @@ function emptyBox(title,text){
  d.appendChild(b);d.appendChild(document.createTextNode(text));
  return d;
 }
-function subscribeChats(user){
- if(unsubChats){unsubChats();unsubChats=null;}
- if(!db||!user)return;
- unsubChats=db.collection('chats').where('participants','array-contains',user.uid)
- .onSnapshot(snap=>{
-  hideDbNotice();
+function renderChatRows(chats,user){
   const list=document.getElementById('chatList');list.textContent='';
   document.getElementById('chatListNote').style.display='none';
-  if(snap.empty){renderQuickRow([]);list.appendChild(emptyBox('لا محادثات بعد','ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));return;}
-  const chats=[];
-  snap.forEach(doc=>chats.push(Object.assign({id:doc.id},doc.data())));
-  chats.sort((a,b)=>{const ta=a.updatedAt&&a.updatedAt.toMillis?a.updatedAt.toMillis():0;const tb=b.updatedAt&&b.updatedAt.toMillis?b.updatedAt.toMillis():0;return tb-ta;});
+  if(!chats.length){renderQuickRow([]);list.appendChild(emptyBox('لا محادثات بعد','ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));return;}
   const quickItems=[];
   chats.forEach(chat=>{
    const peerId=(chat.participants||[]).find(id=>id!==user.uid);
    const info=(chat.participantInfo&&peerId&&chat.participantInfo[peerId])||{displayName:'مستخدم',email:''};
    const peer={uid:peerId,displayName:info.displayName,email:info.email||'',username:info.username||''};
    quickItems.push({peer:peer});
-   list.appendChild(personRow(peer,chat.deletingBy?'جارٍ حذف المحادثة…':(chat.lastMessage||'ابدأ المحادثة'),'',()=>startChat(peer),formatChatTime(chat.updatedAt),()=>chatListMenu(chat.id,peer)));
+   const t=chat.updatedAtMs?formatChatTime({toMillis:()=>chat.updatedAtMs}):formatChatTime(chat.updatedAt);
+   list.appendChild(personRow(peer,chat.deletingBy?'جارٍ حذف المحادثة…':(chat.lastMessage||'ابدأ المحادثة'),'',()=>startChat(peer),t,()=>chatListMenu(chat.id,peer)));
   });
   renderQuickRow(quickItems);
+}
+function subscribeChats(user){
+ if(unsubChats){unsubChats();unsubChats=null;}
+ if(!db||!user)return;
+ try{const cached=JSON.parse(localStorage.getItem('alhloo_chats_'+user.uid)||'null');if(cached&&cached.length)renderChatRows(cached,user);}catch(e){}
+ unsubChats=db.collection('chats').where('participants','array-contains',user.uid)
+ .onSnapshot(snap=>{
+  hideDbNotice();
+  const chats=[];
+  snap.forEach(doc=>{const d=doc.data();chats.push({id:doc.id,participants:d.participants,participantInfo:d.participantInfo,lastMessage:d.lastMessage,deletingBy:d.deletingBy||'',updatedAt:d.updatedAt,updatedAtMs:d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():0});});
+  chats.sort((a,b)=>b.updatedAtMs-a.updatedAtMs);
+  renderChatRows(chats,user);
+  try{localStorage.setItem('alhloo_chats_'+user.uid,JSON.stringify(chats.map(c=>({id:c.id,participants:c.participants,participantInfo:c.participantInfo,lastMessage:c.lastMessage,deletingBy:c.deletingBy,updatedAtMs:c.updatedAtMs}))));}catch(e){}
  },e=>{showDbNotice(e);});
 }
 async function searchUsers(query){
@@ -621,7 +626,7 @@ async function startChat(peer){
 function subscribeMessages(){
  if(unsubMessages){unsubMessages();unsubMessages=null;}
  if(!db||!activeChatId)return;
- unsubMessages=db.collection('chats').doc(activeChatId).collection('messages').orderBy('createdAt','asc').limit(200)
+ unsubMessages=db.collection('chats').doc(activeChatId).collection('messages').orderBy('createdAt','asc').limitToLast(60)
  .onSnapshot(snap=>{
   const body=document.getElementById('chatBody');body.textContent='';
   currentMessages=[];
@@ -1668,11 +1673,13 @@ async function tokenDocId(token){
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,40);
  }catch(e){return token.replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);}
 }
+let messagingSdkPromise=null;
+function loadMessagingSdk(){if(window.firebase&&firebase.messaging)return Promise.resolve();if(!messagingSdkPromise)messagingSdkPromise=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});return messagingSdkPromise;}
 async function registerPushDevice(user){
  if(!user||!db||!pushSupported()||Notification.permission!=='granted')return false;
  const vapidKey=await getVapidKey();
  if(!vapidKey){pushSay('إشعارات التطبيق المغلق غير مضبوطة بعد: على الأدمن إضافة مفتاح VAPID من لوحة دعم الأدمن أولاً.');return false;}
- if(!pushMessaging)pushMessaging=firebase.messaging();
+ await loadMessagingSdk();if(!pushMessaging)pushMessaging=firebase.messaging();
  const reg=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/firebase-cloud-messaging-push-scope'});
  const token=await pushMessaging.getToken({vapidKey,serviceWorkerRegistration:reg});
  if(!token)return false;
