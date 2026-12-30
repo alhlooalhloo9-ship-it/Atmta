@@ -25,6 +25,25 @@ service cloud.firestore {
         && request.auth.uid == userId
         && request.resource.data.uid == userId;
       allow delete: if false;
+
+      // رموز إشعارات أجهزة المستخدم (FCM): صاحب الحساب فقط يقرأ/يكتب/يحذف
+      // رموز أجهزته؛ الخادم يقرأها بحساب الخدمة لإرسال إشعار مكالمة/رسالة.
+      match /devices/{deviceId} {
+        allow read, delete: if signedIn() && request.auth.uid == userId;
+        allow create, update: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.uid == userId
+          && request.resource.data.token is string
+          && request.resource.data.token.size() > 20
+          && request.resource.data.token.size() <= 500;
+      }
+    }
+
+    // إعدادات عامة غير سرية (مفتاح VAPID العام لإشعارات الويب):
+    // المسجلون يقرأون، والكتابة للخادم فقط عبر لوحة الأدمن.
+    match /appConfig/{configId} {
+      allow read: if signedIn();
+      allow write: if false;
     }
 
     // المحادثات الفردية: المشاركون فقط.

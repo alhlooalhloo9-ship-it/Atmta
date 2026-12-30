@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v17-image-bubble"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v18-camera-push"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -205,6 +205,7 @@ body.selecting .bubble{margin-inline-start:16px}
 .call-status{font-size:15px;opacity:.92}
 .call-local{position:absolute;z-index:3;top:calc(16px + env(safe-area-inset-top));inset-inline-end:16px;width:104px;height:148px;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.7);background:#000;display:none}
 .call-overlay.video-on .call-local{display:block}
+.call-local.mirror{transform:scaleX(-1)}
 .call-actions{position:relative;z-index:2;margin-top:auto;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 .call-act{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:24px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25)}
 .call-act.off{background:#fff;color:#0b3d2e}
@@ -257,8 +258,9 @@ body.selecting .bubble{margin-inline-start:16px}
 </section>
 <section id="profile" class="screen">
  <div class="section-head"><h2>حسابي</h2></div><div class="panel profile"><div class="avatar" id="profileAvatar">ح</div><h3 id="profileName">زائر</h3><p id="profileEmail">لم تسجل الدخول</p><span class="pill" id="profileState">وضع المعاينة</span><button class="secondary" id="signOutBtn" style="display:none" onclick="googleSignOut()">تسجيل الخروج</button></div><div class="panel" id="changePasswordPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">تغيير كلمة المرور</div><label class="label" for="newPasswordInput">كلمة المرور الجديدة</label><div class="pw-wrap"><input id="newPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل، والأطول أفضل" autocomplete="new-password" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('newPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><button class="primary" type="button" onclick="changeOwnPassword()">تغيير كلمة المرور</button><div id="changePasswordStatus" class="notice" style="display:none"></div></div>
-<div class="panel" id="adminPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">لوحة دعم الأدمن</div><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: ahmad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button><div style="border-top:1px solid #dcebe4;margin:16px 0 12px"></div><div style="font-weight:800;font-size:14px;margin-bottom:6px">قواعد قاعدة البيانات</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">ينشر قواعد الأمان الحالية (الحذف للجميع + الصوتيات حتى 4 دقائق + الصور) مباشرة دون فتح Firebase Console. اضغطه مرة واحدة بعد كل تحديث يطلب نشر القواعد.</div><button class="primary" id="adminPublishRulesBtn" type="button" onclick="adminPublishRules()">نشر قواعد قاعدة البيانات</button><div id="adminStatus" class="notice" style="display:none"></div></div>
-<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 15 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
+<div class="panel" id="pushPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:6px">🔔 إشعارات المكالمات والرسائل</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">فعّلها حتى ترن المكالمة وتصل الرسائل حتى لو كان التطبيق مغلقاً. يحتاج إذن إشعارات من المتصفح، والأفضل تثبيت التطبيق على الشاشة الرئيسية وعدم حظر الإشعارات أو تقييد البطارية عنه.</div><button class="primary" id="pushEnableBtn" type="button" onclick="enablePush()">تفعيل الإشعارات على هذا الجهاز</button><div id="pushStatus" class="notice" style="display:none"></div></div>
+<div class="panel" id="adminPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">لوحة دعم الأدمن</div><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: ahmad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button><div style="border-top:1px solid #dcebe4;margin:16px 0 12px"></div><div style="font-weight:800;font-size:14px;margin-bottom:6px">قواعد قاعدة البيانات</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">ينشر قواعد الأمان الحالية (الحذف للجميع + الصوتيات حتى 4 دقائق + الصور) مباشرة دون فتح Firebase Console. اضغطه مرة واحدة بعد كل تحديث يطلب نشر القواعد.</div><button class="primary" id="adminPublishRulesBtn" type="button" onclick="adminPublishRules()">نشر قواعد قاعدة البيانات</button><div style="border-top:1px solid #dcebe4;margin:16px 0 12px"></div><div style="font-weight:800;font-size:14px;margin-bottom:6px">مفتاح إشعارات الويب (VAPID)</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">مرة واحدة: من Firebase Console ← إعدادات المشروع ← Cloud Messaging ← Web Push certificates ← Generate key pair، والصق المفتاح العام هنا واحفظه. بدونه لا تعمل إشعارات التطبيق المغلق.</div><label class="label" for="adminVapidInput">المفتاح العام VAPID</label><input id="adminVapidInput" class="field" placeholder="الصق المفتاح العام هنا" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><button class="primary" id="adminVapidBtn" type="button" onclick="adminSaveVapid()">حفظ مفتاح الإشعارات</button><div id="adminStatus" class="notice" style="display:none"></div></div>
+<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 18 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
 </section>
 <section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div><div class="sp"></div><button class="callbtn" type="button" aria-label="مكالمة صوتية" title="مكالمة صوتية" onclick="startCall('audio')">📞</button><button class="callbtn" type="button" aria-label="مكالمة فيديو" title="مكالمة فيديو" onclick="startCall('video')">🎥</button><button class="chatmenu" type="button" aria-label="خيارات المحادثة" onclick="chatMenu()">⋯</button></div><div class="selbar" id="selBar"><b id="selCount">0 محددة</b><button type="button" onclick="selectAllMine()">تحديد الكل</button><button type="button" class="danger" id="selDeleteBtn" onclick="deleteSelected()">🗑 حذف للجميع</button><button type="button" onclick="exitSelection()">إلغاء</button></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer" id="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><div class="rec-inline" id="recInline" aria-live="polite"><span class="recdot"></span><span id="recTimer">0:00</span><span id="recHint">اسحب للأعلى للقفل 🔒</span><button id="recCancelBtn" type="button" onclick="cancelRecording(true)" aria-label="إلغاء التسجيل">🗑 إلغاء</button></div><button class="attach" id="attachBtn" type="button" onclick="attachMenu()" title="إرسال صورة" aria-label="إرسال صورة من المعرض أو الكاميرا">📷</button><input id="imageInputGallery" type="file" accept="image/*" hidden onchange="onImagePicked(this)"><input id="imageInputCamera" type="file" accept="image/*" capture="environment" hidden onchange="onImagePicked(this)"><button class="mic" id="micBtn" type="button" title="اضغط مطولاً للتسجيل" aria-label="اضغط مطولاً لتسجيل رسالة صوتية، اسحب للأعلى للقفل، اسحب لليسار للإلغاء">🎤</button><button class="send" id="sendBtn" type="button" onclick="composerSend()" aria-label="إرسال">➤</button><div class="lock-ind" id="lockInd" aria-hidden="true">🔓<small>⌃</small></div><div class="voice-toast" id="voiceToast" role="status"></div></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
 <nav class="bottom" id="bottomNav" style="display:none" aria-label="التنقل الرئيسي"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>💬</b>المحادثات</button><button class="nav" data-tab="search" onclick="openTab('search')"><b>🔍</b>البحث</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>👥</b>جهات الاتصال</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>👤</b>حسابي</button></nav>
@@ -275,6 +277,7 @@ body.selecting .bubble{margin-inline-start:16px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyBLhi--ZCnIN5U86EywBm1xDCUQ0RncK0w",authDomain:"alhloo1100.firebaseapp.com",projectId:"alhloo1100",storageBucket:"alhloo1100.firebasestorage.app",messagingSenderId:"568861798940",appId:"1:568861798940:web:47dfc637d0ee7b7da2e5d9"};
 let firebaseAuth=null,db=null,currentUser=null,activeChatId=null,activePeer=null;
@@ -373,7 +376,7 @@ async function googleSignIn(){
   alert(authErrorMessage(e));
  }
 }
-async function googleSignOut(){if(!firebaseAuth)return;try{if(callState)await endCall('ended');stopIncomingListener();await firebaseAuth.signOut();navigate("welcome",true);}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
+async function googleSignOut(){if(!firebaseAuth)return;try{if(callState)await endCall('ended');stopIncomingListener();await unregisterPushDevice();await firebaseAuth.signOut();navigate("welcome",true);}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
 let authMode='login';
 const USERNAME_DOMAIN='users.alhloo-chat.app';
 function setAuthMode(mode){
@@ -900,7 +903,7 @@ async function sendPendingImage(){
  const btn=document.getElementById('imageSendBtn');
  imageBusy=true;btn.disabled=true;btn.textContent='جارٍ الإرسال…';
  try{
-  await db.collection('chats').doc(activeChatId).collection('messages').add({
+  const imgRef=await db.collection('chats').doc(activeChatId).collection('messages').add({
    senderId:currentUser.uid,type:'image',text:caption||'📷 صورة',
    imageData:img.dataUrl,imageMime:img.mime,imageWidth:img.width,imageHeight:img.height,
    createdAt:firebase.firestore.FieldValue.serverTimestamp()
@@ -911,6 +914,7 @@ async function sendPendingImage(){
   },{merge:true});
   cancelImagePreview();
   hideDbNotice();
+  notifyPush({kind:'message',chatId:activeChatId,messageId:imgRef.id});
  }catch(e){
   showDbNotice(e);
   alert('تعذر إرسال الصورة. '+dbErrorMessage(e));
@@ -1030,7 +1034,7 @@ async function sendVoiceBlob(blob,mime,durationSec){
  if(!currentUser||!db||!activeChatId)return;
  try{
   const dataUrl=await blobToDataUrl(blob);
-  await db.collection('chats').doc(activeChatId).collection('messages').add({
+  const voiceRef=await db.collection('chats').doc(activeChatId).collection('messages').add({
    senderId:currentUser.uid,type:'voice',text:'🎤 رسالة صوتية',
    audioData:dataUrl,audioMime:mime,durationSec:Math.max(1,Math.round(durationSec)),
    createdAt:firebase.firestore.FieldValue.serverTimestamp()
@@ -1040,6 +1044,7 @@ async function sendVoiceBlob(blob,mime,durationSec){
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   },{merge:true});
   hideDbNotice();
+  notifyPush({kind:'message',chatId:activeChatId,messageId:voiceRef.id});
  }catch(e){showDbNotice(e);alert(dbErrorMessage(e));}
 }
 // سلوك واتساب: ضغطة طويلة تسجّل، الرفع يرسل، السحب للأعلى يقفل، لليسار يلغي.
@@ -1097,7 +1102,7 @@ async function sendMessage(){
  if(currentUser&&db&&activeChatId){
   i.value='';
   try{
-   await db.collection('chats').doc(activeChatId).collection('messages').add({
+   const msgRef=await db.collection('chats').doc(activeChatId).collection('messages').add({
     senderId:currentUser.uid,
     text:text,
     createdAt:firebase.firestore.FieldValue.serverTimestamp()
@@ -1108,6 +1113,7 @@ async function sendMessage(){
     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
    },{merge:true});
    hideDbNotice();
+   notifyPush({kind:'message',chatId:activeChatId,messageId:msgRef.id});
   }catch(e){showDbNotice(e);alert(dbErrorMessage(e));i.value=text;}
   return;
  }
@@ -1154,10 +1160,10 @@ if(firebaseAuth){
    hideBoot();
    try{await saveUserProfile(user);hideDbNotice();}
    catch(e){showDbNotice(e);}
-   subscribeChats(user);startIncomingListener(user);
+   subscribeChats(user);startIncomingListener(user);refreshPushRegistration(user);
   }else{
    const firstResolve=!authResolved;authResolved=true;
-   stopIncomingListener();if(callState)endCall('ended');
+   stopIncomingListener();if(callState)endCall('ended');updatePushPanel(null);
    if(unsubChats){unsubChats();unsubChats=null;}
    if(unsubMessages){unsubMessages();unsubMessages=null;}
    activeChatId=null;activePeer=null;
@@ -1203,6 +1209,7 @@ async function checkAdminPanel(user){
  const panel=document.getElementById('adminPanel');
  const cp=document.getElementById('changePasswordPanel');
  if(cp)cp.style.display=user?'block':'none';
+ updatePushPanel(user);
  if(!panel)return;
  panel.style.display='none';
  if(!user)return;
@@ -1410,7 +1417,7 @@ async function startCall(type){
  showCallOverlay(cs.peerName,type);
  setCallStatus(type==='video'?'يتصل بالفيديو…':'يتصل…');
  callButtons([{icon:'📞',label:'إلغاء المكالمة',cls:'end',fn:()=>endCall('cancelled')}]);
- if(type==='video')callEl('callLocalVideo').srcObject=stream;
+ if(type==='video'){const lv=callEl('callLocalVideo');lv.srcObject=stream;lv.classList.add('mirror');}
  try{
   const pc=newPeerConnection(cs);
   const offer=await pc.createOffer();
@@ -1423,6 +1430,7 @@ async function startCall(type){
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
   listenRemoteCandidates(cs);
+  notifyPush({kind:'call',callId:cs.ref.id});
   cs.unsubDoc=cs.ref.onSnapshot(async snap=>{
    if(!callState||callState!==cs||cs.ended)return;
    if(!snap.exists){finishCallUi('انتهت المكالمة');return;}
@@ -1490,7 +1498,7 @@ async function acceptCall(){
  try{stream=await getCallMedia(cs.type);}
  catch(e){alert(mediaErrorText(e,cs.type));endCall('rejected');return;}
  cs.localStream=stream;
- if(cs.type==='video')callEl('callLocalVideo').srcObject=stream;
+ if(cs.type==='video'){const lv=callEl('callLocalVideo');lv.srcObject=stream;lv.classList.add('mirror');}
  setCallStatus('جارٍ الاتصال…');inCallButtons();
  try{
   const pc=newPeerConnection(cs);
@@ -1518,19 +1526,58 @@ function toggleCallCamera(){
  inCallButtons();
 }
 async function switchCallCamera(){
- const cs=callState;if(!cs||!cs.localStream||cs.type!=='video')return;
+ const cs=callState;if(!cs||!cs.localStream||cs.type!=='video'||cs.switchingCam)return;
+ cs.switchingCam=true;
  const next=cs.facing==='user'?'environment':'user';
+ const oldTrack=cs.localStream.getVideoTracks()[0]||null;
+ const oldId=oldTrack&&oldTrack.getSettings?oldTrack.getSettings().deviceId:'';
+ async function acquire(constraints){
+  const stream=await navigator.mediaDevices.getUserMedia({video:constraints,audio:false});
+  return stream.getVideoTracks()[0];
+ }
  try{
-  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:next},audio:false});
-  const track=stream.getVideoTracks()[0];
-  const sender=cs.pc?cs.pc.getSenders().find(s=>s.track&&s.track.kind==='video'):null;
+  let track=null;
+  // 1) كاميرا أخرى بمعرّف جهاز مختلف (الأدق على أندرويد)
+  try{
+   const devices=await navigator.mediaDevices.enumerateDevices();
+   const cams=devices.filter(d=>d.kind==='videoinput'&&d.deviceId&&d.deviceId!==oldId);
+   // فضّل كاميرا يطابق اسمها الاتجاه المطلوب إن ظهرت التسميات
+   const want=next==='environment'?/back|rear|environment|خلف/i:/front|user|face|أمام/i;
+   const pick=cams.find(d=>want.test(d.label||''))||cams[0];
+   if(pick)track=await acquire({deviceId:{exact:pick.deviceId}});
+  }catch(e){}
+  // 2) اتجاه صارم exact (غير الصارم يعيد نفس الكاميرا على أندرويد وهو سبب العطل)
+  if(!track){try{track=await acquire({facingMode:{exact:next}});}catch(e){}}
+  // 3) أوقف القديمة أولاً ثم اطلب الاتجاه (بعض الأجهزة لا تفتح كاميرتين معاً)
+  if(!track||(oldId&&track.getSettings&&track.getSettings().deviceId===oldId)){
+   if(track){track.stop();track=null;}
+   if(oldTrack)oldTrack.stop();
+   track=await acquire({facingMode:{exact:next}});
+  }
+  if(!track)throw new Error('no-camera');
+  const sender=cs.pc?cs.pc.getSenders().find(x=>x.track&&x.track.kind==='video'):null;
   if(sender)await sender.replaceTrack(track);
-  cs.localStream.getVideoTracks().forEach(t=>{t.stop();cs.localStream.removeTrack(t);});
-  cs.localStream.addTrack(track);
+  if(oldTrack&&oldTrack!==track){try{oldTrack.stop();}catch(e){}cs.localStream.removeTrack(oldTrack);}
+  if(!cs.localStream.getVideoTracks().includes(track))cs.localStream.addTrack(track);
   track.enabled=!cs.camOff;
-  callEl('callLocalVideo').srcObject=cs.localStream;
+  const lv=callEl('callLocalVideo');lv.srcObject=cs.localStream;
+  lv.classList.toggle('mirror',next==='user');
+  try{await lv.play();}catch(e){}
   cs.facing=next;
- }catch(e){alert('تعذر تبديل الكاميرا على هذا الجهاز.');}
+ }catch(e){
+  console.error('switchCallCamera',e);
+  // إن توقفت الكاميرا القديمة أثناء المحاولة، أعد فتحها حتى لا تنقطع الصورة
+  if(oldTrack&&oldTrack.readyState==='ended'){
+   try{
+    const back=await acquire({facingMode:{exact:cs.facing}});
+    const sender=cs.pc?cs.pc.getSenders().find(x=>x.track&&x.track.kind==='video'):null;
+    if(sender)await sender.replaceTrack(back);
+    cs.localStream.removeTrack(oldTrack);cs.localStream.addTrack(back);
+    back.enabled=!cs.camOff;callEl('callLocalVideo').srcObject=cs.localStream;
+   }catch(e2){}
+  }
+  alert('تعذر تبديل الكاميرا على هذا الجهاز. قد لا يعرض المتصفح الكاميرتين معاً؛ جرّب إيقاف الكاميرا وتشغيلها أو أعد المكالمة.');
+ }finally{cs.switchingCam=false;}
 }
 async function toggleCallSpeaker(){
  const cs=callState;if(!cs)return;
@@ -1594,6 +1641,118 @@ window.addEventListener('beforeunload',()=>{
  }
 });
 
+
+// ===== إشعارات الدفع (FCM) للمكالمات والرسائل والتطبيق مغلق =====
+let pushMessaging=null,pushDeviceDocId=null;
+function pushSay(m){const st=document.getElementById('pushStatus');if(!st)return;st.textContent=m;st.style.display=m?'block':'none';}
+function pushSupported(){return 'serviceWorker' in navigator&&'Notification' in window&&window.firebase&&firebase.messaging&&firebase.messaging.isSupported&&firebase.messaging.isSupported();}
+function updatePushPanel(user){
+ const panel=document.getElementById('pushPanel');if(!panel)return;
+ panel.style.display=user?'block':'none';
+ if(!user)return;
+ if(!pushSupported()){pushSay('هذا المتصفح لا يدعم إشعارات الويب. جرّب Chrome أو Brave محدّثاً وثبّت التطبيق على الشاشة الرئيسية.');return;}
+ if(Notification.permission==='granted')pushSay('الإشعارات مفعّلة على هذا الجهاز ✅ إذا لم ترن المكالمة والتطبيق مغلق، تأكد أن الإشعارات غير محظورة وأن البطارية لا تقيّد التطبيق.');
+ else if(Notification.permission==='denied')pushSay('الإشعارات محظورة لهذا الموقع. فعّلها من إعدادات المتصفح ← إعدادات المواقع ← الإشعارات، ثم ارجع واضغط التفعيل.');
+ else pushSay('اضغط الزر واسمح بالإشعارات حتى ترن المكالمة وتصل الرسائل والتطبيق مغلق.');
+}
+async function getVapidKey(){
+ try{
+  const doc=await db.collection('appConfig').doc('push').get();
+  if(doc.exists&&doc.data().vapidKey)return String(doc.data().vapidKey).trim();
+ }catch(e){}
+ return '';
+}
+async function tokenDocId(token){
+ try{
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,40);
+ }catch(e){return token.replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);}
+}
+async function registerPushDevice(user){
+ if(!user||!db||!pushSupported()||Notification.permission!=='granted')return false;
+ const vapidKey=await getVapidKey();
+ if(!vapidKey){pushSay('إشعارات التطبيق المغلق غير مضبوطة بعد: على الأدمن إضافة مفتاح VAPID من لوحة دعم الأدمن أولاً.');return false;}
+ if(!pushMessaging)pushMessaging=firebase.messaging();
+ const reg=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/firebase-cloud-messaging-push-scope'});
+ const token=await pushMessaging.getToken({vapidKey,serviceWorkerRegistration:reg});
+ if(!token)return false;
+ pushDeviceDocId=await tokenDocId(token);
+ await db.collection('users').doc(user.uid).collection('devices').doc(pushDeviceDocId).set({
+  token,uid:user.uid,ua:navigator.userAgent.slice(0,200),
+  updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+ },{merge:true});
+ try{
+  pushMessaging.onMessage(payload=>{
+   const d=(payload&&payload.data)||{};
+   if(d.kind==='call')return; // شاشة الرنين داخل التطبيق تتكفل بها
+   const n=(payload&&payload.notification)||{};
+   if(n.title)voiceToast(n.title+(n.body?(' — '+n.body):''));
+  });
+ }catch(e){}
+ return true;
+}
+async function refreshPushRegistration(user){
+ updatePushPanel(user);
+ if(user&&pushSupported()&&Notification.permission==='granted'){
+  try{await registerPushDevice(user);}catch(e){console.warn('push refresh',e&&e.code);}
+ }
+}
+async function enablePush(){
+ if(!currentUser){pushSay('سجّل دخولك أولاً.');return;}
+ if(!pushSupported()){pushSay('هذا المتصفح لا يدعم إشعارات الويب. جرّب Chrome أو Brave محدّثاً وثبّت التطبيق.');return;}
+ const btn=document.getElementById('pushEnableBtn');btn.disabled=true;
+ try{
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){pushSay('لم تسمح بالإشعارات. فعّلها من إعدادات المتصفح لهذا الموقع ثم حاول مرة أخرى.');return;}
+  const ok=await registerPushDevice(currentUser);
+  if(ok)pushSay('تم تفعيل الإشعارات على هذا الجهاز ✅ جرّب إغلاق التطبيق تماماً ثم الاتصال بهذا الحساب من هاتف آخر.');
+ }catch(e){
+  console.error('enablePush',e);
+  pushSay('تعذر تفعيل الإشعارات. تأكد من الإنترنت ومن أن المتصفح يدعمها، وحاول مرة أخرى.');
+ }finally{btn.disabled=false;}
+}
+async function unregisterPushDevice(){
+ try{
+  if(currentUser&&db&&pushDeviceDocId)
+   await db.collection('users').doc(currentUser.uid).collection('devices').doc(pushDeviceDocId).delete();
+ }catch(e){}
+ try{if(pushMessaging)await pushMessaging.deleteToken();}catch(e){}
+ pushDeviceDocId=null;
+}
+async function notifyPush(payload){
+ // إشعار الطرف الآخر عبر الخادم؛ الفشل هنا لا يكسر المكالمة أو الرسالة.
+ try{
+  if(!currentUser)return;
+  const token=await currentUser.getIdToken();
+  await fetch('/api/notify-push',{method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+   body:JSON.stringify(payload)});
+ }catch(e){}
+}
+async function adminSaveVapid(){
+ const st=document.getElementById('adminStatus');
+ const btn=document.getElementById('adminVapidBtn');
+ const say=m=>{st.textContent=m;st.style.display=m?'block':'none';};
+ const vapidKey=document.getElementById('adminVapidInput').value.trim();
+ if(!vapidKey||vapidKey.length<60){say('الصق المفتاح العام VAPID كاملاً أولاً.');return;}
+ btn.disabled=true;btn.textContent='جاري الحفظ…';say('');
+ try{
+  const token=await currentUser.getIdToken();
+  const r=await fetch('/api/admin-set-vapid',{method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+   body:JSON.stringify({vapidKey})});
+  const data=await r.json().catch(()=>null);
+  if(r.ok&&data&&data.ok){
+   document.getElementById('adminVapidInput').value='';
+   say('تم حفظ مفتاح الإشعارات ✅ هلّق كل مستخدم يفعّل الإشعارات من «حسابي» على جهازه، ثم جرّب إغلاق التطبيق والاتصال به.');
+  }else{
+   const errors={'invalid_vapid':'المفتاح غير صالح؛ انسخ المفتاح العام كاملاً من Firebase Console.','forbidden':'حسابك ليس في قائمة الأدمن.','unauthorized':'انتهت الجلسة؛ سجّل دخولك من جديد.','not_configured':'إعداد الخادم غير مكتمل: متغيرات البيئة في Vercel.'};
+   say(errors[data&&data.error]||'تعذر حفظ المفتاح. حاول مرة أخرى.');
+  }
+ }catch(e){say('تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.');}
+ btn.disabled=false;btn.textContent='حفظ مفتاح الإشعارات';
+}
+
 // تثبيت التطبيق (PWA): زر وبانر يظهران عند إتاحة المتصفح للتثبيت، ويختفيان بعد التثبيت.
 (function(){
  const bar=document.getElementById('installBar'),go=document.getElementById('installGo'),
@@ -1628,4 +1787,5 @@ window.addEventListener('beforeunload',()=>{
  window.addEventListener('appinstalled',()=>{hideBar();btn.style.display='none';deferred=null;});
 })();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
+try{if(new URLSearchParams(location.search).has('call'))history.replaceState(history.state,'',location.pathname);}catch(e){}
 </script></body></html>
