@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102b28"><meta name="app-version" content="alhloo-chat-v4-standalone-google-login"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#102b28"><meta name="app-version" content="alhloo-chat-v5-username-password"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#f3f6f4;--card:#fff;--ink:#172b27;--muted:#75827d;--green:#137c67;--green2:#0c5e50;--line:#e7eeea;--soft:#e8f4ef}
@@ -16,11 +16,19 @@
 <section id="welcome" class="screen active">
  <div class="welcome"><div class="biglogo">✉</div><h1>أهلاً في الحلو شات</h1><p>مساحة مستقلة للتواصل مع الأشخاص المسجلين بالتطبيق.<br>ابحث باسم المستخدم أو اكتشف جهات اتصالك.</p></div>
  <div class="panel">
- <div style="font-weight:800;font-size:15px;margin-bottom:10px">اختر طريقة التسجيل أو الدخول</div>
+ <div style="font-weight:800;font-size:15px;margin-bottom:10px">الدخول باسم مستخدم وكلمة مرور</div>
+ <div class="tabs" role="tablist"><button id="authTabLogin" class="tab active" type="button" onclick="setAuthMode('login')">تسجيل الدخول</button><button id="authTabSignup" class="tab" type="button" onclick="setAuthMode('signup')">إنشاء حساب</button></div>
+ <div id="displayNameWrap" style="display:none"><label class="label" for="displayNameInput">اسم العرض (اختياري)</label><input id="displayNameInput" class="field" placeholder="مثال: أحمد" autocomplete="name" maxlength="40" style="margin-bottom:10px"></div>
+ <label class="label" for="usernameInput">اسم المستخدم</label>
+ <input id="usernameInput" class="field" placeholder="مثال: ahmad_2026" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px">
+ <label class="label" for="passwordInput">كلمة المرور</label>
+ <input id="passwordInput" class="field" type="password" placeholder="6 أحرف على الأقل، والأطول أفضل" autocomplete="current-password" dir="ltr" style="text-align:left" onkeydown="if(event.key==='Enter')usernameAuth()">
+ <button id="usernameAuthBtn" class="primary" type="button" onclick="usernameAuth()">تسجيل الدخول</button>
+ <div id="usernameStatus" class="notice" style="display:none"></div>
+ <div class="notice">اسم المستخدم: 3–20 حرفاً، يبدأ بحرف إنجليزي، ويتكون من أحرف إنجليزية صغيرة وأرقام وشرطة سفلية (_). احفظ اسمك وكلمة مرورك؛ بهما تعود إلى محادثاتك بعد الخروج أو مسح التطبيق. <b>تنبيه:</b> إذا نسيت كلمة المرور فلن يمكن استرجاع الحساب، لأنه لا يوجد بريد استرجاع مرتبط به.</div>
+ <div style="display:flex;align-items:center;gap:10px;color:#84918b;font-size:12px;margin:15px 0"><span style="height:1px;background:#e5ece8;flex:1"></span>أو باستخدام Google<span style="height:1px;background:#e5ece8;flex:1"></span></div>
  <button id="googleBtn" class="secondary" style="margin-top:0;background:#fff;border:1px solid #dce7e1;color:#26332f" onclick="googleSignIn()"><span style="font-weight:900;margin-left:8px">G</span> <span id="googleBtnText">المتابعة باستخدام Google</span></button><div id="googleStatus" class="notice" style="display:none"></div>
- 
- <div style="display:flex;align-items:center;gap:10px;color:#84918b;font-size:12px;margin:15px 0"><span style="height:1px;background:#e5ece8;flex:1"></span>أو باستخدام رقم الهاتف<span style="height:1px;background:#e5ece8;flex:1"></span></div>
- <label class="label">رقم هاتفك</label><div class="row"><select class="field country" aria-label="رمز الدولة"><option>🇩🇪 +49</option><option>🇸🇾 +963</option><option>🇹🇷 +90</option><option>🇸🇦 +966</option><option>🇦🇪 +971</option><option>🇺🇸 +1</option></select><input class="field" placeholder="أدخل رقم الهاتف" inputmode="tel"></div><button class="primary" onclick="showDemo()">متابعة برقم الهاتف</button><div class="notice">التسجيل الفعلي سيتطلب إرسال رمز تحقق SMS إلى رقمك. لم يتم ربط مزوّد رسائل أو تفعيل الحسابات في هذه النسخة.</div><div class="demo"><b>تسجيل Google فعّال:</b> سجّل دخولك بحساب Google لاستخدام البحث والمحادثات الحقيقية. الاستعراض بدون تسجيل يبقى وضع معاينة تجريبياً فقط.</div><button class="secondary" onclick="showApp()">استعراض واجهة التطبيق</button></div>
+ <div class="demo">الاستعراض بدون تسجيل يبقى وضع معاينة تجريبياً فقط، ولا تصل فيه رسائل حقيقية.</div><button class="secondary" onclick="showApp()">استعراض واجهة التطبيق</button></div>
 </section>
 <section id="home" class="screen">
  <div class="section-head"><div><h2>المحادثات</h2><span class="muted">رسائلك ومحادثاتك</span></div><button class="secondary" style="width:auto;margin:0;padding:9px 12px" onclick="openTab('contacts')">＋ محادثة</button></div>
@@ -29,11 +37,11 @@
  <div id="chatList">
  <div class="person" onclick="openChat('أحمد','أهلاً! كيفك؟','أ')"><div class="avatar">أ</div><div class="meta"><strong>أحمد</strong><p>أهلاً! كيفك؟</p></div><span class="muted">١٢:٣٠</span></div>
  <div class="person" onclick="openChat('سارة','وصلت الصورة، شكراً','س')"><div class="avatar">س</div><div class="meta"><strong>سارة</strong><p>وصلت الصورة، شكراً</p></div><span class="muted">أمس</span></div>
- </div><div class="demo" id="chatListNote">المحادثات الظاهرة بيانات تجريبية للعرض فقط. سجّل دخولك بـGoogle لعرض محادثاتك الحقيقية.</div>
+ </div><div class="demo" id="chatListNote">المحادثات الظاهرة بيانات تجريبية للعرض فقط. سجّل دخولك لعرض محادثاتك الحقيقية.</div>
 </section>
 <section id="contacts" class="screen">
  <div class="section-head"><div><h2>جهات الاتصال</h2><span class="muted">اعثر على أصدقائك الموجودين بالتطبيق</span></div></div>
- <div class="search"><span>⌕</span><input class="field" placeholder="ابحث بالاسم أو البريد الإلكتروني" oninput="contactSearch(this.value)"></div>
+ <div class="search"><span>⌕</span><input class="field" placeholder="ابحث بالاسم أو اسم المستخدم أو البريد" oninput="contactSearch(this.value)"></div>
  <div class="tabs"><button class="tab active" onclick="contactMode(this,'registered')">على التطبيق</button><button class="tab" onclick="contactMode(this,'all')">كل الجهات</button></div>
  <div id="contactList"><div class="person" onclick="openChat('أحمد','متصل الآن','أ')"><div class="avatar">أ</div><div class="meta"><strong>أحمد</strong><p>@ahmad · موجود على التطبيق</p></div><span class="badge">مستخدم</span></div><div class="person" onclick="openChat('سارة','آخر ظهور مؤخراً','س')"><div class="avatar">س</div><div class="meta"><strong>سارة</strong><p>@sara · موجودة على التطبيق</p></div><span class="badge">مستخدمة</span></div></div>
  <button class="secondary" onclick="alert('طلب إذن جهات الاتصال والمطابقة الآمنة سيتم تفعيله بعد ربط الخادم والتطبيق الأصلي.')">مزامنة جهات الاتصال</button>
@@ -41,10 +49,10 @@
 </section>
 <section id="search" class="screen">
  <div class="section-head"><div><h2>البحث عن مستخدم</h2><span class="muted">اكتب الاسم أو اسم المستخدم</span></div></div>
- <div class="search"><span>⌕</span><input id="userSearch" class="field" placeholder="اكتب الاسم أو البريد الإلكتروني" oninput="searchUser(this.value)"></div><div id="searchResults" class="empty"><b>ابحث عن أصدقائك</b>سجّل دخولك بـGoogle ثم اكتب الاسم أو البريد للعثور على مستخدم مسجل.</div>
+ <div class="search"><span>⌕</span><input id="userSearch" class="field" placeholder="اكتب الاسم أو اسم المستخدم أو البريد" oninput="searchUser(this.value)"></div><div id="searchResults" class="empty"><b>ابحث عن أصدقائك</b>سجّل دخولك ثم اكتب الاسم أو اسم المستخدم للعثور على مستخدم مسجل.</div>
 </section>
 <section id="profile" class="screen">
- <div class="section-head"><h2>حسابي</h2></div><div class="panel profile"><div class="avatar" id="profileAvatar">ح</div><h3 id="profileName">زائر</h3><p id="profileEmail">لم تسجل الدخول</p><span class="pill" id="profileState">وضع المعاينة</span><button class="secondary" id="signOutBtn" style="display:none" onclick="googleSignOut()">تسجيل الخروج</button></div><div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 2 · مراسلة حقيقية عبر Firestore</p></div></div></div>
+ <div class="section-head"><h2>حسابي</h2></div><div class="panel profile"><div class="avatar" id="profileAvatar">ح</div><h3 id="profileName">زائر</h3><p id="profileEmail">لم تسجل الدخول</p><span class="pill" id="profileState">وضع المعاينة</span><button class="secondary" id="signOutBtn" style="display:none" onclick="googleSignOut()">تسجيل الخروج</button></div><div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 5 · مراسلة حقيقية عبر Firestore</p></div></div></div>
 </section>
 <section id="chat" class="screen"><div class="chathead"><button class="back" onclick="openTab('home')">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="send" onclick="sendMessage()">➤</button></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
 <nav class="bottom" id="bottomNav" style="display:none"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>▤</b>المحادثات</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>♧</b>جهات الاتصال</button><button class="nav" data-tab="search" onclick="openTab('search')"><b>⌕</b>بحث</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>◉</b>حسابي</button></nav>
@@ -60,8 +68,8 @@ const demoChatListHTML=document.getElementById('chatList').innerHTML;
 const demoContactListHTML=document.getElementById('contactList').innerHTML;
 try{if(window.firebase){if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);firebaseAuth=firebase.auth();if(firebase.firestore)db=firebase.firestore();}}catch(e){console.error("Firebase initialization failed",e);}
 const screens=['welcome','home','contacts','search','profile','chat'];
-function show(id){screens.forEach(x=>document.getElementById(x).classList.toggle('active',x===id));document.getElementById('bottomNav').style.display=['welcome','chat'].includes(id)?'none':'flex';document.getElementById('topStatus').textContent=currentUser?'متصل بحساب Google':(id==='welcome'?'معاينة أولية':'وضع المعاينة');}
-function showDemo(){alert('التفعيل عبر SMS غير مربوط بعد. سجّل دخولك بـGoogle أو استخدم «استعراض واجهة التطبيق».');}
+function show(id){screens.forEach(x=>document.getElementById(x).classList.toggle('active',x===id));document.getElementById('bottomNav').style.display=['welcome','chat'].includes(id)?'none':'flex';document.getElementById('topStatus').textContent=currentUser?'متصل':(id==='welcome'?'معاينة أولية':'وضع المعاينة');}
+function showDemo(){alert('سجّل دخولك باسم مستخدم وكلمة مرور أو بـGoogle.');}
 function dbErrorMessage(e){
  const code=(e&&e.code)||'';
  if(code==='permission-denied'||code==='unauthenticated')return 'قاعدة البيانات (Firestore) تحتاج تفعيلاً أو ضبط قواعد الأمان من مالك المشروع في Firebase Console. تسجيل الدخول يعمل، لكن البحث والمحادثات الحقيقية لن تعمل حتى يتم ذلك. راجع docs/AUTH_SETUP.md في المستودع.';
@@ -79,7 +87,7 @@ function setGoogleBusy(busy,message){
  if(st){st.textContent=message||"";st.style.display=message?"block":"none";}
 }
 function authErrorMessage(e){
- const messages={"auth/unauthorized-domain":"النطاق غير مصرح به في Firebase. تأكد من إضافة alhloo-chat.vercel.app.","auth/popup-closed-by-user":"أغلقت نافذة Google قبل إكمال تسجيل الدخول.","auth/cancelled-popup-request":"أُلغي طلب تسجيل الدخول. أعد المحاولة.","auth/popup-blocked":"المتصفح منع نافذة Google.","auth/operation-not-allowed":"تسجيل الدخول باستخدام Google غير مفعّل في Firebase Authentication.","auth/network-request-failed":"تعذر الاتصال بخدمة Google أو Firebase. تحقق من الإنترنت ثم أعد المحاولة.","auth/web-storage-unsupported":"المتصفح منع التخزين اللازم لتسجيل الدخول.","auth/operation-not-supported-in-this-environment":"تسجيل الدخول بهذه الطريقة غير مدعوم في هذا الوضع."};
+ const messages={"auth/unauthorized-domain":"النطاق غير مصرح به في Firebase. تأكد من إضافة alhloo-chat.vercel.app.","auth/popup-closed-by-user":"أغلقت نافذة Google قبل إكمال تسجيل الدخول.","auth/cancelled-popup-request":"أُلغي طلب تسجيل الدخول. أعد المحاولة.","auth/popup-blocked":"المتصفح منع نافذة Google.","auth/operation-not-allowed":"طريقة تسجيل الدخول هذه غير مفعّلة في Firebase Authentication. على مالك المشروع تفعيلها من Authentication ثم Sign-in method.","auth/network-request-failed":"تعذر الاتصال بخدمة Google أو Firebase. تحقق من الإنترنت ثم أعد المحاولة.","auth/web-storage-unsupported":"المتصفح منع التخزين اللازم لتسجيل الدخول.","auth/operation-not-supported-in-this-environment":"تسجيل الدخول بهذه الطريقة غير مدعوم في هذا الوضع."};
  return messages[e&&e.code]||("تعذر تسجيل الدخول: "+((e&&e.message)||(e&&e.code)||"خطأ غير معروف"));
 }
 async function googleSignIn(){
@@ -117,14 +125,90 @@ async function googleSignIn(){
  }
 }
 async function googleSignOut(){if(!firebaseAuth)return;try{await firebaseAuth.signOut();show("welcome");}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
+let authMode='login';
+const USERNAME_DOMAIN='users.alhloo-chat.app';
+function setAuthMode(mode){
+ authMode=mode;
+ document.getElementById('authTabLogin').classList.toggle('active',mode==='login');
+ document.getElementById('authTabSignup').classList.toggle('active',mode==='signup');
+ document.getElementById('displayNameWrap').style.display=mode==='signup'?'block':'none';
+ document.getElementById('usernameAuthBtn').textContent=mode==='signup'?'إنشاء الحساب':'تسجيل الدخول';
+ document.getElementById('passwordInput').autocomplete=mode==='signup'?'new-password':'current-password';
+ setUsernameStatus('');
+}
+function setUsernameStatus(message){
+ const st=document.getElementById('usernameStatus');
+ if(st){st.textContent=message||'';st.style.display=message?'block':'none';}
+}
+function normalizeUsername(raw){return (raw||'').trim().toLowerCase().replace(/^@+/,'');}
+function usernameFromEmail(email){
+ const suffix='@'+USERNAME_DOMAIN;
+ return email&&email.toLowerCase().endsWith(suffix)?email.slice(0,-suffix.length).toLowerCase():'';
+}
+function usernameAuthError(e){
+ const messages={
+  'auth/email-already-in-use':'هذا الاسم مستخدم بالفعل. اختر اسم مستخدم آخر، أو سجّل دخولك إذا كان حسابك.',
+  'auth/invalid-credential':'اسم المستخدم أو كلمة المرور غير صحيحة. تأكد منهما، أو أنشئ حساباً جديداً إذا لم يكن لديك حساب.',
+  'auth/user-not-found':'لا يوجد حساب بهذا الاسم. تأكد من الاسم أو أنشئ حساباً جديداً.',
+  'auth/wrong-password':'كلمة المرور غير صحيحة. حاول مرة أخرى.',
+  'auth/weak-password':'كلمة المرور قصيرة. اختر 6 أحرف على الأقل، والأطول أفضل.',
+  'auth/invalid-email':'اسم المستخدم غير صالح.',
+  'auth/operation-not-allowed':'تسجيل اسم المستخدم وكلمة المرور غير مفعّل بعد في Firebase. على مالك المشروع تفعيل Email/Password من Authentication ثم Sign-in method ثم Enable.',
+  'auth/network-request-failed':'تعذر الاتصال بخدمة تسجيل الدخول. تحقق من الإنترنت ثم أعد المحاولة.',
+  'auth/too-many-requests':'محاولات كثيرة متتالية. انتظر قليلاً ثم حاول مرة أخرى.',
+  'auth/user-disabled':'هذا الحساب موقوف.'
+ };
+ return messages[e&&e.code]||authErrorMessage(e);
+}
+async function usernameAuth(){
+ if(!firebaseAuth){setUsernameStatus('تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.');return;}
+ const username=normalizeUsername(document.getElementById('usernameInput').value);
+ const password=document.getElementById('passwordInput').value;
+ const displayName=document.getElementById('displayNameInput').value.trim();
+ if(!/^[a-z][a-z0-9_]{2,19}$/.test(username)){
+  setUsernameStatus('اسم المستخدم غير صالح: 3–20 حرفاً، يبدأ بحرف إنجليزي، وأحرف إنجليزية صغيرة وأرقام وشرطة سفلية (_) فقط.');
+  return;
+ }
+ if(!password||password.length<6){
+  setUsernameStatus('كلمة المرور قصيرة: 6 أحرف على الأقل، والأطول أفضل.');
+  return;
+ }
+ const btn=document.getElementById('usernameAuthBtn');
+ btn.disabled=true;btn.style.opacity='0.65';
+ btn.textContent=authMode==='signup'?'جاري إنشاء الحساب…':'جاري تسجيل الدخول…';
+ setUsernameStatus(authMode==='signup'?'جاري إنشاء حسابك…':'جاري تسجيل دخولك…');
+ try{
+  await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  const email=username+'@'+USERNAME_DOMAIN;
+  if(authMode==='signup'){
+   const cred=await firebaseAuth.createUserWithEmailAndPassword(email,password);
+   const name=displayName||username;
+   try{await cred.user.updateProfile({displayName:name});}catch(profileError){console.error('Display name update failed',profileError);}
+  }else{
+   await firebaseAuth.signInWithEmailAndPassword(email,password);
+  }
+  document.getElementById('passwordInput').value='';
+  setUsernameStatus('');
+  show('home');
+ }catch(e){
+  console.error('Username auth error',e);
+  setUsernameStatus(usernameAuthError(e));
+ }finally{
+  btn.disabled=false;btn.style.opacity='1';
+  btn.textContent=authMode==='signup'?'إنشاء الحساب':'تسجيل الدخول';
+ }
+}
 async function saveUserProfile(user){
  if(!db||!user)return;
- const name=user.displayName||'مستخدم الحلو شات';
- const email=user.email||'';
+ const username=usernameFromEmail(user.email||'');
+ const name=user.displayName||username||'مستخدم الحلو شات';
+ const email=username?'':(user.email||'');
  await db.collection('users').doc(user.uid).set({
   uid:user.uid,
   displayName:name,
   nameLower:name.toLowerCase(),
+  username:username,
+  usernameLower:username,
   email:email,
   emailLower:email.toLowerCase(),
   photoURL:user.photoURL||'',
@@ -165,16 +249,16 @@ function subscribeChats(user){
   chats.forEach(chat=>{
    const peerId=(chat.participants||[]).find(id=>id!==user.uid);
    const info=(chat.participantInfo&&peerId&&chat.participantInfo[peerId])||{displayName:'مستخدم',email:''};
-   const peer={uid:peerId,displayName:info.displayName,email:info.email||''};
+   const peer={uid:peerId,displayName:info.displayName,email:info.email||'',username:info.username||''};
    list.appendChild(personRow(peer,chat.lastMessage||'ابدأ المحادثة','',()=>startChat(peer)));
   });
  },e=>{showDbNotice(e);});
 }
 async function searchUsers(query){
- const q=query.trim().toLowerCase();
+ const q=query.trim().toLowerCase().replace(/^@+/,'');
  if(!q)return[];
  const found=new Map();
- const fields=['nameLower','emailLower'];
+ const fields=['nameLower','usernameLower','emailLower'];
  for(const field of fields){
   const snap=await db.collection('users').where(field,'>=',q).where(field,'<',q+'\uf8ff').limit(20).get();
   snap.forEach(doc=>{const u=doc.data();if(u.uid&&u.uid!==currentUser.uid)found.set(u.uid,u);});
@@ -183,16 +267,16 @@ async function searchUsers(query){
 }
 function renderSearchResults(container,users,query){
  container.textContent='';container.classList.remove('empty');
- if(!users.length){container.appendChild(emptyBox('لا نتائج','لا يوجد مستخدم مسجل يطابق «'+query+'». تأكد أنه سجّل دخوله بـGoogle مرة واحدة على الأقل.'));return;}
+ if(!users.length){container.appendChild(emptyBox('لا نتائج','لا يوجد مستخدم مسجل يطابق «'+query+'». تأكد أنه أنشأ حساباً أو سجّل دخوله مرة واحدة على الأقل.'));return;}
  users.forEach(u=>{
-  container.appendChild(personRow(u,(u.email||'')+' · موجود على التطبيق','مستخدم',()=>startChat(u)));
+  container.appendChild(personRow(u,(u.username?('@'+u.username):(u.email||''))+' · موجود على التطبيق','مستخدم',()=>startChat(u)));
  });
 }
 function searchUser(q){
  const r=document.getElementById('searchResults');
  clearTimeout(searchTimer);
- if(!q.trim()){r.textContent='';r.appendChild(emptyBox('ابحث عن أصدقائك','اكتب الاسم أو البريد للعثور على مستخدم مسجل.'));return;}
- if(!currentUser){r.textContent='';r.appendChild(emptyBox('سجّل دخولك أولاً','البحث الحقيقي يعمل بعد تسجيل الدخول بـGoogle.'));return;}
+ if(!q.trim()){r.textContent='';r.appendChild(emptyBox('ابحث عن أصدقائك','اكتب الاسم أو اسم المستخدم للعثور على مستخدم مسجل.'));return;}
+ if(!currentUser){r.textContent='';r.appendChild(emptyBox('سجّل دخولك أولاً','البحث الحقيقي يعمل بعد تسجيل الدخول.'));return;}
  if(!db){r.textContent='';r.appendChild(emptyBox('قاعدة البيانات غير متاحة',dbErrorMessage(null)));return;}
  r.textContent='';r.appendChild(emptyBox('جارٍ البحث…',''));
  searchTimer=setTimeout(async()=>{
@@ -204,7 +288,7 @@ function contactSearch(q){
  const list=document.getElementById('contactList');
  if(!currentUser){filterPeople(q,'contactList');return;}
  clearTimeout(searchTimer);
- if(!q.trim()){list.textContent='';list.appendChild(emptyBox('ابحث عن مستخدم','اكتب الاسم أو البريد لعرض المستخدمين المسجلين.'));return;}
+ if(!q.trim()){list.textContent='';list.appendChild(emptyBox('ابحث عن مستخدم','اكتب الاسم أو اسم المستخدم لعرض المستخدمين المسجلين.'));return;}
  if(!db){list.textContent='';list.appendChild(emptyBox('قاعدة البيانات غير متاحة',dbErrorMessage(null)));return;}
  searchTimer=setTimeout(async()=>{
   try{const users=await searchUsers(q);hideDbNotice();renderSearchResults(list,users,q.trim());}
@@ -218,14 +302,14 @@ async function startChat(peer){
  activeChatId=chatIdFor(currentUser.uid,peer.uid);
  document.getElementById('chatName').textContent=peer.displayName||'مستخدم';
  document.getElementById('chatAvatar').textContent=(peer.displayName||'ح').trim().charAt(0)||'ح';
- document.getElementById('chatSubtitle').textContent=peer.email||'محادثة حقيقية';
+ document.getElementById('chatSubtitle').textContent=peer.username?('@'+peer.username):(peer.email||'محادثة حقيقية');
  document.getElementById('composerNote').textContent='الرسائل تُحفظ وتُرسل فورياً عبر Firestore';
  const body=document.getElementById('chatBody');body.textContent='';
  show('chat');
  try{
   const info={};
   info[currentUser.uid]={displayName:currentUser.displayName||'مستخدم',email:currentUser.email||''};
-  info[peer.uid]={displayName:peer.displayName||'مستخدم',email:peer.email||''};
+  info[peer.uid]={displayName:peer.displayName||'مستخدم',email:peer.email||'',username:peer.username||''};
   await db.collection('chats').doc(activeChatId).set({
    participants:[currentUser.uid,peer.uid],
    participantInfo:info,
@@ -295,11 +379,12 @@ if(firebaseAuth){
  });
  firebaseAuth.onAuthStateChanged(async user=>{
   currentUser=user||null;
-  const name=user?(user.displayName||"مستخدم Google"):"زائر";
+  const username=user?usernameFromEmail(user.email||""):"";
+  const name=user?(user.displayName||username||"مستخدم الحلو شات"):"زائر";
   document.getElementById("profileName").textContent=name;
-  document.getElementById("profileEmail").textContent=user?(user.email||"حساب Google"):"لم تسجل الدخول";
+  document.getElementById("profileEmail").textContent=user?(username?("@"+username):(user.email||"حساب Google")):"لم تسجل الدخول";
   document.getElementById("profileAvatar").textContent=user?(name.trim().charAt(0)||"ح"):"ح";
-  document.getElementById("profileState").textContent=user?"تم تسجيل الدخول عبر Google":"وضع المعاينة";
+  document.getElementById("profileState").textContent=user?(username?"مسجل باسم مستخدم":"تم تسجيل الدخول عبر Google"):"وضع المعاينة";
   document.getElementById("signOutBtn").style.display=user?"block":"none";
   if(user){
    show("home");
