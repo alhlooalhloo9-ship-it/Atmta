@@ -1,0 +1,38 @@
+name: بناء تطبيق أندرويد (APK تجريبي)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: إعداد JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: إعداد Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: تثبيت منصة أندرويد 34
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: إعداد Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: بناء APK تجريبي
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+
+      - name: رفع APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: alhloo-chat-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

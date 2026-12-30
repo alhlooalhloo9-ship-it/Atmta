@@ -70,3 +70,10 @@ keytool -genkeypair -v -keystore alhloo-release.keystore \
 - تحديثات الويب تصل التطبيق فوراً دون نسخة APK جديدة؛ نسخة جديدة
   تلزم فقط عند تغيير الغلاف نفسه (أيقونة/أذونات/FCM).
 - لا حاجة لملف `assetlinks.json` لأن هذا ليس TWA.
+
+### ملاحظة: ملف GitHub Actions
+صلاحيات تطبيق Muse على GitHub لا تسمح بدفع ملفات `.github/workflows/`
+(رُفض الدفع بـ403)، فلم يُرفع ملف البناء تلقائياً. لإضافته: في GitHub
+افتح **Actions ← New workflow ← set up a workflow yourself**، سمِّ الملف
+`android-apk.yml` والصق محتوى `docs/android-apk-workflow.yml` من هذا
+المستودع ثم Commit. بعدها يعمل زر **Run workflow** كما في الأعلى.
