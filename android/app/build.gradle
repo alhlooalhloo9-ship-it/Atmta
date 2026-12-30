@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.alhloo.chat'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.alhloo.chat'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        debug {
+            // مفتاح تجريبي تلقائي من أندرويد — للتجربة فقط، ليس للنشر العام.
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            // التوقيع للإصدار: أنشئ مفتاحك الخاص ولا تضعه في المستودع.
+            // signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// لا مكتبات خارجية في هذه النسخة: WebView أصلي خفيف.
+// إشعارات FCM الأصلية تُضاف بعد وضع google-services.json الحقيقي
+// من مشروع Firebase (انظر docs/ANDROID.md) — لا تخترع محتواه.
+dependencies {
+}
