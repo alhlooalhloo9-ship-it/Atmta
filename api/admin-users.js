@@ -1,0 +1,327 @@
+// لوحة الأدمن — إدارة المستخدمين: قائمة، إيقاف مؤقت، تقييد،
+// حذف حساب، مسح محادثات، تنبيه إداري.
+// الأمان: حساب الخدمة من متغير بيئة Vercel فقط، والطلب يجب أن يحمل
+// Firebase ID token لحساب في ADMIN_UIDS و/أو ADMIN_EMAILS.
+// لا أسرار في العميل، وكل إجراء يُسجَّل في adminAudit دون أسرار.
+const crypto = require('crypto');
+
+function send(res, status, body) {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(JSON.stringify(body));
+}
+function parseServiceAccount() {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  if (!raw) return null;
+  try {
+    const sa = JSON.parse(raw);
+    if (!sa.client_email || !sa.private_key || !sa.project_id) return null;
+    sa.private_key = String(sa.private_key).replace(/\\n/g, '\n');
+    return sa;
+  } catch (e) { return null; }
+}
+function allowList() {
+  const emails = String(process.env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const uids = String(process.env.ADMIN_UIDS || '').split(',').map(s => s.trim()).filter(Boolean);
+  return { emails, uids };
+}
+function b64url(input) {
+  return Buffer.from(input).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+}
+async function verifyIdToken(idToken, apiKey) {
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(apiKey), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken })
+  });
+  if (!r.ok) return null;
+  const data = await r.json().catch(() => null);
+  const user = data && data.users && data.users[0];
+  if (!user || !user.localId) return null;
+  return { uid: user.localId, email: String(user.email || '').toLowerCase() };
+}
+let cachedToken = null;
+async function serviceAccountToken(sa) {
+  const now = Math.floor(Date.now() / 1000);
+  if (cachedToken && cachedToken.exp > now + 60) return cachedToken.token;
+  const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const claims = b64url(JSON.stringify({
+    iss: sa.client_email,
+    scope: 'https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/datastore',
+    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600
+  }));
+  const signer = crypto.createSign('RSA-SHA256');
+  signer.update(header + '.' + claims);
+  const signature = signer.sign(sa.private_key, 'base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const jwt = header + '.' + claims + '.' + signature;
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') + '&assertion=' + encodeURIComponent(jwt)
+  });
+  if (!r.ok) throw new Error('token_exchange_failed');
+  const data = await r.json();
+  cachedToken = { token: data.access_token, exp: now + (data.expires_in || 3600) };
+  return cachedToken.token;
+}
+async function identityAdmin(sa, token, action, body) {
+  const url = 'https://identitytoolkit.googleapis.com/v1/projects/' + encodeURIComponent(sa.project_id) + '/accounts:' + action;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify(body)
+  });
+  const data = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, data };
+}
+// --- Firestore REST ---
+function fsBase(sa) {
+  return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(sa.project_id) + '/databases/(default)/documents';
+}
+async function fsReq(sa, token, method, path, body) {
+  const r = await fetch(fsBase(sa) + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, data };
+}
+function val(v) {
+  if (!v || typeof v !== 'object') return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(val);
+  if ('mapValue' in v) {
+    const out = {};
+    const f = v.mapValue.fields || {};
+    for (const k of Object.keys(f)) out[k] = val(f[k]);
+    return out;
+  }
+  return null;
+}
+function docFields(doc) {
+  const out = {};
+  const f = (doc && doc.fields) || {};
+  for (const k of Object.keys(f)) out[k] = val(f[k]);
+  out._id = String((doc && doc.name) || '').split('/').pop();
+  out._name = (doc && doc.name) || '';
+  return out;
+}
+async function listCollection(sa, token, collection, pageSize, maskFields) {
+  const docs = [];
+  let pageToken = '';
+  for (let page = 0; page < 10; page++) {
+    let path = '/' + collection + '?pageSize=' + (pageSize || 300);
+    if (maskFields) for (const m of maskFields) path += '&mask.fieldPaths=' + encodeURIComponent(m);
+    if (pageToken) path += '&pageToken=' + encodeURIComponent(pageToken);
+    const r = await fsReq(sa, token, 'GET', path);
+    if (!r.ok) throw new Error('firestore_list_failed');
+    for (const d of (r.data.documents || [])) docs.push(docFields(d));
+    pageToken = r.data.nextPageToken || '';
+    if (!pageToken) break;
+  }
+  return docs;
+}
+async function patchFields(sa, token, docPath, fields) {
+  const mask = Object.keys(fields).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&');
+  const r = await fsReq(sa, token, 'PATCH', '/' + docPath + '?' + mask, { fields });
+  if (!r.ok) throw new Error('firestore_patch_failed');
+  return r;
+}
+async function audit(sa, token, caller, action, targetUid, targetUsername, extra) {
+  try {
+    await fsReq(sa, token, 'POST', '/adminAudit', {
+      fields: {
+        adminUid: { stringValue: caller.uid },
+        adminEmail: { stringValue: caller.email || '' },
+        action: { stringValue: action },
+        targetUid: { stringValue: targetUid || '' },
+        targetUsername: { stringValue: targetUsername || '' },
+        detail: { stringValue: String(extra || '').slice(0, 200) },
+        at: { timestampValue: new Date().toISOString() }
+      }
+    });
+  } catch (e) { /* فشل التدقيق لا يوقف الإجراء */ }
+}
+async function wipeChat(sa, token, chatId) {
+  // امسح الرسائل دفعات ثم وثيقة المحادثة.
+  for (let round = 0; round < 50; round++) {
+    const msgs = await listCollection(sa, token, 'chats/' + encodeURIComponent(chatId) + '/messages', 300, ['senderId']);
+    if (!msgs.length) break;
+    const writes = msgs.map(m => ({ delete: m._name }));
+    const r = await fsReq(sa, token, 'POST', ':commit', { writes });
+    if (!r.ok) throw new Error('wipe_messages_failed');
+    if (msgs.length < 300) break;
+  }
+  const del = await fsReq(sa, token, 'DELETE', '/chats/' + encodeURIComponent(chatId));
+  if (!del.ok && del.status !== 404) throw new Error('wipe_chat_failed');
+}
+async function userChats(sa, token, uid) {
+  const chats = await listCollection(sa, token, 'chats', 500, ['participants', 'participantInfo', 'lastMessage', 'updatedAt']);
+  return chats.filter(c => Array.isArray(c.participants) && c.participants.includes(uid));
+}
+
+module.exports = async (req, res) => {
+  const sa = parseServiceAccount();
+  const { emails, uids } = allowList();
+  const apiKey = process.env.FIREBASE_WEB_API_KEY || 'AIzaSyBLhi--ZCnIN5U86EywBm1xDCUQ0RncK0w';
+  const authHeader = String(req.headers.authorization || '');
+  const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+  if (!idToken) return send(res, 401, { ok: false, error: 'unauthorized' });
+  let caller;
+  try { caller = await verifyIdToken(idToken, apiKey); } catch (e) { return send(res, 502, { ok: false, error: 'verify_failed' }); }
+  if (!caller) return send(res, 401, { ok: false, error: 'unauthorized' });
+  const isAdmin = uids.includes(caller.uid) || (caller.email && emails.includes(caller.email));
+  if (!isAdmin) return send(res, 403, { ok: false, error: 'forbidden' });
+  if (!sa) return send(res, 503, { ok: false, error: 'not_configured' });
+
+  try {
+    const token = await serviceAccountToken(sa);
+
+    if (req.method === 'GET') {
+      const users = await listCollection(sa, token, 'users', 300);
+      const chats = await listCollection(sa, token, 'chats', 500, ['participants']);
+      const counts = {};
+      for (const c of chats) for (const p of (c.participants || [])) counts[p] = (counts[p] || 0) + 1;
+      // حالة التعطيل في Firebase Auth دفعة واحدة
+      const disabled = {};
+      const ids = users.map(u => u._id).filter(Boolean);
+      if (ids.length) {
+        const look = await identityAdmin(sa, token, 'lookup', { localId: ids.slice(0, 100) });
+        for (const u of ((look.data && look.data.users) || [])) disabled[u.localId] = !!u.disabled;
+      }
+      const list = users.map(u => ({
+        uid: u._id,
+        displayName: u.displayName || '',
+        username: u.username || '',
+        email: u.email || '',
+        lastSeenAt: u.lastSeenAt || null,
+        accountStatus: u.accountStatus || 'active',
+        disabled: !!disabled[u._id],
+        chatCount: counts[u._id] || 0,
+        isSelf: u._id === caller.uid,
+        isAdmin: uids.includes(u._id)
+      })).sort((a, b) => String(b.lastSeenAt || '').localeCompare(String(a.lastSeenAt || '')));
+      return send(res, 200, { ok: true, users: list, chatTotal: chats.length });
+    }
+
+    if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'method_not_allowed' });
+    let body = req.body;
+    if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+    body = body || {};
+    const action = String(body.action || '');
+    const targetUid = String(body.uid || '').trim();
+    if (!targetUid || targetUid.length > 200) return send(res, 400, { ok: false, error: 'invalid_uid' });
+
+    if (action === 'list_chats') {
+      const chats = await userChats(sa, token, targetUid);
+      return send(res, 200, {
+        ok: true,
+        chats: chats.map(c => {
+          const peerUid = (c.participants || []).find(p => p !== targetUid) || '';
+          const info = (c.participantInfo && c.participantInfo[peerUid]) || {};
+          return {
+            chatId: c._id, peerUid,
+            peerName: info.displayName || info.username || peerUid,
+            peerUsername: info.username || '',
+            lastMessage: c.lastMessage || '', updatedAt: c.updatedAt || null
+          };
+        })
+      });
+    }
+
+    const destructive = ['suspend', 'restrict', 'delete_account', 'wipe_all_chats', 'wipe_chat'];
+    if (destructive.includes(action) && targetUid === caller.uid) {
+      return send(res, 400, { ok: false, error: 'cannot_target_self' });
+    }
+    if (['suspend', 'delete_account'].includes(action) && uids.includes(targetUid)) {
+      return send(res, 400, { ok: false, error: 'cannot_target_admin' });
+    }
+
+    // اسم المستخدم للتدقيق والعرض
+    let targetUsername = '';
+    const prof = await fsReq(sa, token, 'GET', '/users/' + encodeURIComponent(targetUid));
+    if (prof.ok) targetUsername = docFields(prof.data).username || '';
+    const nowIso = new Date().toISOString();
+
+    if (action === 'suspend' || action === 'unsuspend') {
+      const suspend = action === 'suspend';
+      const upd = await identityAdmin(sa, token, 'update', {
+        localId: targetUid,
+        disableUser: suspend,
+        validSince: String(Math.floor(Date.now() / 1000))
+      });
+      if (!upd.ok) return send(res, 502, { ok: false, error: 'identity_update_failed' });
+      if (prof.ok) await patchFields(sa, token, 'users/' + encodeURIComponent(targetUid), {
+        accountStatus: { stringValue: suspend ? 'suspended' : 'active' },
+        statusAt: { timestampValue: nowIso }
+      });
+      await audit(sa, token, caller, action, targetUid, targetUsername);
+      return send(res, 200, { ok: true, action, uid: targetUid });
+    }
+    if (action === 'restrict' || action === 'unrestrict') {
+      if (!prof.ok) return send(res, 404, { ok: false, error: 'user_not_found' });
+      await patchFields(sa, token, 'users/' + encodeURIComponent(targetUid), {
+        accountStatus: { stringValue: action === 'restrict' ? 'restricted' : 'active' },
+        statusAt: { timestampValue: nowIso }
+      });
+      await audit(sa, token, caller, action, targetUid, targetUsername);
+      return send(res, 200, { ok: true, action, uid: targetUid });
+    }
+    if (action === 'notify') {
+      const message = String(body.message || '').trim().slice(0, 1000);
+      if (!message) return send(res, 400, { ok: false, error: 'empty_message' });
+      const r = await fsReq(sa, token, 'PATCH', '/adminNotices/' + encodeURIComponent(targetUid), {
+        fields: {
+          uid: { stringValue: targetUid },
+          message: { stringValue: message },
+          noticeId: { stringValue: crypto.randomBytes(8).toString('hex') },
+          at: { timestampValue: nowIso }
+        }
+      });
+      if (!r.ok) return send(res, 502, { ok: false, error: 'notify_failed' });
+      await audit(sa, token, caller, 'notify', targetUid, targetUsername, message.slice(0, 80));
+      return send(res, 200, { ok: true, action, uid: targetUid });
+    }
+    if (action === 'wipe_chat') {
+      const chatId = String(body.chatId || '').trim();
+      if (!chatId || chatId.length > 300) return send(res, 400, { ok: false, error: 'invalid_chat' });
+      const chats = await userChats(sa, token, targetUid);
+      if (!chats.some(c => c._id === chatId)) return send(res, 404, { ok: false, error: 'chat_not_found' });
+      await wipeChat(sa, token, chatId);
+      await audit(sa, token, caller, 'wipe_chat', targetUid, targetUsername, chatId);
+      return send(res, 200, { ok: true, action, uid: targetUid, chatId });
+    }
+    if (action === 'wipe_all_chats') {
+      const chats = await userChats(sa, token, targetUid);
+      for (const c of chats) await wipeChat(sa, token, c._id);
+      await audit(sa, token, caller, 'wipe_all_chats', targetUid, targetUsername, String(chats.length));
+      return send(res, 200, { ok: true, action, uid: targetUid, wiped: chats.length });
+    }
+    if (action === 'delete_account') {
+      let wiped = 0;
+      if (body.wipeChats) {
+        const chats = await userChats(sa, token, targetUid);
+        for (const c of chats) await wipeChat(sa, token, c._id);
+        wiped = chats.length;
+      }
+      // أجهزة الإشعارات ثم الملف ثم التنبيهات
+      try {
+        const devices = await listCollection(sa, token, 'users/' + encodeURIComponent(targetUid) + '/devices', 100, ['uid']);
+        for (const d of devices) await fsReq(sa, token, 'DELETE', '/users/' + encodeURIComponent(targetUid) + '/devices/' + encodeURIComponent(d._id));
+      } catch (e) { /* أكمل الحذف */ }
+      await fsReq(sa, token, 'DELETE', '/users/' + encodeURIComponent(targetUid));
+      await fsReq(sa, token, 'DELETE', '/adminNotices/' + encodeURIComponent(targetUid));
+      const del = await identityAdmin(sa, token, 'delete', { localId: targetUid });
+      if (!del.ok) return send(res, 502, { ok: false, error: 'identity_delete_failed', wiped });
+      await audit(sa, token, caller, 'delete_account', targetUid, targetUsername, 'wipeChats=' + !!body.wipeChats + ' wiped=' + wiped);
+      return send(res, 200, { ok: true, action, uid: targetUid, wiped });
+    }
+    return send(res, 400, { ok: false, error: 'unknown_action' });
+  } catch (e) {
+    return send(res, 502, { ok: false, error: 'admin_users_failed' });
+  }
+};

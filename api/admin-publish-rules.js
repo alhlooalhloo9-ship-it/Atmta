@@ -17,13 +17,33 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // حالة الحساب من لوحة الأدمن (accountStatus في ملف المستخدم):
+    // active يرسل ويتصل، restricted/suspended يقرأ فقط ولا يرسل ولا يتصل.
+    // الخادم وحده يغيّر الحالة؛ المستخدم لا يقدر يمسحها عن نفسه (أدناه).
+    function accountActive() {
+      return signedIn()
+        && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            || get(/databases/$(database)/documents/users/$(request.auth.uid))
+                 .data.get('accountStatus', 'active') == 'active');
+    }
+
     // ملفات المستخدمين: أي مستخدم مسجل يقدر يبحث ويقرأ الملفات،
     // لكن كل واحد يكتب/يعدّل ملفه هو فقط.
     match /users/{userId} {
       allow read: if signedIn();
-      allow create, update: if signedIn()
+      // إنشاء الملف: بلا حالة إدارية. التحديث: لا يقدر المستخدم تغيير
+      // accountStatus/statusAt بنفسه (يبقيان كما ضبطهما الأدمن).
+      allow create: if signedIn()
         && request.auth.uid == userId
-        && request.resource.data.uid == userId;
+        && request.resource.data.uid == userId
+        && request.resource.data.get('accountStatus', 'active') == 'active';
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.get('accountStatus', 'active')
+             == resource.data.get('accountStatus', 'active')
+        && request.resource.data.get('statusAt', '')
+             == resource.data.get('statusAt', '');
       allow delete: if false;
 
       // رموز إشعارات أجهزة المستخدم (FCM): صاحب الحساب فقط يقرأ/يكتب/يحذف
@@ -46,12 +66,18 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // تنبيه إداري لمستخدم: يقرأ تنبيهه هو فقط، والكتابة للخادم فقط.
+    match /adminNotices/{noticeUid} {
+      allow read: if signedIn() && request.auth.uid == noticeUid;
+      allow write: if false;
+    }
+
     // المحادثات الفردية: المشاركون فقط.
     match /chats/{chatId} {
       allow read: if signedIn()
         && request.auth.uid in resource.data.participants;
 
-      allow create: if signedIn()
+      allow create: if accountActive()
         && request.auth.uid in request.resource.data.participants
         && request.resource.data.participants.size() == 2;
 
@@ -76,7 +102,7 @@ service cloud.firestore {
         allow read: if signedIn()
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
 
-        allow create: if signedIn()
+        allow create: if accountActive()
           && request.resource.data.senderId == request.auth.uid
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
           && (
@@ -141,7 +167,7 @@ service cloud.firestore {
               || request.auth.uid == resource.data.callee);
       }
       allow read: if isParty();
-      allow create: if signedIn()
+      allow create: if accountActive()
         && request.resource.data.caller == request.auth.uid
         && request.resource.data.callee is string
         && request.resource.data.callee != request.auth.uid
