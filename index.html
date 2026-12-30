@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102b28"><meta name="app-version" content="alhloo-chat-v3-pwa-install"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#102b28"><meta name="app-version" content="alhloo-chat-v4-standalone-google-login"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#f3f6f4;--card:#fff;--ink:#172b27;--muted:#75827d;--green:#137c67;--green2:#0c5e50;--line:#e7eeea;--soft:#e8f4ef}
@@ -17,7 +17,7 @@
  <div class="welcome"><div class="biglogo">✉</div><h1>أهلاً في الحلو شات</h1><p>مساحة مستقلة للتواصل مع الأشخاص المسجلين بالتطبيق.<br>ابحث باسم المستخدم أو اكتشف جهات اتصالك.</p></div>
  <div class="panel">
  <div style="font-weight:800;font-size:15px;margin-bottom:10px">اختر طريقة التسجيل أو الدخول</div>
- <button class="secondary" style="margin-top:0;background:#fff;border:1px solid #dce7e1;color:#26332f" onclick="googleSignIn()"><span style="font-weight:900;margin-left:8px">G</span> المتابعة باستخدام Google</button>
+ <button id="googleBtn" class="secondary" style="margin-top:0;background:#fff;border:1px solid #dce7e1;color:#26332f" onclick="googleSignIn()"><span style="font-weight:900;margin-left:8px">G</span> <span id="googleBtnText">المتابعة باستخدام Google</span></button><div id="googleStatus" class="notice" style="display:none"></div>
  
  <div style="display:flex;align-items:center;gap:10px;color:#84918b;font-size:12px;margin:15px 0"><span style="height:1px;background:#e5ece8;flex:1"></span>أو باستخدام رقم الهاتف<span style="height:1px;background:#e5ece8;flex:1"></span></div>
  <label class="label">رقم هاتفك</label><div class="row"><select class="field country" aria-label="رمز الدولة"><option>🇩🇪 +49</option><option>🇸🇾 +963</option><option>🇹🇷 +90</option><option>🇸🇦 +966</option><option>🇦🇪 +971</option><option>🇺🇸 +1</option></select><input class="field" placeholder="أدخل رقم الهاتف" inputmode="tel"></div><button class="primary" onclick="showDemo()">متابعة برقم الهاتف</button><div class="notice">التسجيل الفعلي سيتطلب إرسال رمز تحقق SMS إلى رقمك. لم يتم ربط مزوّد رسائل أو تفعيل الحسابات في هذه النسخة.</div><div class="demo"><b>تسجيل Google فعّال:</b> سجّل دخولك بحساب Google لاستخدام البحث والمحادثات الحقيقية. الاستعراض بدون تسجيل يبقى وضع معاينة تجريبياً فقط.</div><button class="secondary" onclick="showApp()">استعراض واجهة التطبيق</button></div>
@@ -71,27 +71,49 @@ function dbErrorMessage(e){
 }
 function showDbNotice(e){const n=document.getElementById('dbNotice');n.textContent=dbErrorMessage(e);n.style.display='block';console.error('Firestore error',e);}
 function hideDbNotice(){document.getElementById('dbNotice').style.display='none';}
+function isStandaloneApp(){return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;}
+function setGoogleBusy(busy,message){
+ const btn=document.getElementById("googleBtn"),txt=document.getElementById("googleBtnText"),st=document.getElementById("googleStatus");
+ if(btn){btn.disabled=busy;btn.style.opacity=busy?"0.65":"1";}
+ if(txt)txt.textContent=busy?"جاري تسجيل الدخول…":"المتابعة باستخدام Google";
+ if(st){st.textContent=message||"";st.style.display=message?"block":"none";}
+}
+function authErrorMessage(e){
+ const messages={"auth/unauthorized-domain":"النطاق غير مصرح به في Firebase. تأكد من إضافة alhloo-chat.vercel.app.","auth/popup-closed-by-user":"أغلقت نافذة Google قبل إكمال تسجيل الدخول.","auth/cancelled-popup-request":"أُلغي طلب تسجيل الدخول. أعد المحاولة.","auth/popup-blocked":"المتصفح منع نافذة Google.","auth/operation-not-allowed":"تسجيل الدخول باستخدام Google غير مفعّل في Firebase Authentication.","auth/network-request-failed":"تعذر الاتصال بخدمة Google أو Firebase. تحقق من الإنترنت ثم أعد المحاولة.","auth/web-storage-unsupported":"المتصفح منع التخزين اللازم لتسجيل الدخول.","auth/operation-not-supported-in-this-environment":"تسجيل الدخول بهذه الطريقة غير مدعوم في هذا الوضع."};
+ return messages[e&&e.code]||("تعذر تسجيل الدخول: "+((e&&e.message)||(e&&e.code)||"خطأ غير معروف"));
+}
 async function googleSignIn(){
  if(!firebaseAuth){alert("تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.");return;}
+ setGoogleBusy(true,"جاري فتح تسجيل الدخول بـGoogle…");
  try{
   await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   const provider=new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:"select_account"});
+  // داخل التطبيق المثبّت (standalone) النوافذ المنبثقة لا تعمل غالباً وتعلّق بدون استجابة،
+  // لذا نستخدم إعادة التوجيه مباشرة. localStorage يبقى بعد الرجوع من Google.
+  if(isStandaloneApp()){
+   localStorage.setItem("alhloo_google_redirect_pending","1");
+   setGoogleBusy(true,"سيتم تحويلك إلى Google لإكمال تسجيل الدخول…");
+   await firebaseAuth.signInWithRedirect(provider);
+   return;
+  }
   try{
    const result=await firebaseAuth.signInWithPopup(provider);
    if(result&&result.user)show("home");
   }catch(popupError){
    const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-   if(mobile&&["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/web-storage-unsupported"].includes(popupError.code)){
-    sessionStorage.setItem("alhloo_google_redirect_pending","1");
+   if(mobile&&["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/web-storage-unsupported","auth/cancelled-popup-request"].includes(popupError.code)){
+    localStorage.setItem("alhloo_google_redirect_pending","1");
+    setGoogleBusy(true,"سيتم تحويلك إلى Google لإكمال تسجيل الدخول…");
     await firebaseAuth.signInWithRedirect(provider);
     return;
    }
    throw popupError;
   }
  }catch(e){
-  const messages={"auth/unauthorized-domain":"النطاق غير مصرح به في Firebase. تأكد من إضافة alhloo-chat.vercel.app.","auth/popup-closed-by-user":"أغلقت نافذة Google قبل إكمال تسجيل الدخول.","auth/popup-blocked":"المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة للموقع وأعد المحاولة.","auth/operation-not-allowed":"تسجيل الدخول باستخدام Google غير مفعّل في Firebase Authentication.","auth/network-request-failed":"تعذر الاتصال بخدمة Google أو Firebase. تحقق من الإنترنت.","auth/web-storage-unsupported":"المتصفح منع التخزين اللازم لتسجيل الدخول."};
-  alert(messages[e.code]||("تعذر تسجيل الدخول: "+(e.message||e.code||"خطأ غير معروف")));
+  localStorage.removeItem("alhloo_google_redirect_pending");
+  setGoogleBusy(false,"");
+  alert(authErrorMessage(e));
  }
 }
 async function googleSignOut(){if(!firebaseAuth)return;try{await firebaseAuth.signOut();show("welcome");}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
@@ -256,15 +278,20 @@ async function sendMessage(){
  document.getElementById('chatBody').scrollTop=99999;
 }
 if(firebaseAuth){
+ if(localStorage.getItem("alhloo_google_redirect_pending")==="1")setGoogleBusy(true,"جاري إكمال تسجيل الدخول بـGoogle…");
  firebaseAuth.getRedirectResult().then(result=>{
-  const wasRedirectPending=sessionStorage.getItem("alhloo_google_redirect_pending")==="1";
+  const wasRedirectPending=localStorage.getItem("alhloo_google_redirect_pending")==="1";
+  localStorage.removeItem("alhloo_google_redirect_pending");
   sessionStorage.removeItem("alhloo_google_redirect_pending");
+  setGoogleBusy(false,"");
   if(result&&result.user)show("home");
-  else if(wasRedirectPending)alert("رجع Google بدون تأكيد جلسة الدخول. جرّب تسجيل الدخول مرة أخرى، وإذا تكرر الأمر سنحتاج فحص إعداد OAuth في Firebase.");
+  else if(wasRedirectPending&&!firebaseAuth.currentUser)alert("رجع Google بدون تأكيد جلسة الدخول. جرّب تسجيل الدخول مرة أخرى، وإذا تكرر الأمر سنحتاج فحص إعداد OAuth في Firebase.");
  }).catch(e=>{
+  localStorage.removeItem("alhloo_google_redirect_pending");
   sessionStorage.removeItem("alhloo_google_redirect_pending");
+  setGoogleBusy(false,"");
   console.error("Google redirect result",e);
-  alert("لم يكتمل تسجيل الدخول عبر Google ("+(e.code||"unknown")+"): "+(e.message||"يرجى المحاولة مجدداً."));
+  alert("لم يكتمل تسجيل الدخول عبر Google: "+authErrorMessage(e));
  });
  firebaseAuth.onAuthStateChanged(async user=>{
   currentUser=user||null;
