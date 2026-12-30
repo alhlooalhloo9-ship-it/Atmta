@@ -1,4 +1,4 @@
-// إشعارات دفع الحلو شات (FCM) — يعمل والتطبيق مغلق.
+// إشعارات دفع راسلني (FCM) — يعمل والتطبيق مغلق.
 // نطاقه منفصل (/firebase-cloud-messaging-push-scope) فلا يتعارض مع sw.js
 // الخاص بكاش PWA. الضغط على إشعار مكالمة يفتح التطبيق على المكالمة الواردة.
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
@@ -9,11 +9,11 @@ messaging.onBackgroundMessage(payload => {
   const d = (payload && payload.data) || {};
   const n = (payload && payload.notification) || {};
   const isCall = d.kind === 'call';
-  const title = n.title || (isCall ? '📞 مكالمة واردة' : '💬 الحلو شات');
+  const title = n.title || (isCall ? '📞 مكالمة واردة' : '📨 راسلني');
   const options = {
     body: n.body || '',
-    icon: '/api/icon?size=192&v=3',
-    badge: '/api/icon?size=192&v=3',
+    icon: '/api/icon?size=192&v=24',
+    badge: '/api/icon?size=192&v=24',
     tag: isCall ? 'alhloo-call-' + (d.callId || '') : 'alhloo-message',
     renotify: isCall,
     requireInteraction: isCall,

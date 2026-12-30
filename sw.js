@@ -1,5 +1,5 @@
-const CACHE='alhloo-chat-shell-v23';
-const ASSETS=['/','/manifest.webmanifest','/icon.svg','/api/icon?size=192&v=3','/api/icon?size=512&v=3',
+const CACHE='raselni-shell-v24';
+const ASSETS=['/','/manifest.webmanifest','/icon.svg','/api/icon?size=192&v=24','/api/icon?size=512&v=24',
 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js'];

@@ -180,7 +180,7 @@ module.exports = async (req, res) => {
       targetUid = str(f, 'callee');
       const video = str(f, 'type') === 'video';
       title = video ? '🎥 مكالمة فيديو واردة' : '📞 مكالمة صوتية واردة';
-      text = (str(f, 'callerName') || 'مستخدم') + ' يتصل بك الآن على الحلو شات';
+      text = (str(f, 'callerName') || 'مستخدم') + ' يتصل بك الآن على راسلني';
       data = { kind: 'call', callId: String(body.callId), callType: video ? 'video' : 'audio' };
       ttl = 45;
     } else if (body.kind === 'message') {

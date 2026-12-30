@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * الحلو شات — غلاف أندرويد أصلي خفيف حول تطبيق الويب.
+ * راسلني — غلاف أندرويد أصلي خفيف حول تطبيق الويب.
  * الحسابات والبيانات والمكالمات نفسها تماماً كما في المتصفح.
  */
 public class MainActivity extends Activity {
@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100); // مقياس خط ثابت: لا تتضخم الواجهة مع حجم خط النظام
         s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.1");
+        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.2");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);

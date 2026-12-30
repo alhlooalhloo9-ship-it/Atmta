@@ -1,4 +1,4 @@
-// أيقونة الحلو شات بصيغة PNG تُرسم برمجياً بنفس تصميم icon.svg.
+// أيقونة راسلني بصيغة PNG تُرسم برمجياً بنفس تصميم icon.svg.
 // السبب: أدوات الدفع المتاحة تنقل ملفات نصية فقط، فلا يمكن دفع PNG ثنائي مباشرة.
 // الاستخدام: /api/icon?size=192 | ?size=512 | ?size=512&maskable=1
 import { deflateSync } from 'node:zlib';
@@ -31,7 +31,6 @@ function nearSegment(x, y, ax, ay, bx, by, half) {
 // نقطة في فضاء تصميم 512×512 مطابق لـ icon.svg
 function colorAt(x, y, maskable) {
   if (maskable) {
-    // خلفية كاملة الحواف والمحتوى داخل منطقة الأمان (80% في المنتصف)
     x = 256 + (x - 256) / 0.8;
     y = 256 + (y - 256) / 0.8;
     if (x < -80 || x > 592 || y < -80 || y > 592) return BG;
@@ -39,13 +38,14 @@ function colorAt(x, y, maskable) {
     return CLEAR;
   }
   let c = BG;
-  if (inRoundedRect(x, y, 110, 102, 292, 250, 43) ||
-      inTriangle(x, y, 135, 338, 232, 352, 135, 414)) c = BUBBLE;
-  if (nearSegment(x, y, 177, 220, 335, 220, 12.5) ||
-      nearSegment(x, y, 177, 278, 282, 278, 12.5)) c = LINE;
+  // ظرف بريدي نعناعي (📨 راسلني) بنفس ألوان الهوية
+  if (inRoundedRect(x, y, 96, 150, 320, 212, 28)) c = BUBBLE;
+  if (nearSegment(x, y, 112, 176, 256, 282, 13) ||
+      nearSegment(x, y, 256, 282, 400, 176, 13) ||
+      nearSegment(x, y, 128, 344, 216, 262, 11) ||
+      nearSegment(x, y, 384, 344, 296, 262, 11)) c = LINE;
   return c;
 }
-
 const CRC_TABLE = (() => {
   const t = new Int32Array(256);
   for (let n = 0; n < 256; n++) {

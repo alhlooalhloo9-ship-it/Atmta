@@ -1,8 +1,8 @@
 export default function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  res.status(200).json({
-  app:'alhloo-chat',
-  version:'2-firestore',
+  app:'raselni',
+  version:'24-share-invite',
   stage:'realtime-messaging',
   backendReady:true,
   backend:'Firebase (Auth + Firestore), project alhloo1100',
