@@ -16,10 +16,10 @@ export default function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({
     android: {
-      versionCode: 5,
-      versionName: '1.4',
+      versionCode: 6,
+      versionName: '1.5',
       apkUrl: '/api/apk',
-      notes: 'أيقونة راسلني الجديدة وفتح أسرع — ثبّتها فوق النسخة الحالية دون حذف.'
+      notes: 'تحديث داخل التطبيق دون متصفح — ثبّتها فوق النسخة الحالية دون حذف.'
     }
   });
 }

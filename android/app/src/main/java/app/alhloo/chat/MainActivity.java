@@ -3,13 +3,17 @@ package app.alhloo.chat;
 import android.Manifest;
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.IntentFilter;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.Settings;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
@@ -40,6 +44,9 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    private long updateDownloadId = -1;
+    private Uri pendingInstallUri;
+    private BroadcastReceiver downloadReceiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,32 +79,26 @@ public class MainActivity extends Activity {
         s.setTextZoom(100); // مقياس خط ثابت: لا تتضخم الواجهة مع حجم خط النظام
         s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.4");
+        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.5");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
-        // جسر صلاحيات الأدمن: منع تصوير الشاشة فعلياً (FLAG_SECURE)
-        // عندما يوقف الأدمن صلاحية «تصوير الشاشة» عن المستخدم.
-        webView.addJavascriptInterface(new Object() {
-            @JavascriptInterface
-            public void setScreenshotAllowed(final boolean allowed) {
-                getSharedPreferences("raselni", MODE_PRIVATE).edit()
-                        .putBoolean("screenshotAllowed", allowed).apply();
-                runOnUiThread(() -> {
-                    if (allowed) {
-                        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
-                    } else {
-                        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-                    }
-                });
-            }
-        }, "RaselniAndroid");
+        // جسر أندرويد: صلاحية تصوير الشاشة (FLAG_SECURE) وتحديث
+        // الغلاف داخل التطبيق نفسه (تنزيل APK ثم فتح مثبّت أندرويد
+        // مباشرة) دون متصفح ودون صفحة ويب.
+        webView.addJavascriptInterface(new RaselniBridge(), "RaselniAndroid");
+        registerDownloadReceiver();
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
+                if ("/api/apk".equals(url.getPath())
+                        && (HOST.equals(url.getHost()) || (HOST + ".").equals(url.getHost()))) {
+                    downloadAndInstallUpdate(url.toString()); // تحديث داخلي، لا متصفح
+                    return true;
+                }
                 if (HOST.equals(url.getHost())
                         || "accounts.google.com".equals(url.getHost())
                         || (url.getHost() != null && url.getHost().endsWith(".firebaseapp.com"))
@@ -155,11 +156,14 @@ public class MainActivity extends Activity {
             }
         });
 
-        // تنزيل الملفات (مثل APK التحديث) عبر مدير تنزيل النظام:
-        // بدونه لا يحدث شيء عند ضغط رابط تنزيل داخل WebView.
-        // (يُبنى هذا في نسخة الغلاف القادمة؛ النسخ الأقدم تفتح التنزيل
-        // في المتصفح الخارجي من صفحة الويب نفسها.)
+        // تنزيل الملفات عبر مدير تنزيل النظام. ملف APK التحديث
+        // يُنزَّل داخل التطبيق ثم يفتح مثبّت أندرويد مباشرة.
         webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            if ("application/vnd.android.package-archive".equals(mimeType)
+                    || url.contains("/api/apk") || url.endsWith(".apk")) {
+                downloadAndInstallUpdate(url);
+                return;
+            }
             try {
                 DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
                 request.setMimeType(mimeType);
@@ -183,6 +187,133 @@ public class MainActivity extends Activity {
 
         requestNotificationPermissionIfNeeded();
         loadFromIntent(getIntent());
+    }
+
+
+    /** جسر JavaScript: تصوير الشاشة + تحديث الغلاف داخل التطبيق. */
+    public class RaselniBridge {
+        @JavascriptInterface
+        public void setScreenshotAllowed(final boolean allowed) {
+            getSharedPreferences("raselni", MODE_PRIVATE).edit()
+                    .putBoolean("screenshotAllowed", allowed).apply();
+            runOnUiThread(() -> {
+                if (allowed) {
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                } else {
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                }
+            });
+        }
+
+        /** تستدعيها صفحة الويب من نافذة/زر التحديث داخل الغلاف. */
+        @JavascriptInterface
+        public void downloadAndInstallUpdate(final String url) {
+            runOnUiThread(() -> MainActivity.this.downloadAndInstallUpdate(url));
+        }
+    }
+
+    private void registerDownloadReceiver() {
+        downloadReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                if (id != updateDownloadId) return;
+                DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                if (dm == null) return;
+                try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(id))) {
+                    if (c != null && c.moveToFirst()) {
+                        int status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                        if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                            Uri uri = dm.getUriForDownloadedFile(id);
+                            if (uri != null) {
+                                Toast.makeText(MainActivity.this,
+                                        "اكتمل تنزيل التحديث — ثبّته فوق النسخة الحالية دون حذف",
+                                        Toast.LENGTH_LONG).show();
+                                installApk(uri);
+                                return;
+                            }
+                        }
+                    }
+                } catch (Exception ignored) { }
+                Toast.makeText(MainActivity.this,
+                        "تعذّر تنزيل التحديث — تحقق من الاتصال وحاول مجدداً من «حسابي ← التحقق من التحديث»",
+                        Toast.LENGTH_LONG).show();
+            }
+        };
+        IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(downloadReceiver, filter, Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(downloadReceiver, filter);
+        }
+    }
+
+    /** ينزّل APK التحديث داخل التطبيق ثم يفتح مثبّت أندرويد مباشرة. */
+    private void downloadAndInstallUpdate(String url) {
+        try {
+            Uri uri = Uri.parse(url);
+            String host = uri.getHost();
+            if (!"https".equals(uri.getScheme())
+                    || !(HOST.equals(host) || (HOST + ".").equals(host))) {
+                Toast.makeText(this, "رابط التحديث غير صالح", Toast.LENGTH_LONG).show();
+                return;
+            }
+            String clean = "https://" + HOST + uri.getPath()
+                    + (uri.getQuery() != null ? "?" + uri.getQuery() : "");
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(clean));
+            request.setMimeType("application/vnd.android.package-archive");
+            request.setTitle("تحديث راسلني");
+            request.setDescription("جارٍ تنزيل تحديث راسلني داخل التطبيق…");
+            request.setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalFilesDir(this,
+                    Environment.DIRECTORY_DOWNLOADS, "raselni-update.apk");
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm == null) throw new IllegalStateException("no download manager");
+            updateDownloadId = dm.enqueue(request);
+            Toast.makeText(this, "بدأ تنزيل التحديث داخل التطبيق…", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this,
+                    "تعذّر بدء تنزيل التحديث — تحقق من الاتصال وحاول مجدداً",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void installApk(Uri uri) {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            // أندرويد يطلب سماح «تثبيت تطبيقات غير معروفة» لراسلني مرة واحدة.
+            pendingInstallUri = uri;
+            Toast.makeText(this,
+                    "اسمح لراسلني بتثبيت التطبيقات غير المعروفة مرة واحدة، ثم ارجع وسيكمل التثبيت",
+                    Toast.LENGTH_LONG).show();
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) { }
+            return;
+        }
+        pendingInstallUri = null;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent); // مثبّت أندرويد: تثبيت فوق القديم دون حذف
+        } catch (Exception e) {
+            Toast.makeText(this,
+                    "تعذّر فتح مثبّت أندرويد — افتح ملف التحديث من التنزيلات وثبّته فوق النسخة الحالية",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (pendingInstallUri != null
+                && (Build.VERSION.SDK_INT < 26
+                    || getPackageManager().canRequestPackageInstalls())) {
+            installApk(pendingInstallUri); // أكمل بعد منح سماح التثبيت
+        }
     }
 
     private PermissionRequest pendingPermissionRequest;
@@ -269,6 +400,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (downloadReceiver != null) {
+            try { unregisterReceiver(downloadReceiver); } catch (Exception ignored) { }
+            downloadReceiver = null;
+        }
         if (webView != null) {
             webView.destroy();
             webView = null;
