@@ -1,4 +1,4 @@
-const CACHE='alhloo-chat-shell-v21';
+const CACHE='alhloo-chat-shell-v22';
 const ASSETS=['/','/manifest.webmanifest','/icon.svg','/api/icon?size=192&v=3','/api/icon?size=512&v=3',
 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
