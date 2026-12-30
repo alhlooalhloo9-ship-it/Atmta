@@ -2,15 +2,19 @@ package app.alhloo.chat;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
+import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -123,6 +127,32 @@ public class MainActivity extends Activity {
                     return false;
                 }
                 return true;
+            }
+        });
+
+        // تنزيل الملفات (مثل APK التحديث) عبر مدير تنزيل النظام:
+        // بدونه لا يحدث شيء عند ضغط رابط تنزيل داخل WebView.
+        // (يُبنى هذا في نسخة الغلاف القادمة؛ النسخ الأقدم تفتح التنزيل
+        // في المتصفح الخارجي من صفحة الويب نفسها.)
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            try {
+                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+                request.setMimeType(mimeType);
+                String cookies = CookieManager.getInstance().getCookie(url);
+                if (cookies != null) request.addRequestHeader("Cookie", cookies);
+                request.addRequestHeader("User-Agent", userAgent);
+                request.setTitle(URLUtil.guessFileName(url, contentDisposition, mimeType));
+                request.setNotificationVisibility(
+                        DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
+                        URLUtil.guessFileName(url, contentDisposition, mimeType));
+                DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                if (dm != null) dm.enqueue(request);
+                Toast.makeText(this, "بدأ التنزيل…", Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception ignored) { }
             }
         });
 
