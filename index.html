@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102b28"><meta name="app-version" content="alhloo-chat-v6-admin-support"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#102b28"><meta name="app-version" content="alhloo-chat-v7-chat-fix"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#f3f6f4;--card:#fff;--ink:#172b27;--muted:#75827d;--green:#137c67;--green2:#0c5e50;--line:#e7eeea;--soft:#e8f4ef}
@@ -145,6 +145,7 @@ function setUsernameStatus(message){
 }
 function normalizeUsername(raw){return (raw||'').trim().toLowerCase().replace(/^@+/,'');}
 function usernameFromEmail(email){
+function peerHandle(peer){const u=(peer&&peer.username)||usernameFromEmail((peer&&peer.email)||'');if(u)return '@'+u;const e=(peer&&peer.email)||'';return e&&!e.endsWith('@'+USERNAME_DOMAIN)?e:'';}
  const suffix='@'+USERNAME_DOMAIN;
  return email&&email.toLowerCase().endsWith(suffix)?email.slice(0,-suffix.length).toLowerCase():'';
 }
@@ -272,7 +273,7 @@ function renderSearchResults(container,users,query){
  container.textContent='';container.classList.remove('empty');
  if(!users.length){container.appendChild(emptyBox('لا نتائج','لا يوجد مستخدم مسجل يطابق «'+query+'». تأكد أنه أنشأ حساباً أو سجّل دخوله مرة واحدة على الأقل.'));return;}
  users.forEach(u=>{
-  container.appendChild(personRow(u,(u.username?('@'+u.username):(u.email||''))+' · موجود على التطبيق','مستخدم',()=>startChat(u)));
+  container.appendChild(personRow(u,peerHandle(u)+' · موجود على التطبيق','مستخدم',()=>startChat(u)));
  });
 }
 function searchUser(q){
@@ -305,19 +306,29 @@ async function startChat(peer){
  activeChatId=chatIdFor(currentUser.uid,peer.uid);
  document.getElementById('chatName').textContent=peer.displayName||'مستخدم';
  document.getElementById('chatAvatar').textContent=(peer.displayName||'ح').trim().charAt(0)||'ح';
- document.getElementById('chatSubtitle').textContent=peer.username?('@'+peer.username):(peer.email||'محادثة حقيقية');
+ document.getElementById('chatSubtitle').textContent=peerHandle(peer)||'محادثة حقيقية';
  document.getElementById('composerNote').textContent='الرسائل تُحفظ وتُرسل فورياً عبر Firestore';
  const body=document.getElementById('chatBody');body.textContent='';
  show('chat');
  try{
   const info={};
-  info[currentUser.uid]={displayName:currentUser.displayName||'مستخدم',email:currentUser.email||''};
-  info[peer.uid]={displayName:peer.displayName||'مستخدم',email:peer.email||'',username:peer.username||''};
-  await db.collection('chats').doc(activeChatId).set({
-   participants:[currentUser.uid,peer.uid],
-   participantInfo:info,
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  },{merge:true});
+  const myUsername=usernameFromEmail(currentUser.email||'');
+  info[currentUser.uid]={displayName:currentUser.displayName||myUsername||'مستخدم',email:myUsername?'':(currentUser.email||''),username:myUsername};
+  const peerUsername=peer.username||usernameFromEmail(peer.email||'');
+  info[peer.uid]={displayName:peer.displayName||'مستخدم',email:peerUsername?'':(peer.email||''),username:peerUsername};
+  const chatRef=db.collection('chats').doc(activeChatId);
+  try{
+   // تحديث محادثة موجودة دون إعادة كتابة participants (ترتيبها قد يختلف
+   // حسب من أنشأ المحادثة، والقواعد تمنع تغييرها).
+   await chatRef.set({participantInfo:info,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  }catch(e1){
+   // المحادثة غير موجودة بعد: أنشئها بمشاركين مرتبين كمعرّف المحادثة.
+   await chatRef.set({
+    participants:[currentUser.uid,peer.uid].sort(),
+    participantInfo:info,
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+  }
   hideDbNotice();
  }catch(e){showDbNotice(e);body.appendChild(emptyBox('تعذر فتح المحادثة',dbErrorMessage(e)));return;}
  subscribeMessages();
