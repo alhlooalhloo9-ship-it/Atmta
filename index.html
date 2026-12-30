@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v10-design1"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v11-back-boot"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -124,12 +124,20 @@ button:active{transform:scale(.96)}
 .pw-toggle{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:var(--soft);color:#0b6b4d;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:900}
 .pw-toggle:active{transform:translateY(-50%) scale(.95)}
 @media(min-width:520px){body{padding:18px 0}.shell{height:calc(100dvh - 36px);border-radius:32px}}
+.boot{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(160deg,#0d4a37,#0b3d2e 60%,#083026);color:#fff;text-align:center;padding:24px}
+.boot.on{display:flex}
+.boot .biglogo{width:92px;height:92px;border-radius:32px 32px 32px 10px;background:linear-gradient(145deg,#37c58d,#0e8a63);display:grid;place-items:center;font-size:46px;box-shadow:0 18px 38px rgba(0,0,0,.35);animation:floaty 3.2s ease-in-out infinite}
+.boot h1{margin:0;font-size:28px}
+.boot p{margin:0;color:#bfe9d6;font-size:13.5px}
+.spinner{width:34px;height:34px;border-radius:50%;border:4px solid rgba(191,233,214,.30);border-top-color:#37c58d;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
 </style>
 </head>
 <body><main class="shell">
-<header class="top"><div class="toprow"><div class="brand"><div class="logo">💚</div><div>الحلو شات<small>رسائلك بأمان وسهولة</small></div></div><div class="topactions"><button id="installBtn" type="button">⬇ ثبّت التطبيق</button><small id="topStatus">معاينة أولية</small><button class="iconbtn" type="button" aria-label="محادثة جديدة" title="محادثة جديدة" onclick="openTab('contacts')">＋</button><button class="iconbtn" type="button" aria-label="حسابي" title="حسابي" onclick="openTab('profile')">⋯</button></div></div></header><div id="installBar" class="installbar" role="region" aria-label="تثبيت التطبيق"><p id="installText"><b>ثبّت الحلو شات على هاتفك</b><br>يفتح من الشاشة الرئيسية مثل أي تطبيق، بدون متجر.</p><button id="installGo" class="go" type="button">ثبّت التطبيق</button><button id="installClose" class="x" type="button" aria-label="إغلاق">✕</button></div>
-<section id="welcome" class="screen active">
+<header class="top"><div class="toprow"><div class="brand"><div class="logo">💚</div><div>الحلو شات<small>رسائلك بأمان وسهولة</small></div></div><div class="topactions"><button id="installBtn" type="button">⬇ ثبّت التطبيق</button><small id="topStatus">جاري التحميل…</small><button class="iconbtn" type="button" aria-label="محادثة جديدة" title="محادثة جديدة" onclick="openTab('contacts')">＋</button><button class="iconbtn" type="button" aria-label="حسابي" title="حسابي" onclick="openTab('profile')">⋯</button></div></div></header><div id="installBar" class="installbar" role="region" aria-label="تثبيت التطبيق"><p id="installText"><b>ثبّت الحلو شات على هاتفك</b><br>يفتح من الشاشة الرئيسية مثل أي تطبيق، بدون متجر.</p><button id="installGo" class="go" type="button">ثبّت التطبيق</button><button id="installClose" class="x" type="button" aria-label="إغلاق">✕</button></div>
+<div id="boot" class="boot on" role="status" aria-label="جاري التحميل"><div class="biglogo">💚</div><h1>الحلو شات</h1><p>رسائلك بأمان وسهولة</p><div class="spinner"></div><p>جاري استعادة جلستك…</p></div>
+<section id="welcome" class="screen">
  <div class="welcome"><div class="biglogo">💚</div><h1>أهلاً في الحلو شات</h1><p>مساحة مستقلة للتواصل مع الأشخاص المسجلين بالتطبيق.<br>ابحث باسم المستخدم أو اكتشف جهات اتصالك.</p></div>
  <div class="panel">
  <div style="font-weight:800;font-size:15px;margin-bottom:10px">الدخول باسم مستخدم وكلمة مرور</div>
@@ -171,9 +179,9 @@ button:active{transform:scale(.96)}
 <section id="profile" class="screen">
  <div class="section-head"><h2>حسابي</h2></div><div class="panel profile"><div class="avatar" id="profileAvatar">ح</div><h3 id="profileName">زائر</h3><p id="profileEmail">لم تسجل الدخول</p><span class="pill" id="profileState">وضع المعاينة</span><button class="secondary" id="signOutBtn" style="display:none" onclick="googleSignOut()">تسجيل الخروج</button></div><div class="panel" id="changePasswordPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">تغيير كلمة المرور</div><label class="label" for="newPasswordInput">كلمة المرور الجديدة</label><div class="pw-wrap"><input id="newPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل، والأطول أفضل" autocomplete="new-password" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('newPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><button class="primary" type="button" onclick="changeOwnPassword()">تغيير كلمة المرور</button><div id="changePasswordStatus" class="notice" style="display:none"></div></div>
 <div class="panel" id="adminPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">لوحة دعم الأدمن</div><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: ahmad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button><div id="adminStatus" class="notice" style="display:none"></div></div>
-<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 10 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
+<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 11 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
 </section>
-<section id="chat" class="screen"><div class="chathead"><button class="back" onclick="openTab('home')">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="mic" id="micBtn" onclick="toggleRecording()" title="رسالة صوتية" aria-label="رسالة صوتية">🎤</button><button class="send" onclick="sendMessage()">➤</button></div><div class="recbar" id="recBar"><span id="recStatus">● جاري التسجيل 0:00</span><audio id="recPreview" controls style="display:none"></audio><button class="recbtn" id="recStopBtn" onclick="stopRecording()">إيقاف</button><button class="recbtn" id="recSendBtn" onclick="sendVoice()" style="display:none">إرسال</button><button class="recbtn reccancel" onclick="cancelRecording()">إلغاء</button></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
+<section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="mic" id="micBtn" onclick="toggleRecording()" title="رسالة صوتية" aria-label="رسالة صوتية">🎤</button><button class="send" onclick="sendMessage()">➤</button></div><div class="recbar" id="recBar"><span id="recStatus">● جاري التسجيل 0:00</span><audio id="recPreview" controls style="display:none"></audio><button class="recbtn" id="recStopBtn" onclick="stopRecording()">إيقاف</button><button class="recbtn" id="recSendBtn" onclick="sendVoice()" style="display:none">إرسال</button><button class="recbtn reccancel" onclick="cancelRecording()">إلغاء</button></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
 <nav class="bottom" id="bottomNav" style="display:none" aria-label="التنقل الرئيسي"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>💬</b>المحادثات</button><button class="nav" data-tab="search" onclick="openTab('search')"><b>🔍</b>البحث</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>👥</b>جهات الاتصال</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>👤</b>حسابي</button></nav>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -187,7 +195,37 @@ const demoChatListHTML=document.getElementById('chatList').innerHTML;
 const demoContactListHTML=document.getElementById('contactList').innerHTML;
 try{if(window.firebase){if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);firebaseAuth=firebase.auth();if(firebase.firestore)db=firebase.firestore();}}catch(e){console.error("Firebase initialization failed",e);}
 const screens=['welcome','home','contacts','search','profile','chat'];
-function show(id){screens.forEach(x=>{const el=document.getElementById(x);el.classList.toggle('active',x===id);if(x===id&&x!=='chat')el.scrollTop=0;});document.getElementById('bottomNav').style.display=['welcome','chat'].includes(id)?'none':'flex';document.getElementById('topStatus').textContent=currentUser?'متصل':(id==='welcome'?'معاينة أولية':'وضع المعاينة');}
+let currentScreen='boot',navDepth=0,authResolved=false,wasLoggedIn=false;
+function renderScreen(id){
+ if(id!=='chat'&&currentScreen==='chat'){try{if(mediaRecorder&&mediaRecorder.state==='recording')cancelRecording();}catch(e){}}
+ currentScreen=id;
+ screens.forEach(x=>{const el=document.getElementById(x);el.classList.toggle('active',x===id);if(x===id&&x!=='chat')el.scrollTop=0;});
+ document.getElementById('bottomNav').style.display=['welcome','chat','boot'].includes(id)?'none':'flex';
+ document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+ document.getElementById('topStatus').textContent=currentUser?'متصل':(id==='welcome'?'معاينة أولية':(id==='boot'?'جاري التحميل…':'وضع المعاينة'));
+}
+// تنقّل بسجل المتصفح: زر رجوع الهاتف يعود للشاشة السابقة داخل التطبيق
+// (من المحادثة إلى القائمة، ومن أي قسم إلى القسم السابق) ولا يخرج إلا من الرئيسية.
+function navigate(id,replace){
+ if(id===currentScreen&&!replace)return;
+ renderScreen(id);
+ try{
+  if(replace)history.replaceState({screen:id},'',location.pathname+location.search);
+  else{history.pushState({screen:id},'',location.pathname+location.search);navDepth++;}
+ }catch(e){/* بيئة بلا سجل: تبقى الواجهة عاملة */}
+}
+function show(id){navigate(id);}
+function goBack(){
+ if(navDepth>0){history.back();return;}
+ navigate(currentUser?'home':'welcome',true);
+}
+window.addEventListener('popstate',e=>{
+ navDepth=Math.max(0,navDepth-1);
+ const id=(e.state&&screens.includes(e.state.screen))?e.state.screen:(currentUser?'home':'welcome');
+ renderScreen(id);
+});
+try{history.replaceState({screen:'boot'},'',location.pathname+location.search);}catch(e){}
+function hideBoot(){document.getElementById('boot').classList.remove('on');}
 function showDemo(){alert('سجّل دخولك باسم مستخدم وكلمة مرور أو بـGoogle.');}
 function dbErrorMessage(e){
  const code=(e&&e.code)||'';
@@ -227,7 +265,7 @@ async function googleSignIn(){
   }
   try{
    const result=await firebaseAuth.signInWithPopup(provider);
-   if(result&&result.user)show("home");
+   if(result&&result.user)navigate("home",true);
   }catch(popupError){
    const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
    if(mobile&&["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/web-storage-unsupported","auth/cancelled-popup-request"].includes(popupError.code)){
@@ -244,7 +282,7 @@ async function googleSignIn(){
   alert(authErrorMessage(e));
  }
 }
-async function googleSignOut(){if(!firebaseAuth)return;try{await firebaseAuth.signOut();show("welcome");}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
+async function googleSignOut(){if(!firebaseAuth)return;try{await firebaseAuth.signOut();navigate("welcome",true);}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
 let authMode='login';
 const USERNAME_DOMAIN='users.alhloo-chat.app';
 function setAuthMode(mode){
@@ -310,7 +348,7 @@ async function usernameAuth(){
   }
   document.getElementById('passwordInput').value='';
   setUsernameStatus('');
-  show('home');
+  navigate('home',true);
  }catch(e){
   console.error('Username auth error',e);
   setUsernameStatus(usernameAuthError(e));
@@ -615,7 +653,7 @@ if(firebaseAuth){
   localStorage.removeItem("alhloo_google_redirect_pending");
   sessionStorage.removeItem("alhloo_google_redirect_pending");
   setGoogleBusy(false,"");
-  if(result&&result.user)show("home");
+  if(result&&result.user)navigate("home",true);
   else if(wasRedirectPending&&!firebaseAuth.currentUser)alert("رجع Google بدون تأكيد جلسة الدخول. جرّب تسجيل الدخول مرة أخرى، وإذا تكرر الأمر سنحتاج فحص إعداد OAuth في Firebase.");
  }).catch(e=>{
   localStorage.removeItem("alhloo_google_redirect_pending");
@@ -635,11 +673,21 @@ if(firebaseAuth){
   document.getElementById("signOutBtn").style.display=user?"block":"none";
   checkAdminPanel(user);
   if(user){
-   show("home");
+   const firstResolve=!authResolved;authResolved=true;wasLoggedIn=true;
+   if(firstResolve||currentScreen==='boot'||currentScreen==='welcome'){
+    // لا وميض: امسح البيانات التجريبية قبل إظهار القائمة، وادخل مباشرة.
+    const cl=document.getElementById('chatList');cl.textContent='';cl.appendChild(emptyBox('جارٍ تحميل محادثاتك…',''));
+    document.getElementById('contactList').textContent='';
+    document.getElementById('chatListNote').style.display='none';
+    renderQuickRow([]);
+    navigate("home",true);
+   }
+   hideBoot();
    try{await saveUserProfile(user);hideDbNotice();}
    catch(e){showDbNotice(e);}
    subscribeChats(user);
   }else{
+   const firstResolve=!authResolved;authResolved=true;
    if(unsubChats){unsubChats();unsubChats=null;}
    if(unsubMessages){unsubMessages();unsubMessages=null;}
    activeChatId=null;activePeer=null;
@@ -647,9 +695,16 @@ if(firebaseAuth){
    document.getElementById('contactList').innerHTML=demoContactListHTML;
    document.getElementById('chatListNote').style.display='block';
    hideDbNotice();
+   // صفحة تسجيل الدخول تظهر فقط بعد التأكد أنه لا جلسة، أو بعد تسجيل الخروج.
+   // في وضع المعاينة (بلا دخول أصلاً) لا نطرد المستخدم من الأقسام.
+   if(firstResolve||wasLoggedIn||currentScreen==='boot')navigate("welcome",true);
+   wasLoggedIn=false;
+   hideBoot();
   }
  });
-}
+ // إن تعذّر تحميل Firebase أو تأخرت استعادة الجلسة جداً، لا تعلق على شاشة التحميل.
+ setTimeout(()=>{if(!authResolved){authResolved=true;navigate(currentUser?'home':'welcome',true);hideBoot();}},10000);
+}else{authResolved=true;navigate('welcome',true);hideBoot();}
 
 function togglePassword(inputId,btn){
  const input=document.getElementById(inputId);if(!input)return;
@@ -722,8 +777,8 @@ async function adminResetPassword(){
  }catch(e){say('تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.');}
  btn.disabled=false;btn.textContent='إعادة تعيين كلمة المرور';
 }
-function showApp(){show('home');}
-function openTab(id){show(id);document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));}
+function showApp(){navigate('home');}
+function openTab(id){navigate(id);}
 function openChat(name,last,letter){
  activeChatId=null;activePeer=null;
  if(unsubMessages){unsubMessages();unsubMessages=null;}
