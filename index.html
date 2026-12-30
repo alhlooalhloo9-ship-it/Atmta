@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v31-fast-open-permissions"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v32-update-check"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -301,7 +301,7 @@ body.no-save img{-webkit-touch-callout:none;user-select:none;-webkit-user-select
 <div class="panel" id="changePasswordPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">تغيير كلمة المرور</div><label class="label" for="newPasswordInput">كلمة المرور الجديدة</label><div class="pw-wrap"><input id="newPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل، والأطول أفضل" autocomplete="new-password" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('newPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><button class="primary" type="button" onclick="changeOwnPassword()">تغيير كلمة المرور</button><div id="changePasswordStatus" class="notice" style="display:none"></div></div>
 <div class="panel" id="pushPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:6px">🔔 إشعارات المكالمات والرسائل</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">فعّلها حتى ترن المكالمة وتصل الرسائل حتى لو كان التطبيق مغلقاً. يحتاج إذن إشعارات من المتصفح، والأفضل تثبيت التطبيق على الشاشة الرئيسية وعدم حظر الإشعارات أو تقييد البطارية عنه.</div><button class="primary" id="pushEnableBtn" type="button" onclick="enablePush()">تفعيل الإشعارات على هذا الجهاز</button><div id="pushStatus" class="notice" style="display:none"></div></div>
 <div class="panel" id="adminPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:6px">لوحة دعم الأدمن</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:12px">الأقسام مرتبة في مجلدات: اضغط عنوان المجلد لفتحه أو إغلاقه حتى لا تتراكم الطبقات.</div><details class="admin-folder" id="folderNewAccounts" open><summary>🆕 حسابات جديدة <span id="newAccountsBadge" style="display:none;background:#c0392b;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px"></span></summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">يظهر هنا كل حساب يُنشأ لأول مرة (الاسم و@username ووقت الإنشاء وموقع التسجيل التقريبي — الدولة والمدينة من عنوان الاتصال دون GPS، وVPN قد يغيّره — لا كلمة مرور أبداً). إذا نسي مستخدم كلمة سره أعد تعيينها له بكلمة مؤقتة من مجلد «إعادة تعيين كلمة المرور».</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="button" style="flex:1" onclick="loadNewAccounts()">تحديث الحسابات الجديدة</button><button class="primary" type="button" style="flex:1" onclick="markAllNewAccountsRead()">تعليم الكل كمقروء</button></div><div id="newAccountsList" style="margin-top:12px"></div></div></details><details class="admin-folder" id="folderAdminUsers" open><summary>👥 المستخدمون وصلاحيات الأدمن <span class="admin-count" id="adminUsersCount" style="display:none"></span></summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">كل إجراء خطير يطلب تأكيداً قبل التنفيذ ويُسجَّل في سجل الأدمن. جرّب أولاً على الحساب التجريبي. موقع التسجيل تقريبي (دولة/مدينة من عنوان الاتصال، وVPN قد يغيّره) والحسابات القديمة تظهر «غير معروف».</div><input id="adminUserSearch" class="field" placeholder="ابحث بالاسم أو @username" style="margin-bottom:10px" oninput="renderAdminUsers()"><button class="primary" type="button" onclick="loadAdminUsers()">تحديث قائمة المستخدمين</button><div id="adminUsersList" style="margin-top:12px"></div></div></details><details class="admin-folder" id="folderResetPassword"><summary>🔑 إعادة تعيين كلمة المرور</summary><div class="admin-folder-body"><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: mohammad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button></div></details><details class="admin-folder" id="folderServerSettings"><summary>⚙️ إعدادات الخادم (القواعد والإشعارات)</summary><div class="admin-folder-body"><div style="font-weight:800;font-size:14px;margin-bottom:6px">قواعد قاعدة البيانات</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">ينشر قواعد الأمان الحالية مباشرة دون فتح Firebase Console. اضغطه مرة واحدة بعد كل تحديث يطلب نشر القواعد.</div><button class="primary" id="adminPublishRulesBtn" type="button" onclick="adminPublishRules()">نشر قواعد قاعدة البيانات</button><div style="border-top:1px solid #dcebe4;margin:16px 0 12px"></div><div style="font-weight:800;font-size:14px;margin-bottom:6px">مفتاح إشعارات الويب (VAPID)</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">مرة واحدة: من Firebase Console ← إعدادات المشروع ← Cloud Messaging ← Web Push certificates ← Generate key pair، والصق المفتاح العام هنا واحفظه. بدونه لا تعمل إشعارات التطبيق المغلق.</div><label class="label" for="adminVapidInput">المفتاح العام VAPID</label><input id="adminVapidInput" class="field" placeholder="الصق المفتاح العام هنا" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><button class="primary" id="adminVapidBtn" type="button" onclick="adminSaveVapid()">حفظ مفتاح الإشعارات</button></div></details><div id="adminStatus" class="notice" style="display:none"></div></div>
-<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>عند إنشاء الحساب يُحفظ موقع تسجيل تقريبي (الدولة والمدينة من عنوان الاتصال، دون GPS) يراه مشرف التطبيق فقط، ولا يراه المستخدمون الآخرون.</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p id="aboutText">راسلني 📨 · إصدار الويب 31 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
+<div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>عند إنشاء الحساب يُحفظ موقع تسجيل تقريبي (الدولة والمدينة من عنوان الاتصال، دون GPS) يراه مشرف التطبيق فقط، ولا يراه المستخدمون الآخرون.</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p id="aboutText">راسلني 📨 · إصدار الويب 32 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p><button class="secondary" type="button" style="margin-top:8px" onclick="checkAppUpdate()">🔄 التحقق من التحديث</button><div id="updateCheckStatus" class="notice" style="display:none;margin-top:8px"></div></div></div></div>
 </section>
 <section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">محمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div><div class="sp"></div><button class="callbtn" type="button" aria-label="مكالمة صوتية" title="مكالمة صوتية" onclick="startCall('audio')">📞</button><button class="callbtn" type="button" aria-label="مكالمة فيديو" title="مكالمة فيديو" onclick="startCall('video')">🎥</button><button class="chatmenu" type="button" aria-label="خيارات المحادثة" onclick="chatMenu()">⋯</button></div><div class="selbar" id="selBar"><b id="selCount">0 محددة</b><button type="button" onclick="selectAllMine()">تحديد الكل</button><button type="button" class="danger" id="selDeleteBtn" onclick="deleteSelected()">🗑 حذف للجميع</button><button type="button" onclick="exitSelection()">إلغاء</button></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer" id="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><div class="rec-inline" id="recInline" aria-live="polite"><span class="recdot"></span><span id="recTimer">0:00</span><span id="recHint">اسحب للأعلى للقفل 🔒</span><button id="recCancelBtn" type="button" onclick="cancelRecording(true)" aria-label="إلغاء التسجيل">🗑 إلغاء</button></div><button class="attach" id="attachBtn" type="button" onclick="attachMenu()" title="إرسال صورة" aria-label="إرسال صورة من المعرض أو الكاميرا">📷</button><input id="imageInputGallery" type="file" accept="image/*" hidden onchange="onImagePicked(this)"><input id="imageInputCamera" type="file" accept="image/*" capture="environment" hidden onchange="onImagePicked(this)"><button class="mic" id="micBtn" type="button" title="اضغط مطولاً للتسجيل" aria-label="اضغط مطولاً لتسجيل رسالة صوتية، اسحب للأعلى للقفل، اسحب لليسار للإلغاء">🎤</button><button class="send" id="sendBtn" type="button" onclick="composerSend()" aria-label="إرسال">➤</button><div class="lock-ind" id="lockInd" aria-hidden="true">🔓<small>⌃</small></div><div class="voice-toast" id="voiceToast" role="status"></div></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
 <nav class="bottom" id="bottomNav" style="display:none" aria-label="التنقل الرئيسي"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>💬</b>المحادثات</button><button class="nav" data-tab="search" onclick="openTab('search')"><b>🔍</b>البحث</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>👥</b>جهات الاتصال</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>👤</b>حسابي</button></nav>
@@ -2505,37 +2505,30 @@ showInviteLanding();
  const ua=navigator.userAgent;
  const m=/AlhlooChatAndroid\/([0-9]+(?:\.[0-9]+)*)/.exec(ua);
  const inWrapper=/AlhlooChatAndroid/.test(ua)||new URLSearchParams(location.search).get('source')==='android';
- // رقم نسخة الغلاف المثبتة يظهر في «حسابي ← حول التطبيق» ليعرف المستخدم نسخته.
- const about=document.getElementById('aboutText');
- if(about)about.textContent='راسلني 📨 · إصدار الويب 31'+(m?' · نسخة التطبيق المثبتة '+m[1]:inWrapper?' · نسخة التطبيق المثبتة: غير معروفة (قديمة)':' · نسخة المتصفح')+' · تصميم أخضر ونعناعي';
- if(!inWrapper)return; // متصفح/PWA: لا غلاف، لا تنبيه
- // غلاف قديم بلا رقم نسخة في User-Agent يُعامل كأقدم نسخة فيظهر له التنبيه.
+ // اختصار PWA مثبّت من المتصفح على أندرويد: ليس غلاف أندرويد، فلا تتغير
+ // أيقونته بتحديث الغلاف ولا تصله نافذة التحديث سابقاً — نعامله كنسخة
+ // أقدم ونعرض له التنبيه مع تنزيل تطبيق أندرويد الحقيقي.
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const pwaAndroid=standalone&&/Android/i.test(ua)&&!inWrapper;
  const mine=m?m[1].split('.').map(Number):[0];
+ const mineLabel=m?m[1]:inWrapper?'غير معروفة (قديمة)':pwaAndroid?'اختصار متصفح (ليست تطبيق أندرويد)':'نسخة المتصفح';
+ const about=document.getElementById('aboutText');
+ if(about)about.textContent='راسلني 📨 · إصدار الويب 32 · نسخة التطبيق المثبتة: '+mineLabel+' · تصميم أخضر ونعناعي';
  const newer=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0;}return false;};
  const fetchVersion=()=>fetch('/api/app-version',{cache:'no-store'}).then(r=>r.ok?r.json():null);
- setTimeout(()=>fetchVersion().catch(()=>new Promise(res=>setTimeout(()=>fetchVersion().then(res,()=>res(null)),5000))).then(d=>{
-  const a=d&&d.android;if(!a||!a.versionName||!a.apkUrl)return;
-  const latest=String(a.versionName).split('.').map(Number);
-  if(!newer(latest,mine))return; // عنده أحدث نسخة: لا تنبيه
-  // «لاحقاً» يؤجل 24 ساعة لهذه النسخة فقط، ثم يعود التنبيه عند فتح قادم.
-  // (مفتاح جديد: إخفاء الشريط القديم نهائياً لم يعد يحجب النافذة.)
+ const apkHrefFor=a=>{let h=a.apkUrl;try{const u=new URL(a.apkUrl,location.origin);if(inWrapper&&u.hostname===location.hostname)u.hostname=u.hostname+'.';h=u.href;}catch(e){}return h;};
+ function showPrompt(a){
   const snoozeKey='raselni-update-snooze-'+a.versionName;
-  try{if(Date.now()<Number(localStorage.getItem(snoozeKey)||0))return;}catch(e){}
   const wrap=document.createElement('div');wrap.className='updwrap';
   wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');
   const card=document.createElement('div');card.className='updcard';
   const icon=document.createElement('div');icon.className='uicon';icon.textContent='📲';
   const h=document.createElement('h2');h.textContent='يوجد تحديث جديد';
   const t=document.createElement('p');
-  t.textContent='توفرت نسخة جديدة من راسلني ('+a.versionName+'). '+(a.notes?a.notes+' ':'')+'اضغط «تحديث الآن» لتنزيلها وتثبيتها فوق النسخة الحالية دون حذف — يبقى حسابك ومحادثاتك كما هي.';
+  t.textContent='توفرت نسخة جديدة من راسلني ('+a.versionName+'). '+(a.notes?a.notes+' ':'')+(pwaAndroid?'أنت تفتح اختصاراً من المتصفح، لذلك لم تتغير الأيقونة. نزّل تطبيق أندرويد وثبّته، ثم احذف اختصار المتصفح من الشاشة الرئيسية وأضف التطبيق من درج التطبيقات. ':'اضغط «تحديث الآن» لتنزيلها وتثبيتها فوق النسخة الحالية دون حذف — يبقى حسابك ومحادثاتك كما هي.');
   const btns=document.createElement('div');btns.className='ubtns';
   const go=document.createElement('a');
-  // الغلاف القديم لا يعالج تنزيل الملفات داخل WebView (بلا DownloadListener)،
-  // فالرابط بنطاق بنقطة أخيرة يفتحه الغلاف في المتصفح الخارجي الذي ينزّل APK
-  // ويعرض التثبيت. النطاق نفسه تقنياً وشهادته صالحة.
-  let apkHref=a.apkUrl;
-  try{const u=new URL(a.apkUrl,location.origin);if(u.hostname===location.hostname)u.hostname=u.hostname+'.';apkHref=u.href;}catch(e){}
-  go.href=apkHref;go.textContent='تحديث الآن';
+  go.href=apkHrefFor(a);go.textContent='تحديث الآن';
   go.onclick=()=>{try{localStorage.setItem(snoozeKey,String(Date.now()+24*60*60*1000));}catch(e){}wrap.classList.remove('show');};
   const later=document.createElement('button');later.type='button';later.textContent='لاحقاً';
   later.onclick=()=>{try{localStorage.setItem(snoozeKey,String(Date.now()+24*60*60*1000));}catch(e){}wrap.classList.remove('show');};
@@ -2543,6 +2536,38 @@ showInviteLanding();
   card.appendChild(icon);card.appendChild(h);card.appendChild(t);card.appendChild(btns);
   wrap.appendChild(card);document.body.appendChild(wrap);
   setTimeout(()=>wrap.classList.add('show'),600);
+ }
+ // تحقق يدوي من «حسابي ← حول التطبيق»: يعمل للجميع بمن فيهم الأدمن،
+ // ويتجاهل تأجيل «لاحقاً»، ويعرض المثبتة والأحدث وزر تنزيل مباشر.
+ window.checkAppUpdate=async function(){
+  const box=document.getElementById('updateCheckStatus');
+  if(box){box.style.display='block';box.textContent='جارٍ التحقق من التحديث…';}
+  let d=null;
+  try{d=await fetchVersion();}catch(e){}
+  const a=d&&d.android;
+  if(!box)return;
+  box.textContent='';
+  if(!a||!a.versionName||!a.apkUrl){box.textContent='تعذّر التحقق الآن — تحقق من الاتصال وحاول مجدداً.';return;}
+  const latest=String(a.versionName).split('.').map(Number);
+  const line=document.createElement('div');
+  if(inWrapper&&!newer(latest,mine)){
+   line.textContent='✅ عندك أحدث نسخة مثبتة ('+mineLabel+'). إن بقيت أيقونة الشاشة الرئيسية قديمة، احذف الاختصار فقط (ضغطة طويلة ← إزالة) وأعد إضافة «راسلني» من درج التطبيقات.';
+   box.appendChild(line);return;
+  }
+  line.textContent='نسختك الحالية: '+mineLabel+' · أحدث نسخة: '+a.versionName+'. نزّلها وثبّتها فوق الحالية دون حذف — يبقى حسابك ومحادثاتك. بعد التثبيت احذف أي اختصار قديم من الشاشة الرئيسية وأضف «راسلني» من درج التطبيقات حتى تظهر الأيقونة الجديدة.';
+  const go=document.createElement('a');
+  go.href=apkHrefFor(a);go.textContent='⬇ تنزيل التحديث '+a.versionName;
+  go.style.cssText='display:inline-block;margin-top:8px;font-weight:800';
+  box.appendChild(line);box.appendChild(go);
+ };
+ if(!inWrapper&&!pwaAndroid)return; // متصفح عادي: لا نافذة تلقائية، والزر اليدوي متاح
+ setTimeout(()=>fetchVersion().catch(()=>new Promise(res=>setTimeout(()=>fetchVersion().then(res,()=>res(null)),5000))).then(d=>{
+  const a=d&&d.android;if(!a||!a.versionName||!a.apkUrl)return;
+  const latest=String(a.versionName).split('.').map(Number);
+  if(inWrapper&&!newer(latest,mine))return; // عنده أحدث نسخة: لا تنبيه
+  const snoozeKey='raselni-update-snooze-'+a.versionName;
+  try{if(Date.now()<Number(localStorage.getItem(snoozeKey)||0))return;}catch(e){}
+  showPrompt(a);
  }).catch(()=>{}),2500);
 })();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
