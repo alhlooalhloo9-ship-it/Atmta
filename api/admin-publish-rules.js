@@ -48,6 +48,20 @@ service cloud.firestore {
 
       // رموز إشعارات أجهزة المستخدم (FCM): صاحب الحساب فقط يقرأ/يكتب/يحذف
       // رموز أجهزته؛ الخادم يقرأها بحساب الخدمة لإرسال إشعار مكالمة/رسالة.
+      // أسماء مستعارة خاصة بصاحب الحساب: يغيّر من طرفه اسم أي شخص
+      // يراسله فيظهر الاسم الجديد عنده فقط، ولا يراه الطرف الآخر ولا
+      // أي مستخدم آخر، ولا يتغير اسم العرض الأصلي.
+      match /aliases/{peerId} {
+        allow read, delete: if signedIn() && request.auth.uid == userId;
+        allow create, update: if signedIn()
+          && request.auth.uid == userId
+          && peerId != userId
+          && request.resource.data.keys().hasOnly(['alias', 'updatedAt'])
+          && request.resource.data.alias is string
+          && request.resource.data.alias.size() > 0
+          && request.resource.data.alias.size() <= 60;
+      }
+
       match /devices/{deviceId} {
         allow read, delete: if signedIn() && request.auth.uid == userId;
         allow create, update: if signedIn()
@@ -255,8 +269,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
   }
-}
-`;
+}`;
 
 function send(res, status, body) {
   res.statusCode = status;
