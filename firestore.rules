@@ -44,9 +44,24 @@ service cloud.firestore {
         allow create: if signedIn()
           && request.resource.data.senderId == request.auth.uid
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
-          && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 4000;
+          && (
+            // رسالة نصية
+            (request.resource.data.text is string
+              && request.resource.data.text.size() > 0
+              && request.resource.data.text.size() <= 4000
+              && !('audioData' in request.resource.data))
+            ||
+            // رسالة صوتية قصيرة مضغوطة داخل الوثيقة (حد صارم للحجم والمدة والنوع)
+            (request.resource.data.type == 'voice'
+              && request.resource.data.text == '🎤 رسالة صوتية'
+              && request.resource.data.audioData is string
+              && request.resource.data.audioData.size() > 0
+              && request.resource.data.audioData.size() <= 850000
+              && request.resource.data.audioData.matches('data:audio/(webm|mp4|ogg|mpeg|wav).*')
+              && request.resource.data.durationSec is number
+              && request.resource.data.durationSec > 0
+              && request.resource.data.durationSec <= 125)
+          );
 
         allow update, delete: if false;
       }
