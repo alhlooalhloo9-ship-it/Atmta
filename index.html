@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102b28"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#102b28"><meta name="app-version" content="alhloo-chat-v2-firestore"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#f3f6f4;--card:#fff;--ink:#172b27;--muted:#75827d;--green:#137c67;--green2:#0c5e50;--line:#e7eeea;--soft:#e8f4ef}
@@ -19,19 +19,20 @@
  <button class="secondary" style="margin-top:0;background:#fff;border:1px solid #dce7e1;color:#26332f" onclick="googleSignIn()"><span style="font-weight:900;margin-left:8px">G</span> المتابعة باستخدام Google</button>
  
  <div style="display:flex;align-items:center;gap:10px;color:#84918b;font-size:12px;margin:15px 0"><span style="height:1px;background:#e5ece8;flex:1"></span>أو باستخدام رقم الهاتف<span style="height:1px;background:#e5ece8;flex:1"></span></div>
- <label class="label">رقم هاتفك</label><div class="row"><select class="field country" aria-label="رمز الدولة"><option>🇩🇪 +49</option><option>🇸🇾 +963</option><option>🇹🇷 +90</option><option>🇸🇦 +966</option><option>🇦🇪 +971</option><option>🇺🇸 +1</option></select><input class="field" placeholder="أدخل رقم الهاتف" inputmode="tel"></div><button class="primary" onclick="showDemo()">متابعة برقم الهاتف</button><div class="notice">التسجيل الفعلي سيتطلب إرسال رمز تحقق SMS إلى رقمك. لم يتم ربط مزوّد رسائل أو تفعيل الحسابات في هذه النسخة.</div><div class="demo"><b>نسخة معاينة:</b> يمكنك استعراض شكل التطبيق وتجربة التنقل فقط. لا يتم إرسال رسائل حقيقية ولا إنشاء حساب فعلي حالياً.</div><button class="secondary" onclick="showApp()">استعراض واجهة التطبيق</button></div>
+ <label class="label">رقم هاتفك</label><div class="row"><select class="field country" aria-label="رمز الدولة"><option>🇩🇪 +49</option><option>🇸🇾 +963</option><option>🇹🇷 +90</option><option>🇸🇦 +966</option><option>🇦🇪 +971</option><option>🇺🇸 +1</option></select><input class="field" placeholder="أدخل رقم الهاتف" inputmode="tel"></div><button class="primary" onclick="showDemo()">متابعة برقم الهاتف</button><div class="notice">التسجيل الفعلي سيتطلب إرسال رمز تحقق SMS إلى رقمك. لم يتم ربط مزوّد رسائل أو تفعيل الحسابات في هذه النسخة.</div><div class="demo"><b>تسجيل Google فعّال:</b> سجّل دخولك بحساب Google لاستخدام البحث والمحادثات الحقيقية. الاستعراض بدون تسجيل يبقى وضع معاينة تجريبياً فقط.</div><button class="secondary" onclick="showApp()">استعراض واجهة التطبيق</button></div>
 </section>
 <section id="home" class="screen">
  <div class="section-head"><div><h2>المحادثات</h2><span class="muted">رسائلك ومحادثاتك</span></div><button class="secondary" style="width:auto;margin:0;padding:9px 12px" onclick="openTab('contacts')">＋ محادثة</button></div>
+ <div id="dbNotice" class="demo" style="display:none"></div>
  <div class="search"><span>⌕</span><input class="field" placeholder="ابحث في المحادثات" oninput="filterPeople(this.value,'chatList')"></div>
  <div id="chatList">
  <div class="person" onclick="openChat('أحمد','أهلاً! كيفك؟','أ')"><div class="avatar">أ</div><div class="meta"><strong>أحمد</strong><p>أهلاً! كيفك؟</p></div><span class="muted">١٢:٣٠</span></div>
  <div class="person" onclick="openChat('سارة','وصلت الصورة، شكراً','س')"><div class="avatar">س</div><div class="meta"><strong>سارة</strong><p>وصلت الصورة، شكراً</p></div><span class="muted">أمس</span></div>
- </div><div class="demo">المحادثات الظاهرة بيانات تجريبية للعرض فقط، وليست حسابات أو رسائل حقيقية.</div>
+ </div><div class="demo" id="chatListNote">المحادثات الظاهرة بيانات تجريبية للعرض فقط. سجّل دخولك بـGoogle لعرض محادثاتك الحقيقية.</div>
 </section>
 <section id="contacts" class="screen">
  <div class="section-head"><div><h2>جهات الاتصال</h2><span class="muted">اعثر على أصدقائك الموجودين بالتطبيق</span></div></div>
- <div class="search"><span>⌕</span><input class="field" placeholder="ابحث بالاسم أو رقم الهاتف أو اسم المستخدم" oninput="filterPeople(this.value,'contactList')"></div>
+ <div class="search"><span>⌕</span><input class="field" placeholder="ابحث بالاسم أو البريد الإلكتروني" oninput="contactSearch(this.value)"></div>
  <div class="tabs"><button class="tab active" onclick="contactMode(this,'registered')">على التطبيق</button><button class="tab" onclick="contactMode(this,'all')">كل الجهات</button></div>
  <div id="contactList"><div class="person" onclick="openChat('أحمد','متصل الآن','أ')"><div class="avatar">أ</div><div class="meta"><strong>أحمد</strong><p>@ahmad · موجود على التطبيق</p></div><span class="badge">مستخدم</span></div><div class="person" onclick="openChat('سارة','آخر ظهور مؤخراً','س')"><div class="avatar">س</div><div class="meta"><strong>سارة</strong><p>@sara · موجودة على التطبيق</p></div><span class="badge">مستخدمة</span></div></div>
  <button class="secondary" onclick="alert('طلب إذن جهات الاتصال والمطابقة الآمنة سيتم تفعيله بعد ربط الخادم والتطبيق الأصلي.')">مزامنة جهات الاتصال</button>
@@ -39,29 +40,42 @@
 </section>
 <section id="search" class="screen">
  <div class="section-head"><div><h2>البحث عن مستخدم</h2><span class="muted">اكتب الاسم أو اسم المستخدم</span></div></div>
- <div class="search"><span>⌕</span><input id="userSearch" class="field" placeholder="مثلاً @alhloo2026" oninput="searchUser(this.value)"></div><div id="searchResults" class="empty"><b>ابحث عن أصدقائك</b>اكتب اسم مستخدم للعثور على الحساب.</div>
+ <div class="search"><span>⌕</span><input id="userSearch" class="field" placeholder="اكتب الاسم أو البريد الإلكتروني" oninput="searchUser(this.value)"></div><div id="searchResults" class="empty"><b>ابحث عن أصدقائك</b>سجّل دخولك بـGoogle ثم اكتب الاسم أو البريد للعثور على مستخدم مسجل.</div>
 </section>
 <section id="profile" class="screen">
- <div class="section-head"><h2>حسابي</h2></div><div class="panel profile"><div class="avatar" id="profileAvatar">ح</div><h3 id="profileName">زائر</h3><p id="profileEmail">لم تسجل الدخول</p><span class="pill" id="profileState">وضع المعاينة</span><button class="secondary" id="signOutBtn" style="display:none" onclick="googleSignOut()">تسجيل الخروج</button></div><div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · إصدار المعاينة</p></div></div></div>
+ <div class="section-head"><h2>حسابي</h2></div><div class="panel profile"><div class="avatar" id="profileAvatar">ح</div><h3 id="profileName">زائر</h3><p id="profileEmail">لم تسجل الدخول</p><span class="pill" id="profileState">وضع المعاينة</span><button class="secondary" id="signOutBtn" style="display:none" onclick="googleSignOut()">تسجيل الخروج</button></div><div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 2 · مراسلة حقيقية عبر Firestore</p></div></div></div>
 </section>
-<section id="chat" class="screen"><div class="chathead"><button class="back" onclick="openTab('home')">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted">محادثة تجريبية</div></div></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="send" onclick="sendMessage()">➤</button></div><div class="muted" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
+<section id="chat" class="screen"><div class="chathead"><button class="back" onclick="openTab('home')">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="send" onclick="sendMessage()">➤</button></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
 <nav class="bottom" id="bottomNav" style="display:none"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>▤</b>المحادثات</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>♧</b>جهات الاتصال</button><button class="nav" data-tab="search" onclick="openTab('search')"><b>⌕</b>بحث</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>◉</b>حسابي</button></nav>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyBLhi--ZCnIN5U86EywBm1xDCUQ0RncK0w",authDomain:"alhloo1100.firebaseapp.com",projectId:"alhloo1100",storageBucket:"alhloo1100.firebasestorage.app",messagingSenderId:"568861798940",appId:"1:568861798940:web:47dfc637d0ee7b7da2e5d9"};
-let firebaseAuth=null;
-try{if(window.firebase){if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);firebaseAuth=firebase.auth();}}catch(e){console.error("Firebase initialization failed",e);}
-const screens=['welcome','home','contacts','search','profile','chat'];function show(id){screens.forEach(x=>document.getElementById(x).classList.toggle('active',x===id));document.getElementById('bottomNav').style.display=['welcome','chat'].includes(id)?'none':'flex';document.getElementById('topStatus').textContent=id==='welcome'?'معاينة أولية':'وضع المعاينة';}
-function showDemo(){alert('التفعيل عبر SMS غير مربوط بعد. استخدم «استعراض واجهة التطبيق» لمشاهدة النموذج.');}
+let firebaseAuth=null,db=null,currentUser=null,activeChatId=null,activePeer=null;
+let unsubChats=null,unsubMessages=null,searchTimer=null;
+const demoChatListHTML=document.getElementById('chatList').innerHTML;
+const demoContactListHTML=document.getElementById('contactList').innerHTML;
+try{if(window.firebase){if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);firebaseAuth=firebase.auth();if(firebase.firestore)db=firebase.firestore();}}catch(e){console.error("Firebase initialization failed",e);}
+const screens=['welcome','home','contacts','search','profile','chat'];
+function show(id){screens.forEach(x=>document.getElementById(x).classList.toggle('active',x===id));document.getElementById('bottomNav').style.display=['welcome','chat'].includes(id)?'none':'flex';document.getElementById('topStatus').textContent=currentUser?'متصل بحساب Google':(id==='welcome'?'معاينة أولية':'وضع المعاينة');}
+function showDemo(){alert('التفعيل عبر SMS غير مربوط بعد. سجّل دخولك بـGoogle أو استخدم «استعراض واجهة التطبيق».');}
+function dbErrorMessage(e){
+ const code=(e&&e.code)||'';
+ if(code==='permission-denied'||code==='unauthenticated')return 'قاعدة البيانات (Firestore) تحتاج تفعيلاً أو ضبط قواعد الأمان من مالك المشروع في Firebase Console. تسجيل الدخول يعمل، لكن البحث والمحادثات الحقيقية لن تعمل حتى يتم ذلك. راجع docs/AUTH_SETUP.md في المستودع.';
+ if(code==='unavailable'||code==='deadline-exceeded')return 'تعذر الاتصال بقاعدة البيانات حالياً. تحقق من الإنترنت، وإذا استمر الأمر فقد تحتاج Firestore إلى تفعيل من مالك المشروع.';
+ if(code==='failed-precondition')return 'قاعدة البيانات غير مهيأة بعد في مشروع Firebase. يحتاج مالك المشروع إلى إنشاء Firestore وضبط قواعدها.';
+ return 'حدث خطأ في قاعدة البيانات ('+(code||'غير معروف')+'). إذا كنت مالك المشروع، تأكد من تفعيل Firestore وقواعد الأمان.';
+}
+function showDbNotice(e){const n=document.getElementById('dbNotice');n.textContent=dbErrorMessage(e);n.style.display='block';console.error('Firestore error',e);}
+function hideDbNotice(){document.getElementById('dbNotice').style.display='none';}
 async function googleSignIn(){
  if(!firebaseAuth){alert("تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.");return;}
  try{
   await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   const provider=new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:"select_account"});
-  // Try popup first: it avoids losing redirect state when mobile browsers return from Google's page.
   try{
    const result=await firebaseAuth.signInWithPopup(provider);
    if(result&&result.user)show("home");
@@ -80,6 +94,166 @@ async function googleSignIn(){
  }
 }
 async function googleSignOut(){if(!firebaseAuth)return;try{await firebaseAuth.signOut();show("welcome");}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
+async function saveUserProfile(user){
+ if(!db||!user)return;
+ const name=user.displayName||'مستخدم الحلو شات';
+ const email=user.email||'';
+ await db.collection('users').doc(user.uid).set({
+  uid:user.uid,
+  displayName:name,
+  nameLower:name.toLowerCase(),
+  email:email,
+  emailLower:email.toLowerCase(),
+  photoURL:user.photoURL||'',
+  lastSeenAt:firebase.firestore.FieldValue.serverTimestamp(),
+  updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+ },{merge:true});
+}
+function personRow(person,subtitle,badge,onClick){
+ const row=document.createElement('div');row.className='person';
+ const av=document.createElement('div');av.className='avatar';av.textContent=(person.displayName||'ح').trim().charAt(0)||'ح';
+ const meta=document.createElement('div');meta.className='meta';
+ const strong=document.createElement('strong');strong.textContent=person.displayName||'مستخدم';
+ const p=document.createElement('p');p.textContent=subtitle||'';
+ meta.appendChild(strong);meta.appendChild(p);
+ row.appendChild(av);row.appendChild(meta);
+ if(badge){const b=document.createElement('span');b.className='badge';b.textContent=badge;row.appendChild(b);}
+ if(onClick)row.addEventListener('click',onClick);
+ return row;
+}
+function emptyBox(title,text){
+ const d=document.createElement('div');d.className='empty';
+ const b=document.createElement('b');b.textContent=title;
+ d.appendChild(b);d.appendChild(document.createTextNode(text));
+ return d;
+}
+function subscribeChats(user){
+ if(unsubChats){unsubChats();unsubChats=null;}
+ if(!db||!user)return;
+ unsubChats=db.collection('chats').where('participants','array-contains',user.uid)
+ .onSnapshot(snap=>{
+  hideDbNotice();
+  const list=document.getElementById('chatList');list.textContent='';
+  document.getElementById('chatListNote').style.display='none';
+  if(snap.empty){list.appendChild(emptyBox('لا محادثات بعد','ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));return;}
+  const chats=[];
+  snap.forEach(doc=>chats.push(Object.assign({id:doc.id},doc.data())));
+  chats.sort((a,b)=>{const ta=a.updatedAt&&a.updatedAt.toMillis?a.updatedAt.toMillis():0;const tb=b.updatedAt&&b.updatedAt.toMillis?b.updatedAt.toMillis():0;return tb-ta;});
+  chats.forEach(chat=>{
+   const peerId=(chat.participants||[]).find(id=>id!==user.uid);
+   const info=(chat.participantInfo&&peerId&&chat.participantInfo[peerId])||{displayName:'مستخدم',email:''};
+   const peer={uid:peerId,displayName:info.displayName,email:info.email||''};
+   list.appendChild(personRow(peer,chat.lastMessage||'ابدأ المحادثة','',()=>startChat(peer)));
+  });
+ },e=>{showDbNotice(e);});
+}
+async function searchUsers(query){
+ const q=query.trim().toLowerCase();
+ if(!q)return[];
+ const found=new Map();
+ const fields=['nameLower','emailLower'];
+ for(const field of fields){
+  const snap=await db.collection('users').where(field,'>=',q).where(field,'<',q+'\uf8ff').limit(20).get();
+  snap.forEach(doc=>{const u=doc.data();if(u.uid&&u.uid!==currentUser.uid)found.set(u.uid,u);});
+ }
+ return Array.from(found.values());
+}
+function renderSearchResults(container,users,query){
+ container.textContent='';container.classList.remove('empty');
+ if(!users.length){container.appendChild(emptyBox('لا نتائج','لا يوجد مستخدم مسجل يطابق «'+query+'». تأكد أنه سجّل دخوله بـGoogle مرة واحدة على الأقل.'));return;}
+ users.forEach(u=>{
+  container.appendChild(personRow(u,(u.email||'')+' · موجود على التطبيق','مستخدم',()=>startChat(u)));
+ });
+}
+function searchUser(q){
+ const r=document.getElementById('searchResults');
+ clearTimeout(searchTimer);
+ if(!q.trim()){r.textContent='';r.appendChild(emptyBox('ابحث عن أصدقائك','اكتب الاسم أو البريد للعثور على مستخدم مسجل.'));return;}
+ if(!currentUser){r.textContent='';r.appendChild(emptyBox('سجّل دخولك أولاً','البحث الحقيقي يعمل بعد تسجيل الدخول بـGoogle.'));return;}
+ if(!db){r.textContent='';r.appendChild(emptyBox('قاعدة البيانات غير متاحة',dbErrorMessage(null)));return;}
+ r.textContent='';r.appendChild(emptyBox('جارٍ البحث…',''));
+ searchTimer=setTimeout(async()=>{
+  try{const users=await searchUsers(q);hideDbNotice();renderSearchResults(r,users,q.trim());}
+  catch(e){showDbNotice(e);r.textContent='';r.appendChild(emptyBox('تعذر البحث',dbErrorMessage(e)));}
+ },350);
+}
+function contactSearch(q){
+ const list=document.getElementById('contactList');
+ if(!currentUser){filterPeople(q,'contactList');return;}
+ clearTimeout(searchTimer);
+ if(!q.trim()){list.textContent='';list.appendChild(emptyBox('ابحث عن مستخدم','اكتب الاسم أو البريد لعرض المستخدمين المسجلين.'));return;}
+ if(!db){list.textContent='';list.appendChild(emptyBox('قاعدة البيانات غير متاحة',dbErrorMessage(null)));return;}
+ searchTimer=setTimeout(async()=>{
+  try{const users=await searchUsers(q);hideDbNotice();renderSearchResults(list,users,q.trim());}
+  catch(e){showDbNotice(e);list.textContent='';list.appendChild(emptyBox('تعذر البحث',dbErrorMessage(e)));}
+ },350);
+}
+function chatIdFor(uidA,uidB){return [uidA,uidB].sort().join('_');}
+async function startChat(peer){
+ if(!currentUser||!db||!peer||!peer.uid)return;
+ activePeer=peer;
+ activeChatId=chatIdFor(currentUser.uid,peer.uid);
+ document.getElementById('chatName').textContent=peer.displayName||'مستخدم';
+ document.getElementById('chatAvatar').textContent=(peer.displayName||'ح').trim().charAt(0)||'ح';
+ document.getElementById('chatSubtitle').textContent=peer.email||'محادثة حقيقية';
+ document.getElementById('composerNote').textContent='الرسائل تُحفظ وتُرسل فورياً عبر Firestore';
+ const body=document.getElementById('chatBody');body.textContent='';
+ show('chat');
+ try{
+  const info={};
+  info[currentUser.uid]={displayName:currentUser.displayName||'مستخدم',email:currentUser.email||''};
+  info[peer.uid]={displayName:peer.displayName||'مستخدم',email:peer.email||''};
+  await db.collection('chats').doc(activeChatId).set({
+   participants:[currentUser.uid,peer.uid],
+   participantInfo:info,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+  hideDbNotice();
+ }catch(e){showDbNotice(e);body.appendChild(emptyBox('تعذر فتح المحادثة',dbErrorMessage(e)));return;}
+ subscribeMessages();
+}
+function subscribeMessages(){
+ if(unsubMessages){unsubMessages();unsubMessages=null;}
+ if(!db||!activeChatId)return;
+ unsubMessages=db.collection('chats').doc(activeChatId).collection('messages').orderBy('createdAt','asc').limit(200)
+ .onSnapshot(snap=>{
+  const body=document.getElementById('chatBody');body.textContent='';
+  if(snap.empty){body.appendChild(emptyBox('بداية المحادثة','اكتب أول رسالة.'));}
+  snap.forEach(doc=>{
+   const m=doc.data();
+   const b=document.createElement('div');
+   b.className='bubble '+(m.senderId===currentUser.uid?'out':'in');
+   b.textContent=m.text||'';
+   body.appendChild(b);
+  });
+  body.scrollTop=body.scrollHeight;
+ },e=>{showDbNotice(e);});
+}
+async function sendMessage(){
+ const i=document.getElementById('messageInput');
+ const text=i.value.trim();
+ if(!text)return;
+ if(currentUser&&db&&activeChatId){
+  i.value='';
+  try{
+   await db.collection('chats').doc(activeChatId).collection('messages').add({
+    senderId:currentUser.uid,
+    text:text,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   await db.collection('chats').doc(activeChatId).set({
+    lastMessage:text,
+    lastSenderId:currentUser.uid,
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   },{merge:true});
+   hideDbNotice();
+  }catch(e){showDbNotice(e);alert(dbErrorMessage(e));i.value=text;}
+  return;
+ }
+ const b=document.createElement('div');b.className='bubble out';b.textContent=text;
+ document.getElementById('chatBody').appendChild(b);i.value='';
+ document.getElementById('chatBody').scrollTop=99999;
+}
 if(firebaseAuth){
  firebaseAuth.getRedirectResult().then(result=>{
   const wasRedirectPending=sessionStorage.getItem("alhloo_google_redirect_pending")==="1";
@@ -91,23 +265,46 @@ if(firebaseAuth){
   console.error("Google redirect result",e);
   alert("لم يكتمل تسجيل الدخول عبر Google ("+(e.code||"unknown")+"): "+(e.message||"يرجى المحاولة مجدداً."));
  });
- firebaseAuth.onAuthStateChanged(user=>{
+ firebaseAuth.onAuthStateChanged(async user=>{
+  currentUser=user||null;
   const name=user?(user.displayName||"مستخدم Google"):"زائر";
   document.getElementById("profileName").textContent=name;
   document.getElementById("profileEmail").textContent=user?(user.email||"حساب Google"):"لم تسجل الدخول";
   document.getElementById("profileAvatar").textContent=user?(name.trim().charAt(0)||"ح"):"ح";
   document.getElementById("profileState").textContent=user?"تم تسجيل الدخول عبر Google":"وضع المعاينة";
   document.getElementById("signOutBtn").style.display=user?"block":"none";
-  document.getElementById("topStatus").textContent=user?"متصل بحساب Google":"معاينة أولية";
-  if(user)show("home");
+  if(user){
+   show("home");
+   try{await saveUserProfile(user);hideDbNotice();}
+   catch(e){showDbNotice(e);}
+   subscribeChats(user);
+  }else{
+   if(unsubChats){unsubChats();unsubChats=null;}
+   if(unsubMessages){unsubMessages();unsubMessages=null;}
+   activeChatId=null;activePeer=null;
+   document.getElementById('chatList').innerHTML=demoChatListHTML;
+   document.getElementById('contactList').innerHTML=demoContactListHTML;
+   document.getElementById('chatListNote').style.display='block';
+   hideDbNotice();
+  }
  });
 }
 function showApp(){show('home');}
 function openTab(id){show(id);document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));}
-function openChat(name,last,letter){document.getElementById('chatName').textContent=name;document.getElementById('chatAvatar').textContent=letter;document.getElementById('chatBody').innerHTML='<div class="bubble in">'+last+'</div><div class="bubble out">أهلاً وسهلاً، هذه معاينة للمحادثة.</div>';show('chat');}
-function sendMessage(){const i=document.getElementById('messageInput');if(!i.value.trim())return;const b=document.createElement('div');b.className='bubble out';b.textContent=i.value;document.getElementById('chatBody').appendChild(b);i.value='';document.getElementById('chatBody').scrollTop=99999;}
+function openChat(name,last,letter){
+ activeChatId=null;activePeer=null;
+ if(unsubMessages){unsubMessages();unsubMessages=null;}
+ document.getElementById('chatName').textContent=name;
+ document.getElementById('chatAvatar').textContent=letter;
+ document.getElementById('chatSubtitle').textContent='محادثة تجريبية';
+ document.getElementById('composerNote').textContent='الإرسال هنا محلي للمعاينة فقط';
+ const body=document.getElementById('chatBody');body.textContent='';
+ const incoming=document.createElement('div');incoming.className='bubble in';incoming.textContent=last;
+ const outgoing=document.createElement('div');outgoing.className='bubble out';outgoing.textContent='أهلاً وسهلاً، هذه معاينة للمحادثة.';
+ body.appendChild(incoming);body.appendChild(outgoing);
+ show('chat');
+}
 function filterPeople(q,id){document.querySelectorAll('#'+id+' .person').forEach(p=>p.style.display=p.innerText.toLowerCase().includes(q.toLowerCase())?'flex':'none');}
-function searchUser(q){const r=document.getElementById('searchResults');if(!q.trim()){r.innerHTML='<b>ابحث عن أصدقائك</b>اكتب اسم مستخدم للعثور على الحساب.';return;}r.innerHTML='<b>نتيجة تجريبية</b>البحث الحقيقي يتطلب ربط قاعدة بيانات المستخدمين.';}
 function contactMode(btn,mode){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');}
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
 </script></body></html>

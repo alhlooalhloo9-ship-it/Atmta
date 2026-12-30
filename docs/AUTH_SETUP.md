@@ -1,31 +1,43 @@
-# Authentication setup — الحلو شات
+# إعداد المصادقة وقاعدة البيانات — الحلو شات
 
-## Safety and project isolation
-- Use Firebase project `Alhloo1100` exclusively for الحلو شات.
-- Keep Firebase on the no-cost Spark plan. Do not enable billing or buy SMS credit without explicit approval.
-- Never commit Firebase service-account JSON or SMS tokens to Git.
+## ما هو مدمج ويعمل في الكود
+- تسجيل الدخول بـ Google عبر Firebase Authentication في مشروع Firebase اسمه `alhloo1100`
+  (popup أولاً، وredirect كبديل على الجوال عند حظر النوافذ المنبثقة).
+- Firestore مدمجة في الكود: عند تسجيل الدخول يُنشأ/يُحدَّث ملف المستخدم في مجموعة `users`،
+  والبحث عن المستخدمين بالاسم أو البريد، والمحادثات الفردية في مجموعة `chats`
+  ورسائلها في المجموعة الفرعية `messages` مع تحديث فوري.
+- قواعد الأمان جاهزة في ملف `firestore.rules` في جذر المستودع.
 
-## Sign-in methods
-1. Google OAuth through Firebase Authentication (the only social sign-in provider currently planned).
-2. Phone OTP remains disabled until a genuinely free and tested SMS route is available for Syria and international numbers.
+## ما يجب على مالك المشروع فعله مرة واحدة في Firebase Console
+حتى تعمل قاعدة البيانات فعلياً، نفّذ هذه الخطوات بحساب Google مالك مشروع `alhloo1100`:
 
-## Google provider setup
-- Enable Google in Firebase Authentication > Sign-in method.
-- Add `alhloo-chat.vercel.app` and the Firebase auth domain to authorized domains.
-- Configure only public Firebase web settings as environment variables. Never expose service-account credentials.
+1. افتح https://console.firebase.google.com واختر مشروع **alhloo1100**.
+2. من القائمة الجانبية اختر **Build** ثم **Firestore Database**.
+3. إذا ظهر زر **Create database** اضغطه (هذا يعني أن القاعدة لم تُنشأ بعد):
+   - اختر **Start in production mode** ثم **Next**.
+   - اختر موقع قاعدة البيانات الأقرب (مثلاً `eur3` أو أي موقع أوروبي) ثم **Enable**.
+   - انتظر حتى تظهر لوحة Firestore.
+4. افتح تبويب **Rules** في أعلى صفحة Firestore.
+5. امسح النص الموجود، والصق محتوى ملف `firestore.rules` من هذا المستودع كاملاً كما هو.
+6. اضغط **Publish** وانتظر رسالة نجاح النشر.
+7. تأكد أيضاً من المصادقة: **Build > Authentication > Sign-in method** وأن **Google** مفعّلة،
+   وفي **Authentication > Settings > Authorized domains** أن النطاق `alhloo-chat.vercel.app` موجود.
+8. افتح https://alhloo-chat.vercel.app/ وسجّل دخولك بـ Google، ثم جرّب البحث عن مستخدم آخر
+   سجّل دخوله مرة واحدة على الأقل، وابدأ محادثة وأرسل رسالة.
 
-## Phone OTP: cost and Syria constraints
-Firebase phone authentication SMS must not be enabled for this no-card setup because SMS can incur charges and requires an eligible billing plan.
-Do not launch phone verification until a genuinely free provider confirms delivery to intended Syrian and international networks. Never claim a phone number is verified without server-side OTP validation.
+ملاحظة: ابقَ على خطة **Spark** المجانية. لا تفعّل الفوترة ولا تشترِ رصيد SMS دون موافقة صريحة.
 
-## Vercel environment variables
-- `FIREBASE_PROJECT_ID`
-- `FIREBASE_WEB_API_KEY`
-- `FIREBASE_AUTH_DOMAIN`
-- `FIREBASE_APP_ID`
-- `FIREBASE_MESSAGING_SENDER_ID`
-- `FIREBASE_STORAGE_BUCKET`
-- `AUTH_GOOGLE_ENABLED=true` only after the Google provider and app integration are completed and tested.
+## تسجيل الدخول برقم الهاتف (OTP)
+- غير مفعّل حالياً، ولا تفعّله في هذا الإعداد المجاني: رسائل SMS قد تكلّف مالاً وتتطلب خطة فوترة مؤهلة،
+  والتوصيل إلى سوريا غير مضمون.
+- لا تدّعِ أن رقماً ما «موثّق» دون تحقق OTP حقيقي على الخادم.
 
-## Current implementation state
-The current UI is a preview. Firebase project settings alone do not implement Google sign-in. Real sign-in, token verification, persistent profiles, unique usernames, contact discovery, and messaging still require application integration and tests.
+## أمان
+- لا تضع أبداً ملف Firebase service-account JSON أو أي رمز سري داخل Git.
+- إعدادات Firebase للويب الظاهرة في `index.html` عامة بطبيعتها؛ الحماية في قواعد Firestore:
+  المستخدم يكتب ملفه فقط، والمحادثات والرسائل للمشاركين فيها فقط، والمرسل هو صاحب الجلسة نفسه.
+- التشفير الطرف لطرف غير منفذ بعد؛ لا تصف التطبيق بأنه مشفر قبل تنفيذه ومراجعته.
+
+## ما لم يُبنَ بعد
+المجموعات، الصور والوسائط، الرسائل الصوتية، إشعارات Push، مطابقة جهات الاتصال،
+أسماء مستخدمين فريدة، والحظر/الإبلاغ.

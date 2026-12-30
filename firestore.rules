@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// الحلو شات — قواعد أمان Firestore
+// انسخ محتوى هذا الملف كاملاً إلى Firebase Console > Firestore Database > Rules ثم اضغط Publish.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // ملفات المستخدمين: أي مستخدم مسجل يقدر يبحث ويقرأ الملفات،
+    // لكن كل واحد يكتب/يعدّل ملفه هو فقط.
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId;
+      allow delete: if false;
+    }
+
+    // المحادثات الفردية: المشاركون فقط.
+    match /chats/{chatId} {
+      allow read: if signedIn()
+        && request.auth.uid in resource.data.participants;
+
+      allow create: if signedIn()
+        && request.auth.uid in request.resource.data.participants
+        && request.resource.data.participants.size() == 2;
+
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.participants == resource.data.participants;
+
+      allow delete: if false;
+
+      // الرسائل داخل المحادثة: المشاركون يقرأون،
+      // والمرسل يجب أن يكون هو المستخدم المسجل نفسه.
+      match /messages/{messageId} {
+        allow read: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+
+        allow create: if signedIn()
+          && request.resource.data.senderId == request.auth.uid
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 4000;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // أي شيء آخر مرفوض افتراضياً.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
