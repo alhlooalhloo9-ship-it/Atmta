@@ -113,6 +113,45 @@ service cloud.firestore {
       }
     }
 
+    // مكالمات صوت/فيديو 1-لـ1: إشارات WebRTC فقط (offer/answer/ICE)،
+    // الوسائط تمر مباشرة بين الهاتفين ولا تُحفظ. الطرفان فقط.
+    match /calls/{callId} {
+      function isParty() {
+        return signedIn()
+          && (request.auth.uid == resource.data.caller
+              || request.auth.uid == resource.data.callee);
+      }
+      allow read: if isParty();
+      allow create: if signedIn()
+        && request.resource.data.caller == request.auth.uid
+        && request.resource.data.callee is string
+        && request.resource.data.callee != request.auth.uid
+        && request.resource.data.type in ['audio', 'video']
+        && request.resource.data.status == 'ringing'
+        && request.resource.data.offer is map
+        && request.resource.data.offer.sdp is string
+        && request.resource.data.offer.sdp.size() <= 20000;
+      allow update: if isParty()
+        && request.resource.data.caller == resource.data.caller
+        && request.resource.data.callee == resource.data.callee
+        && request.resource.data.type == resource.data.type
+        && request.resource.data.status in
+             ['ringing', 'accepted', 'rejected', 'busy', 'cancelled', 'ended', 'missed']
+        && (!('answer' in request.resource.data)
+            || (request.resource.data.answer is map
+                && request.resource.data.answer.sdp is string
+                && request.resource.data.answer.sdp.size() <= 20000));
+      allow delete: if isParty();
+
+      match /{candidates}/{candidateId} {
+        allow read, create, delete: if signedIn()
+          && candidates in ['callerCandidates', 'calleeCandidates']
+          && (request.auth.uid == get(/databases/$(database)/documents/calls/$(callId)).data.caller
+              || request.auth.uid == get(/databases/$(database)/documents/calls/$(callId)).data.callee);
+        allow update: if false;
+      }
+    }
+
     // أي شيء آخر مرفوض افتراضياً.
     match /{document=**} {
       allow read, write: if false;

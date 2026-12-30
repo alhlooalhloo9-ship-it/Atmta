@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v15-images"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="alhloo-chat-v16-calls"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحلو شات"><meta name="description" content="الحلو شات - تطبيق مراسلة مستقل">
 <title>الحلو شات</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -189,6 +189,28 @@ body.selecting .bubble{margin-inline-start:16px}
 .sheet .opt.danger{background:#fde8e8;color:#b42318}
 .sheet .opt:disabled{opacity:.5}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
+
+.callbtn{width:40px;height:40px;border-radius:50%;background:var(--soft);color:#0b6b4d;font-size:17px;flex:none}
+.chathead .sp{flex:1}
+.call-overlay{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;background:linear-gradient(180deg,#0b3d2e,#06231b);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));text-align:center}
+.call-overlay.on{display:flex}
+.call-overlay .remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#06231b;display:none}
+.call-overlay.video-on .remote{display:block}
+.call-overlay .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,35,27,.55),transparent 35%,transparent 55%,rgba(6,35,27,.75));pointer-events:none;display:none}
+.call-overlay.video-on .shade{display:block}
+.call-top{position:relative;z-index:2;display:grid;justify-items:center;gap:8px;margin-top:26px}
+.call-avatar{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;font-size:44px;font-weight:900;background:linear-gradient(145deg,#12a273,#0b6b4d);border:3px solid rgba(255,255,255,.35)}
+.call-overlay.video-on .call-avatar{display:none}
+.call-name{font-size:24px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.call-status{font-size:15px;opacity:.92}
+.call-local{position:absolute;z-index:3;top:calc(16px + env(safe-area-inset-top));inset-inline-end:16px;width:104px;height:148px;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.7);background:#000;display:none}
+.call-overlay.video-on .call-local{display:block}
+.call-actions{position:relative;z-index:2;margin-top:auto;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.call-act{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:24px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25)}
+.call-act.off{background:#fff;color:#0b3d2e}
+.call-act.end{background:#e5484d;width:72px;height:72px;font-size:28px}
+.call-act.accept{background:#12a273;width:72px;height:72px;font-size:28px}
+.call-act small{font-size:9px;font-weight:800}
 </style>
 </head>
 <body><main class="shell">
@@ -238,11 +260,17 @@ body.selecting .bubble{margin-inline-start:16px}
 <div class="panel" id="adminPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">لوحة دعم الأدمن</div><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: ahmad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button><div style="border-top:1px solid #dcebe4;margin:16px 0 12px"></div><div style="font-weight:800;font-size:14px;margin-bottom:6px">قواعد قاعدة البيانات</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">ينشر قواعد الأمان الحالية (الحذف للجميع + الصوتيات حتى 4 دقائق + الصور) مباشرة دون فتح Firebase Console. اضغطه مرة واحدة بعد كل تحديث يطلب نشر القواعد.</div><button class="primary" id="adminPublishRulesBtn" type="button" onclick="adminPublishRules()">نشر قواعد قاعدة البيانات</button><div id="adminStatus" class="notice" style="display:none"></div></div>
 <div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>إعدادات الظهور والحظر</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p>الحلو شات · الإصدار 15 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p></div></div></div>
 </section>
-<section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div><button class="chatmenu" type="button" aria-label="خيارات المحادثة" onclick="chatMenu()">⋯</button></div><div class="selbar" id="selBar"><b id="selCount">0 محددة</b><button type="button" onclick="selectAllMine()">تحديد الكل</button><button type="button" class="danger" id="selDeleteBtn" onclick="deleteSelected()">🗑 حذف للجميع</button><button type="button" onclick="exitSelection()">إلغاء</button></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer" id="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><div class="rec-inline" id="recInline" aria-live="polite"><span class="recdot"></span><span id="recTimer">0:00</span><span id="recHint">اسحب للأعلى للقفل 🔒</span><button id="recCancelBtn" type="button" onclick="cancelRecording(true)" aria-label="إلغاء التسجيل">🗑 إلغاء</button></div><button class="attach" id="attachBtn" type="button" onclick="attachMenu()" title="إرسال صورة" aria-label="إرسال صورة من المعرض أو الكاميرا">📷</button><input id="imageInputGallery" type="file" accept="image/*" hidden onchange="onImagePicked(this)"><input id="imageInputCamera" type="file" accept="image/*" capture="environment" hidden onchange="onImagePicked(this)"><button class="mic" id="micBtn" type="button" title="اضغط مطولاً للتسجيل" aria-label="اضغط مطولاً لتسجيل رسالة صوتية، اسحب للأعلى للقفل، اسحب لليسار للإلغاء">🎤</button><button class="send" id="sendBtn" type="button" onclick="composerSend()" aria-label="إرسال">➤</button><div class="lock-ind" id="lockInd" aria-hidden="true">🔓<small>⌃</small></div><div class="voice-toast" id="voiceToast" role="status"></div></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
+<section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">أحمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div><div class="sp"></div><button class="callbtn" type="button" aria-label="مكالمة صوتية" title="مكالمة صوتية" onclick="startCall('audio')">📞</button><button class="callbtn" type="button" aria-label="مكالمة فيديو" title="مكالمة فيديو" onclick="startCall('video')">🎥</button><button class="chatmenu" type="button" aria-label="خيارات المحادثة" onclick="chatMenu()">⋯</button></div><div class="selbar" id="selBar"><b id="selCount">0 محددة</b><button type="button" onclick="selectAllMine()">تحديد الكل</button><button type="button" class="danger" id="selDeleteBtn" onclick="deleteSelected()">🗑 حذف للجميع</button><button type="button" onclick="exitSelection()">إلغاء</button></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer" id="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><div class="rec-inline" id="recInline" aria-live="polite"><span class="recdot"></span><span id="recTimer">0:00</span><span id="recHint">اسحب للأعلى للقفل 🔒</span><button id="recCancelBtn" type="button" onclick="cancelRecording(true)" aria-label="إلغاء التسجيل">🗑 إلغاء</button></div><button class="attach" id="attachBtn" type="button" onclick="attachMenu()" title="إرسال صورة" aria-label="إرسال صورة من المعرض أو الكاميرا">📷</button><input id="imageInputGallery" type="file" accept="image/*" hidden onchange="onImagePicked(this)"><input id="imageInputCamera" type="file" accept="image/*" capture="environment" hidden onchange="onImagePicked(this)"><button class="mic" id="micBtn" type="button" title="اضغط مطولاً للتسجيل" aria-label="اضغط مطولاً لتسجيل رسالة صوتية، اسحب للأعلى للقفل، اسحب لليسار للإلغاء">🎤</button><button class="send" id="sendBtn" type="button" onclick="composerSend()" aria-label="إرسال">➤</button><div class="lock-ind" id="lockInd" aria-hidden="true">🔓<small>⌃</small></div><div class="voice-toast" id="voiceToast" role="status"></div></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
 <nav class="bottom" id="bottomNav" style="display:none" aria-label="التنقل الرئيسي"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>💬</b>المحادثات</button><button class="nav" data-tab="search" onclick="openTab('search')"><b>🔍</b>البحث</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>👥</b>جهات الاتصال</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>👤</b>حسابي</button></nav>
 <div class="sheetwrap" id="sheetWrap" role="dialog" aria-modal="true"><div class="sheet" id="sheetBox"></div></div>
 <div class="img-overlay img-preview" id="imagePreview" role="dialog" aria-modal="true" aria-label="معاينة الصورة قبل الإرسال"><div class="bar"><span>معاينة الصورة</span><button class="x" type="button" onclick="cancelImagePreview()" aria-label="إلغاء إرسال الصورة">✕</button></div><div class="stage"><img id="imagePreviewImg" alt="الصورة المختارة"></div><div class="caprow"><input id="imageCaptionInput" placeholder="تعليق اختياري…" maxlength="1000" onkeydown="if(event.key==='Enter')sendPendingImage()"><button class="sendimg" id="imageSendBtn" type="button" onclick="sendPendingImage()">إرسال ➤</button></div></div>
 <div class="img-overlay img-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="عرض الصورة"><div class="bar"><span>📷 صورة</span><button class="x" type="button" onclick="closeImageViewer()" aria-label="إغلاق الصورة">✕</button></div><div class="stage"><img id="imageViewerImg" alt="صورة مرسلة"></div><div class="vcaption" id="imageViewerCaption"></div></div>
+<div class="call-overlay" id="callOverlay" role="dialog" aria-modal="true" aria-label="مكالمة">
+<video class="remote" id="callRemoteVideo" autoplay playsinline></video><div class="shade"></div>
+<video class="call-local" id="callLocalVideo" autoplay playsinline muted></video>
+<div class="call-top"><div class="call-avatar" id="callAvatar">ح</div><div class="call-name" id="callName">مستخدم</div><div class="call-status" id="callStatus">يتصل…</div></div>
+<div class="call-actions" id="callActions"></div>
+</div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -282,6 +310,7 @@ function goBack(){
 }
 window.addEventListener('popstate',e=>{
  navDepth=Math.max(0,navDepth-1);
+ if(callState){if(confirm('إنهاء المكالمة والرجوع؟'))endCall('ended');else{try{history.pushState({screen:currentScreen},'',location.pathname+location.search);navDepth++;}catch(e){}}return;}
  if(imageViewerOpen){hideImageViewer();renderScreen('chat');return;}
  const id=(e.state&&screens.includes(e.state.screen))?e.state.screen:(currentUser?'home':'welcome');
  renderScreen(id);
@@ -344,7 +373,7 @@ async function googleSignIn(){
   alert(authErrorMessage(e));
  }
 }
-async function googleSignOut(){if(!firebaseAuth)return;try{await firebaseAuth.signOut();navigate("welcome",true);}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
+async function googleSignOut(){if(!firebaseAuth)return;try{if(callState)await endCall('ended');stopIncomingListener();await firebaseAuth.signOut();navigate("welcome",true);}catch(e){alert("تعذر تسجيل الخروج حالياً.");}}
 let authMode='login';
 const USERNAME_DOMAIN='users.alhloo-chat.app';
 function setAuthMode(mode){
@@ -1125,9 +1154,10 @@ if(firebaseAuth){
    hideBoot();
    try{await saveUserProfile(user);hideDbNotice();}
    catch(e){showDbNotice(e);}
-   subscribeChats(user);
+   subscribeChats(user);startIncomingListener(user);
   }else{
    const firstResolve=!authResolved;authResolved=true;
+   stopIncomingListener();if(callState)endCall('ended');
    if(unsubChats){unsubChats();unsubChats=null;}
    if(unsubMessages){unsubMessages();unsubMessages=null;}
    activeChatId=null;activePeer=null;
@@ -1223,7 +1253,7 @@ async function adminPublishRules(){
  const btn=document.getElementById('adminPublishRulesBtn');
  const say=m=>{st.textContent=m;st.style.display=m?'block':'none';};
  if(!currentUser){say('سجّل دخولك أولاً.');return;}
- if(!confirm('نشر قواعد قاعدة البيانات الحالية؟ تفعّل الحذف للجميع والرسائل الصوتية حتى 4 دقائق.'))return;
+ if(!confirm('نشر قواعد قاعدة البيانات الحالية؟ تفعّل الحذف للجميع والصوتيات والصور والمكالمات.'))return;
  btn.disabled=true;btn.textContent='جاري النشر…';say('');
  try{
   const token=await currentUser.getIdToken();
@@ -1254,6 +1284,316 @@ function openChat(name,last,letter){
 }
 function filterPeople(q,id){document.querySelectorAll('#'+id+' .person').forEach(p=>p.style.display=p.innerText.toLowerCase().includes(q.toLowerCase())?'flex':'none');}
 function contactMode(btn,mode){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');}
+// ===== المكالمات الصوتية والفيديو 1-لـ1 (WebRTC) =====
+// الوسائط تمر مباشرة بين الهاتفين ولا تُحفظ؛ Firestore للإشارات فقط
+// (offer/answer/ICE) وتُنظَّف وثيقة المكالمة بعد انتهائها.
+let callState=null,unsubIncoming=null,ringAudioCtx=null,ringTimer=null;
+const CALL_STUN={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+function callEl(id){return document.getElementById(id);}
+function setCallStatus(t){const e=callEl('callStatus');if(e)e.textContent=t;}
+function fmtDur(sec){const m=Math.floor(sec/60),s2=sec%60;return m+':'+String(s2).padStart(2,'0');}
+function callButtons(list){
+ const box=callEl('callActions');box.textContent='';
+ list.forEach(b=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='call-act'+(b.cls?' '+b.cls:'');
+  btn.setAttribute('aria-label',b.label);btn.title=b.label;
+  btn.innerHTML=b.icon+(b.small?'<small>'+b.small+'</small>':'');
+  btn.onclick=b.fn;box.appendChild(btn);
+ });
+}
+function inCallButtons(){
+ const cs=callState;if(!cs)return;
+ const list=[
+  {icon:cs.muted?'🔇':'🎤',label:cs.muted?'إلغاء الكتم':'كتم الميكروفون',cls:cs.muted?'off':'',fn:toggleCallMute}
+ ];
+ if(cs.type==='video'){
+  list.push({icon:cs.camOff?'🚫':'🎥',label:cs.camOff?'تشغيل الكاميرا':'إيقاف الكاميرا',cls:cs.camOff?'off':'',fn:toggleCallCamera});
+  list.push({icon:'🔄',label:'تبديل الكاميرا',fn:switchCallCamera});
+ }
+ list.push({icon:'🔊',label:'مكبر الصوت',cls:cs.speaker?'off':'',fn:toggleCallSpeaker});
+ list.push({icon:'📞',label:'إنهاء المكالمة',cls:'end',fn:()=>endCall('ended')});
+ callButtons(list);
+}
+function showCallOverlay(name,type){
+ callEl('callName').textContent=name||'مستخدم';
+ callEl('callAvatar').textContent=(name||'ح').trim().charAt(0)||'ح';
+ callEl('callOverlay').classList.add('on');
+ callEl('callOverlay').classList.toggle('video-on',type==='video');
+}
+function hideCallOverlay(){
+ callEl('callOverlay').classList.remove('on','video-on');
+ const r=callEl('callRemoteVideo'),l=callEl('callLocalVideo');
+ if(r)r.srcObject=null;if(l)l.srcObject=null;
+}
+function startRingtone(){
+ stopRingtone();
+ try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400]);}catch(e){}
+ try{
+  ringAudioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  const beep=()=>{
+   if(!ringAudioCtx)return;
+   const o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();
+   o.frequency.value=880;g.gain.value=0.08;o.connect(g);g.connect(ringAudioCtx.destination);
+   o.start();o.stop(ringAudioCtx.currentTime+0.35);
+  };
+  beep();ringTimer=setInterval(()=>{beep();try{navigator.vibrate&&navigator.vibrate(300);}catch(e){}},1600);
+ }catch(e){}
+}
+function stopRingtone(){
+ if(ringTimer){clearInterval(ringTimer);ringTimer=null;}
+ if(ringAudioCtx){try{ringAudioCtx.close();}catch(e){}ringAudioCtx=null;}
+ try{navigator.vibrate&&navigator.vibrate(0);}catch(e){}
+}
+async function getCallMedia(type){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('unsupported');
+ return navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'?{facingMode:'user'}:false});
+}
+function mediaErrorText(e,type){
+ if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))
+  return type==='video'?'لم تسمح بالكاميرا والميكروفون. فعّل إذنهما لهذا الموقع من إعدادات المتصفح ثم حاول مرة أخرى.':'لم تسمح بالميكروفون. فعّل إذنه لهذا الموقع من إعدادات المتصفح ثم حاول مرة أخرى.';
+ if(e&&e.name==='NotFoundError')return type==='video'?'لم نجد كاميرا أو ميكروفوناً على هذا الجهاز.':'لم نجد ميكروفوناً على هذا الجهاز.';
+ if(e&&e.message==='unsupported')return 'هذا المتصفح لا يدعم المكالمات. جرّب Chrome أو Brave محدّثاً.';
+ return 'تعذر بدء المكالمة. تحقق من الإنترنت والأذونات وحاول مرة أخرى.';
+}
+function newPeerConnection(cs){
+ const pc=new RTCPeerConnection(CALL_STUN);
+ cs.pc=pc;
+ cs.localStream.getTracks().forEach(t=>pc.addTrack(t,cs.localStream));
+ pc.ontrack=e=>{
+  const remote=callEl('callRemoteVideo');
+  if(remote&&e.streams&&e.streams[0])remote.srcObject=e.streams[0];
+ };
+ pc.onicecandidate=e=>{
+  if(e.candidate&&cs.ref){
+   const sub=cs.isCaller?'callerCandidates':'calleeCandidates';
+   cs.ref.collection(sub).add({candidate:e.candidate.toJSON(),createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+  }
+ };
+ pc.onconnectionstatechange=()=>{
+  if(!callState||callState!==cs)return;
+  const st=pc.connectionState;
+  if(st==='connected'){cs.connected=true;startCallTimer(cs);}
+  else if(st==='disconnected')setCallStatus('انقطع الاتصال مؤقتاً… جارٍ المحاولة');
+  else if(st==='failed')failCall('فشل الاتصال بين الهاتفين. قد تمنع الشبكة الاتصال المباشر؛ جرّب شبكة Wi-Fi أخرى أو بيانات الهاتف ثم أعد المكالمة.');
+ };
+ return pc;
+}
+function startCallTimer(cs){
+ if(cs.timerInt)return;
+ cs.startedAt=Date.now();
+ setCallStatus('متصل · 0:00');
+ cs.timerInt=setInterval(()=>{
+  if(callState!==cs)return;
+  setCallStatus('متصل · '+fmtDur(Math.floor((Date.now()-cs.startedAt)/1000)));
+ },1000);
+}
+function listenRemoteCandidates(cs){
+ const sub=cs.isCaller?'calleeCandidates':'callerCandidates';
+ cs.unsubCand=cs.ref.collection(sub).onSnapshot(snap=>{
+  snap.docChanges().forEach(ch=>{
+   if(ch.type==='added'&&cs.pc){
+    const c=ch.doc.data().candidate;
+    if(c)cs.pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
+   }
+  });
+ },()=>{});
+}
+async function startCall(type){
+ if(callState){alert('أنت في مكالمة حالياً.');return;}
+ if(!currentUser||!db||!activePeer||!activePeer.uid){alert('سجّل دخولك وافتح محادثة حقيقية أولاً حتى تقدر تتصل.');return;}
+ const peer=activePeer;
+ let stream;
+ try{stream=await getCallMedia(type);}
+ catch(e){alert(mediaErrorText(e,type));return;}
+ const cs={isCaller:true,type,peerUid:peer.uid,peerName:peer.displayName||'مستخدم',localStream:stream,pc:null,ref:null,muted:false,camOff:false,speaker:false,facing:'user',connected:false,timerInt:null,ringTimeout:null,unsubDoc:null,unsubCand:null,ended:false};
+ callState=cs;
+ showCallOverlay(cs.peerName,type);
+ setCallStatus(type==='video'?'يتصل بالفيديو…':'يتصل…');
+ callButtons([{icon:'📞',label:'إلغاء المكالمة',cls:'end',fn:()=>endCall('cancelled')}]);
+ if(type==='video')callEl('callLocalVideo').srcObject=stream;
+ try{
+  const pc=newPeerConnection(cs);
+  const offer=await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  const myName=currentUser.displayName||usernameFromEmail(currentUser.email||'')||'مستخدم';
+  cs.ref=await db.collection('calls').add({
+   caller:currentUser.uid,callee:peer.uid,callerName:myName,calleeName:cs.peerName,
+   type,status:'ringing',offer:{type:offer.type,sdp:offer.sdp},
+   createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  listenRemoteCandidates(cs);
+  cs.unsubDoc=cs.ref.onSnapshot(async snap=>{
+   if(!callState||callState!==cs||cs.ended)return;
+   if(!snap.exists){finishCallUi('انتهت المكالمة');return;}
+   const d=snap.data();
+   if(d.status==='accepted'&&d.answer&&!cs.answered){
+    cs.answered=true;setCallStatus('جارٍ الاتصال…');inCallButtons();
+    try{await pc.setRemoteDescription(new RTCSessionDescription(d.answer));}
+    catch(e){failCall('تعذر إكمال الاتصال. أعد المحاولة.');}
+   }else if(d.status==='rejected')finishCallUi('رفض الطرف الآخر المكالمة');
+   else if(d.status==='busy')finishCallUi('الطرف الآخر مشغول بمكالمة أخرى');
+   else if(d.status==='ended'||d.status==='cancelled')finishCallUi('انتهت المكالمة');
+  },()=>{});
+  cs.ringTimeout=setTimeout(()=>{
+   if(callState===cs&&!cs.answered)endCall('missed','لم يُرد على المكالمة');
+  },45000);
+ }catch(e){
+  console.error('startCall',e);
+  finishCallUi('');
+  alert((e&&e.code==='permission-denied')?'المكالمات تحتاج نشر قواعد قاعدة البيانات المحدّثة من لوحة دعم الأدمن أولاً.':'تعذر بدء المكالمة. تحقق من الإنترنت وحاول مرة أخرى.');
+ }
+}
+function startIncomingListener(user){
+ stopIncomingListener();
+ if(!db||!user)return;
+ unsubIncoming=db.collection('calls').where('callee','==',user.uid).where('status','==','ringing')
+ .onSnapshot(snap=>{
+  snap.docChanges().forEach(ch=>{
+   if(ch.type!=='added')return;
+   const d=ch.doc.data();
+   if(callState){
+    ch.doc.ref.update({status:'busy',updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+    return;
+   }
+   const created=d.createdAt&&d.createdAt.toMillis?d.createdAt.toMillis():Date.now();
+   if(Date.now()-created>60000){cleanupCallDoc(ch.doc.ref);return;}
+   showIncomingCall(ch.doc.ref,d);
+  });
+ },e=>{console.warn('incoming calls listener',e&&e.code);});
+}
+function stopIncomingListener(){if(unsubIncoming){unsubIncoming();unsubIncoming=null;}}
+function showIncomingCall(ref,d){
+ const cs={isCaller:false,type:d.type==='video'?'video':'audio',peerUid:d.caller,peerName:d.callerName||'مستخدم',localStream:null,pc:null,ref,muted:false,camOff:false,speaker:false,facing:'user',connected:false,timerInt:null,ringTimeout:null,unsubDoc:null,unsubCand:null,ended:false,offer:d.offer};
+ callState=cs;
+ showCallOverlay(cs.peerName,cs.type);
+ setCallStatus(cs.type==='video'?'مكالمة فيديو واردة…':'مكالمة صوتية واردة…');
+ callButtons([
+  {icon:'📞',label:'رفض المكالمة',cls:'end',fn:()=>endCall('rejected')},
+  {icon:'📞',label:'قبول المكالمة',cls:'accept',fn:acceptCall}
+ ]);
+ startRingtone();
+ cs.unsubDoc=ref.onSnapshot(snap=>{
+  if(!callState||callState!==cs||cs.ended||cs.accepted)return;
+  if(!snap.exists){finishCallUi('أُلغيت المكالمة');return;}
+  const s=snap.data().status;
+  if(s==='cancelled'||s==='ended'||s==='missed')finishCallUi('أُلغيت المكالمة');
+ },()=>{});
+ cs.ringTimeout=setTimeout(()=>{
+  if(callState===cs&&!cs.accepted)endCall('missed','مكالمة فائتة');
+ },45000);
+}
+async function acceptCall(){
+ const cs=callState;if(!cs||cs.isCaller||cs.accepted)return;
+ cs.accepted=true;stopRingtone();
+ let stream;
+ try{stream=await getCallMedia(cs.type);}
+ catch(e){alert(mediaErrorText(e,cs.type));endCall('rejected');return;}
+ cs.localStream=stream;
+ if(cs.type==='video')callEl('callLocalVideo').srcObject=stream;
+ setCallStatus('جارٍ الاتصال…');inCallButtons();
+ try{
+  const pc=newPeerConnection(cs);
+  await pc.setRemoteDescription(new RTCSessionDescription(cs.offer));
+  const answer=await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  listenRemoteCandidates(cs);
+  await cs.ref.update({status:'accepted',answer:{type:answer.type,sdp:answer.sdp},updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(cs.ringTimeout){clearTimeout(cs.ringTimeout);cs.ringTimeout=null;}
+ }catch(e){
+  console.error('acceptCall',e);
+  failCall('تعذر قبول المكالمة. تحقق من الإنترنت وحاول مرة أخرى.');
+ }
+}
+function toggleCallMute(){
+ const cs=callState;if(!cs||!cs.localStream)return;
+ cs.muted=!cs.muted;
+ cs.localStream.getAudioTracks().forEach(t=>t.enabled=!cs.muted);
+ inCallButtons();
+}
+function toggleCallCamera(){
+ const cs=callState;if(!cs||!cs.localStream)return;
+ cs.camOff=!cs.camOff;
+ cs.localStream.getVideoTracks().forEach(t=>t.enabled=!cs.camOff);
+ inCallButtons();
+}
+async function switchCallCamera(){
+ const cs=callState;if(!cs||!cs.localStream||cs.type!=='video')return;
+ const next=cs.facing==='user'?'environment':'user';
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:next},audio:false});
+  const track=stream.getVideoTracks()[0];
+  const sender=cs.pc?cs.pc.getSenders().find(s=>s.track&&s.track.kind==='video'):null;
+  if(sender)await sender.replaceTrack(track);
+  cs.localStream.getVideoTracks().forEach(t=>{t.stop();cs.localStream.removeTrack(t);});
+  cs.localStream.addTrack(track);
+  track.enabled=!cs.camOff;
+  callEl('callLocalVideo').srcObject=cs.localStream;
+  cs.facing=next;
+ }catch(e){alert('تعذر تبديل الكاميرا على هذا الجهاز.');}
+}
+async function toggleCallSpeaker(){
+ const cs=callState;if(!cs)return;
+ cs.speaker=!cs.speaker;
+ const remote=callEl('callRemoteVideo');
+ if(remote&&remote.setSinkId){
+  try{await remote.setSinkId(cs.speaker?'default':'');}
+  catch(e){/* الجهاز يقرر مخرج الصوت */}
+ }
+ inCallButtons();
+}
+async function cleanupCallDoc(ref){
+ if(!ref)return;
+ try{
+  for(const sub of ['callerCandidates','calleeCandidates']){
+   const snap=await ref.collection(sub).get();
+   const batch=db.batch();snap.forEach(doc=>batch.delete(doc.ref));
+   if(!snap.empty)await batch.commit();
+  }
+  await ref.delete();
+ }catch(e){/* قد يكون الطرف الآخر نظّفها */}
+}
+function teardownCall(cs){
+ stopRingtone();
+ if(cs.ringTimeout)clearTimeout(cs.ringTimeout);
+ if(cs.timerInt)clearInterval(cs.timerInt);
+ if(cs.unsubDoc)cs.unsubDoc();
+ if(cs.unsubCand)cs.unsubCand();
+ if(cs.pc){try{cs.pc.close();}catch(e){}}
+ if(cs.localStream)cs.localStream.getTracks().forEach(t=>t.stop());
+}
+function finishCallUi(message){
+ const cs=callState;if(!cs)return;
+ cs.ended=true;teardownCall(cs);callState=null;
+ if(message)setCallStatus(message);
+ setTimeout(hideCallOverlay,message?1400:0);
+ if(cs.ref)cleanupCallDoc(cs.ref);
+}
+async function endCall(status,message){
+ const cs=callState;if(!cs)return;
+ cs.ended=true;teardownCall(cs);callState=null;
+ if(message)setCallStatus(message);
+ setTimeout(hideCallOverlay,message?1400:0);
+ if(cs.ref){
+  try{await cs.ref.update({status:status||'ended',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){}
+  // مهلة قصيرة ليرى الطرف الآخر الحالة ثم تنظيف كامل حتى لا تتراكم بيانات.
+  setTimeout(()=>cleanupCallDoc(cs.ref),2500);
+ }
+}
+function failCall(message){
+ const cs=callState;if(!cs)return;
+ cs.ended=true;teardownCall(cs);callState=null;
+ hideCallOverlay();
+ if(cs.ref)cleanupCallDoc(cs.ref);
+ alert(message);
+}
+window.addEventListener('beforeunload',()=>{
+ if(callState&&callState.ref){
+  // أفضل جهد: علّم المكالمة منتهية عند إغلاق الصفحة.
+  try{callState.ref.update({status:'ended'});}catch(e){}
+ }
+});
+
 // تثبيت التطبيق (PWA): زر وبانر يظهران عند إتاحة المتصفح للتثبيت، ويختفيان بعد التثبيت.
 (function(){
  const bar=document.getElementById('installBar'),go=document.getElementById('installGo'),
