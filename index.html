@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v38-delete-choice"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v39-selection-fix"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -255,7 +255,8 @@ button:active{transform:scale(.96)}
 .bubble{position:relative;cursor:pointer;-webkit-touch-callout:none}
 .bubble .selmark{display:none;position:absolute;top:-8px;inset-inline-start:-8px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #9fd8bf;color:#0b6b4d;font-size:14px;font-weight:900;place-items:center;box-shadow:0 4px 10px rgba(11,61,46,.18);z-index:2}
 body.selecting .bubble .selmark{display:grid}
-body.selecting .bubble{margin-inline-start:16px}
+body.selecting .bubble.in{margin-inline-start:16px}
+body.selecting .bubble.out{margin-inline-end:16px}
 .bubble.selected{outline:2.5px solid #12a273;outline-offset:1px}
 .bubble.selected .selmark{background:#12a273;color:#fff;border-color:#12a273}
 .selbar{display:none;align-items:center;gap:8px;background:linear-gradient(140deg,#0d4a37,#0b3d2e);color:#fff;border-radius:18px;padding:9px 12px;margin-bottom:10px;box-shadow:0 10px 24px rgba(11,61,46,.25);animation:cardIn .25s ease both}
@@ -461,7 +462,7 @@ let newAccountsCache=[],newAccountsUnseen=0,newAccountsTimer=null,newAccountBarD
 function accountBlocked(){if(myAccountStatus==='active')return false;alert(myAccountStatus==='suspended'?'حسابك موقوف مؤقتاً من إدارة التطبيق، ولا يمكنك الإرسال أو الاتصال حتى رفع الإيقاف.':'حسابك مقيّد من إدارة التطبيق: يمكنك قراءة محادثاتك فقط، ولا يمكنك إرسال رسائل أو صوتيات أو صور أو الاتصال حتى رفع التقييد.');return true;}
 let unsubChats=null,unsubMessages=null,searchTimer=null;
 let myAliases={},unsubAliases=null,lastChatsCache=[],lastChatsUser=null;
-let currentMessages=[],selectionMode=false,selectedMsgs=new Set(),deletingBusy=false;
+let currentMessages=[],selectionMode=false,selectedMsgs=new Set(),deletingBusy=false,selectionHistoryPushed=false,selectionPopExpected=false;
 let myHidden={},unsubHidden=null; // حذف لديّ: {chatId:{clearedAtMs,msgIds:Set}}
 const demoChatListHTML=window.__demoChatHTML||document.getElementById('chatList').innerHTML;
 const demoContactListHTML=document.getElementById('contactList').innerHTML;
@@ -474,7 +475,7 @@ try{if(window.firebase){if(!firebase.apps.length)firebase.initializeApp(firebase
 const screens=['welcome','home','contacts','search','profile','chat'];
 let currentScreen='boot',navDepth=0,authResolved=false,wasLoggedIn=false;
 function renderScreen(id){
- if(id!=='chat'&&currentScreen==='chat'){try{if(mediaRecorder&&mediaRecorder.state==='recording')cancelRecording();}catch(e){}exitSelection();try{hideImageViewer();cancelImagePreview();}catch(e){}}
+ if(id!=='chat'&&currentScreen==='chat'){try{if(mediaRecorder&&mediaRecorder.state==='recording')cancelRecording();}catch(e){}exitSelection(true);try{hideImageViewer();cancelImagePreview();}catch(e){}}
  currentScreen=id;
  screens.forEach(x=>{const el=document.getElementById(x);el.classList.toggle('active',x===id);if(x===id&&x!=='chat')el.scrollTop=0;});
  document.getElementById('bottomNav').style.display=['welcome','chat','boot'].includes(id)?'none':'flex';
@@ -498,6 +499,8 @@ function goBack(){
 }
 window.addEventListener('popstate',e=>{
  navDepth=Math.max(0,navDepth-1);
+ if(selectionPopExpected){selectionPopExpected=false;renderScreen('chat');return;}
+ if(selectionMode){exitSelection(true);renderScreen('chat');return;}
  if(callState){if(confirm('إنهاء المكالمة والرجوع؟'))endCall('ended');else{try{history.pushState({screen:currentScreen},'',location.pathname+location.search);navDepth++;}catch(e){}}return;}
  if(imageViewerOpen){hideImageViewer();renderScreen('chat');return;}
  const id=(e.state&&screens.includes(e.state.screen))?e.state.screen:(currentUser?'home':'welcome');
@@ -1201,14 +1204,18 @@ function confirmSheet(title,text,confirmLabel,fn){
 }
 function enterSelection(firstMsg){
  if(!currentUser||!activeChatId)return;
+ if(!selectionMode){try{history.pushState({screen:'chat',selecting:true},'',location.pathname+location.search);navDepth++;selectionHistoryPushed=true;}catch(e){}}
  selectionMode=true;document.body.classList.add('selecting');
  document.getElementById('selBar').classList.add('on');
  if(firstMsg)toggleSelect(firstMsg,true);
  updateSelBar();
  voiceToast('حدّد الرسائل ثم اضغط حذف');
 }
-function exitSelection(){
+function exitSelection(fromPop){
+ const wasSelecting=selectionMode;
  selectionMode=false;selectedMsgs.clear();
+ try{hideSheet();}catch(e){}
+ if(wasSelecting&&selectionHistoryPushed){selectionHistoryPushed=false;if(!fromPop&&currentScreen==='chat'){selectionPopExpected=true;try{history.back();}catch(e){selectionPopExpected=false;}}}
  document.body.classList.remove('selecting');
  const bar=document.getElementById('selBar');if(bar)bar.classList.remove('on');
  document.querySelectorAll('.bubble.selected').forEach(b=>{b.classList.remove('selected');const mk=b.querySelector('.selmark');if(mk)mk.textContent='';});
