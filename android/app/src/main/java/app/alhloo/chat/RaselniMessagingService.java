@@ -79,6 +79,9 @@ public class RaselniMessagingService extends FirebaseMessagingService {
             if (message.getNotification().getBody() != null)
                 body = message.getNotification().getBody();
         }
+        // لا إشعار منبثق والتطبيق بالواجهة (الرسالة تظهر داخل التطبيق)،
+        // ولا إشعار لمحادثة مفتوحة أصلاً. المكالمات ترن دائماً.
+        if (!isCall && MainActivity.isForeground) return;
         ensureChannels(this);
 
         Intent intent = new Intent(this, MainActivity.class);

@@ -47,6 +47,8 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE_CHOOSER = 1002;
     private static final int REQ_NOTIFICATIONS = 1004;
     private static WeakReference<MainActivity> currentInstance;
+    static volatile boolean isForeground=false;
+    static volatile String openChatId="";
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -88,7 +90,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100); // مقياس خط ثابت: لا تتضخم الواجهة مع حجم خط النظام
         s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.7");
+        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.8");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -257,6 +259,12 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** المحادثة المفتوحة حالياً — لكتم إشعارها داخل التطبيق. */
+        @JavascriptInterface
+        public void setOpenChat(final String chatId) {
+            openChatId = chatId == null ? "" : chatId;
+        }
+
         /** تستدعيها صفحة الويب من نافذة/زر التحديث داخل الغلاف. */
         @JavascriptInterface
         public void downloadAndInstallUpdate(final String url) {
@@ -378,6 +386,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        isForeground=true;
         if (pendingInstallUri != null
                 && (Build.VERSION.SDK_INT < 26
                     || getPackageManager().canRequestPackageInstalls())) {
@@ -477,6 +486,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        isForeground=false;
         CookieManager.getInstance().flush();
     }
 
