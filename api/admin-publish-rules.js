@@ -78,6 +78,23 @@ service cloud.firestore {
           && request.resource.data.alias.size() <= 60;
       }
 
+
+      // حذف لديّ: ما أخفاه صاحب الحساب عنده فقط (رسائل محددة أو محادثة
+      // كاملة حتى وقت معيّن). صاحب الحساب وحده يقرأ/يكتب، ولا يمسّ
+      // رسائل الطرف الآخر ولا يراها أحد غيره.
+      match /hiddenChats/{chatId} {
+        allow read, delete: if signedIn() && request.auth.uid == userId;
+        allow create, update: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['clearedAtMs', 'msgIds', 'updatedAt'])
+          && (!('clearedAtMs' in request.resource.data)
+              || (request.resource.data.clearedAtMs is number
+                  && request.resource.data.clearedAtMs >= 0))
+          && (!('msgIds' in request.resource.data)
+              || (request.resource.data.msgIds is list
+                  && request.resource.data.msgIds.size() <= 5000));
+      }
+
       match /devices/{deviceId} {
         allow read, delete: if signedIn() && request.auth.uid == userId;
         allow create, update: if signedIn()
