@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v60-image-popover"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v61-emoji-panel-close"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -620,6 +620,8 @@ function goBack(){
 }
 window.addEventListener('popstate',e=>{
  navDepth=Math.max(0,navDepth-1);
+ if(emojiPopExpected){emojiPopExpected=false;renderScreen('chat');return;}
+ if(emojiPanelOpen()){hideEmojiPanel(true);renderScreen('chat');return;}
  if(imgPopPopExpected){imgPopPopExpected=false;renderScreen('chat');const fn=imgPopPendingFn;imgPopPendingFn=null;if(fn)fn();return;}
  if(imgPopOpen){hideImageOptions();renderScreen('chat');return;}
  if(selectionPopExpected){selectionPopExpected=false;renderScreen('chat');return;}
@@ -1007,14 +1009,33 @@ function subscribePeerPresence(peer){
  },()=>{});
 }
 const EMOJI_LIST=['😊','😂','🤣','😍','🥰','😘','😎','🤔','😅','😭','😢','😡','🥳','😴','🤗','🙏','👍','👎','👏','🙌','💪','🤝','👋','✌️','❤️','💚','💙','🔥','⭐','🎉','🎁','🌹','☕','🍰','⚽','🚗','📱','💯','✅','❌','⏰','📌','💡','🎤','📷','😉','😋','🤩','😇','🫡','🤲','🌙','☀️','🌧️','❄️','🍓','🍕','🎂','🏆','💰','📞'];
-function hideEmojiPanel(){const p=document.getElementById('emojiPanel');if(p)p.classList.remove('on');const b=document.querySelector('.emoji-btn');if(b)b.classList.remove('on');}
+let emojiHistoryPushed=false,emojiPopExpected=false;
+function emojiPanelOpen(){const p=document.getElementById('emojiPanel');return !!(p&&p.classList.contains('on'));}
+function hideEmojiPanel(fromPop){
+ const p=document.getElementById('emojiPanel');if(p)p.classList.remove('on');
+ const b=document.querySelector('.emoji-btn');if(b)b.classList.remove('on');
+ // استهلك إدخال السجل الذي دفعناه عند الفتح حتى لا يخرج زر الرجوع من المحادثة لاحقاً.
+ if(emojiHistoryPushed){emojiHistoryPushed=false;
+  if(!fromPop&&navDepth>0){emojiPopExpected=true;try{history.back();}catch(e){emojiPopExpected=false;}}}
+}
 function insertEmoji(){
  const p=document.getElementById('emojiPanel');if(!p)return;
  if(p.classList.contains('on')){hideEmojiPanel();return;}
  if(!p.dataset.built){p.dataset.built='1';EMOJI_LIST.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label','إيموجي '+e);b.onclick=()=>insertEmojiChar(e);p.appendChild(b);});}
  p.classList.add('on');const btn=document.querySelector('.emoji-btn');if(btn)btn.classList.add('on');
+ // إدخال في السجل: زر رجوع الهاتف يغلق اللوحة ويبقى داخل المحادثة (مثل قائمة الصورة v60).
+ if(!emojiHistoryPushed){try{history.pushState({screen:'chat',emoji:true},'',location.pathname+location.search);navDepth++;emojiHistoryPushed=true;}catch(e){}}
  const body=document.getElementById('chatBody');if(body)body.scrollTop=body.scrollHeight;
 }
+// الضغط على أي مكان خارج اللوحة يغلقها (الاختيار داخلها يبقيها مفتوحة لاختيار أكثر من سمايل).
+document.addEventListener('pointerdown',e=>{
+ if(!emojiPanelOpen())return;
+ const p=document.getElementById('emojiPanel');
+ if(p&&p.contains(e.target))return;
+ if(e.target.closest&&e.target.closest('.emoji-btn'))return;
+ hideEmojiPanel();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&emojiPanelOpen())hideEmojiPanel();});
 function insertEmojiChar(e){
  const i=document.getElementById('messageInput');if(!i)return;
  const st=(typeof i.selectionStart==='number')?i.selectionStart:i.value.length;
