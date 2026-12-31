@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v35-clickable-links"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v36-link-open-fix"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -993,7 +993,7 @@ function appendLinkedText(parent,text){
     a.title='فتح دعوة راسلني';
     a.addEventListener('click',e=>{
      const bub=a.closest('.bubble');
-     if(bub&&bub.dataset.longPressed){e.preventDefault();return;}
+     if(bub&&bub.dataset.longPressed){delete bub.dataset.longPressed;e.preventDefault();e.stopPropagation();return;}
      if(selectionMode){e.preventDefault();return;} // فقاعة الرسالة تتولى التحديد
      e.preventDefault();e.stopPropagation();
      try{localStorage.setItem('raselni_pending_invite',token);}catch(err){}
@@ -1001,10 +1001,13 @@ function appendLinkedText(parent,text){
      else{showInviteLanding();navigate('home');}
     });
    }else{
-    a.target='_blank';a.rel='noopener noreferrer';
+    // داخل غلاف أندرويد target=_blank لا يفتح شيئاً (لا نوافذ متعددة)؛
+    // نترك التنقل العادي فيعترضه الغلاف ويفتحه في المتصفح الخارجي.
+    if(!/AlhlooChatAndroid/.test(navigator.userAgent||'')){a.target='_blank';a.rel='noopener noreferrer';}
     a.addEventListener('click',e=>{
      const bub=a.closest('.bubble');
-     if((bub&&bub.dataset.longPressed)||selectionMode)e.preventDefault();
+     if(bub&&bub.dataset.longPressed){delete bub.dataset.longPressed;e.preventDefault();e.stopPropagation();return;}
+     if(selectionMode)e.preventDefault();
      else e.stopPropagation();
     });
    }
@@ -2698,11 +2701,13 @@ async function resolvePendingInvite(user){
  try{
   const inv=await fetchInvite(token);
   if(!inv||inv.expired){clearPendingInvite();alert('رابط الدعوة منتهٍ أو غير صالح (صلاحيته 24 ساعة). اطلب رابطاً جديداً من صاحب الدعوة.');return;}
-  if(inv.ownerUid===user.uid){clearPendingInvite();return;}
+  if(inv.ownerUid===user.uid){clearPendingInvite();alert('هذا رابط دعوتك أنت 📨 شاركه مع أصدقائك، وعند ضغطهم عليه تفتح محادثتك عندهم مباشرة.');return;}
   let peer={uid:inv.ownerUid,displayName:inv.ownerName||'مستخدم راسلني',username:inv.ownerUsername||''};
   try{const snap=await db.collection('users').doc(inv.ownerUid).get();if(snap.exists)peer=Object.assign({uid:inv.ownerUid},snap.data());}catch(e){}
   clearPendingInvite();
+  const alreadyHere=(typeof currentScreen!=='undefined'&&currentScreen==='chat'&&activePeer&&activePeer.uid===peer.uid);
   await startChat(peer);
+  if(alreadyHere)alert('أنت في محادثة صاحب الرابط أصلاً 💬');
  }catch(e){console.error('resolve invite',e);}
  finally{inviteResolving=false;}
 }
