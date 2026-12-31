@@ -160,7 +160,8 @@ async function wipeChat(sa, token, chatId) {
   if (!del.ok && del.status !== 404) throw new Error('wipe_chat_failed');
 }
 async function userChats(sa, token, uid) {
-  const chats = await listCollection(sa, token, 'chats', 500, ['participants', 'participantInfo', 'lastMessage', 'updatedAt']);
+  // خصوصية: لا تُقرأ أسماء الأطراف ولا آخر رسالة؛ المشاركون فقط لغرض المسح الإداري دون عرض
+  const chats = await listCollection(sa, token, 'chats', 500, ['participants']);
   return chats.filter(c => Array.isArray(c.participants) && c.participants.includes(uid));
 }
 
@@ -183,15 +184,12 @@ module.exports = async (req, res) => {
 
     if (req.method === 'GET') {
       const users = await listCollection(sa, token, 'users', 300);
-      const chats = await listCollection(sa, token, 'chats', 500, ['participants']);
       // موقع التسجيل التقريبي من تنبيهات «حساب جديد» (للأدمن فقط؛
       // الحسابات القديمة بلا تنبيه تظهر «غير معروف» في الواجهة)
       const alerts = await listCollection(sa, token, 'adminNewAccountAlerts', 300,
         ['createdAt', 'signupCountry', 'signupRegion', 'signupCity', 'signupTimezone']);
       const alertByUid = {};
       for (const a of alerts) alertByUid[a._id] = a;
-      const counts = {};
-      for (const c of chats) for (const p of (c.participants || [])) counts[p] = (counts[p] || 0) + 1;
       // حالة التعطيل في Firebase Auth دفعة واحدة
       const disabled = {};
       const ids = users.map(u => u._id).filter(Boolean);
@@ -215,11 +213,10 @@ module.exports = async (req, res) => {
           { text: true, image: true, voice: true, calls: true, saveImages: true, screenshot: true },
           (u.permissions && typeof u.permissions === 'object') ? u.permissions : {}),
         disabled: !!disabled[u._id],
-        chatCount: counts[u._id] || 0,
         isSelf: u._id === caller.uid,
         isAdmin: uids.includes(u._id)
       })).sort((a, b) => String(b.lastSeenAt || '').localeCompare(String(a.lastSeenAt || '')));
-      return send(res, 200, { ok: true, users: list, chatTotal: chats.length });
+      return send(res, 200, { ok: true, users: list });
     }
 
     if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'method_not_allowed' });
@@ -230,24 +227,9 @@ module.exports = async (req, res) => {
     const targetUid = String(body.uid || '').trim();
     if (!targetUid || targetUid.length > 200) return send(res, 400, { ok: false, error: 'invalid_uid' });
 
-    if (action === 'list_chats') {
-      const chats = await userChats(sa, token, targetUid);
-      return send(res, 200, {
-        ok: true,
-        chats: chats.map(c => {
-          const peerUid = (c.participants || []).find(p => p !== targetUid) || '';
-          const info = (c.participantInfo && c.participantInfo[peerUid]) || {};
-          return {
-            chatId: c._id, peerUid,
-            peerName: info.displayName || info.username || peerUid,
-            peerUsername: info.username || '',
-            lastMessage: c.lastMessage || '', updatedAt: c.updatedAt || null
-          };
-        })
-      });
-    }
+    // خصوصية: لا يوجد إجراء لعرض محادثات المستخدمين أو آخر رسائلهم في لوحة الأدمن.
 
-    const destructive = ['suspend', 'restrict', 'delete_account', 'wipe_all_chats', 'wipe_chat'];
+    const destructive = ['suspend', 'restrict', 'delete_account', 'wipe_all_chats'];
     if (destructive.includes(action) && targetUid === caller.uid) {
       return send(res, 400, { ok: false, error: 'cannot_target_self' });
     }
@@ -322,15 +304,6 @@ module.exports = async (req, res) => {
       if (!r.ok) return send(res, 502, { ok: false, error: 'notify_failed' });
       await audit(sa, token, caller, 'notify', targetUid, targetUsername, message.slice(0, 80));
       return send(res, 200, { ok: true, action, uid: targetUid });
-    }
-    if (action === 'wipe_chat') {
-      const chatId = String(body.chatId || '').trim();
-      if (!chatId || chatId.length > 300) return send(res, 400, { ok: false, error: 'invalid_chat' });
-      const chats = await userChats(sa, token, targetUid);
-      if (!chats.some(c => c._id === chatId)) return send(res, 404, { ok: false, error: 'chat_not_found' });
-      await wipeChat(sa, token, chatId);
-      await audit(sa, token, caller, 'wipe_chat', targetUid, targetUsername, chatId);
-      return send(res, 200, { ok: true, action, uid: targetUid, chatId });
     }
     if (action === 'wipe_all_chats') {
       const chats = await userChats(sa, token, targetUid);
