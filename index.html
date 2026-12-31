@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v48-admin-create-account"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v49-image-share-save"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -219,6 +219,8 @@ button:active{transform:scale(.96)}
 .img-overlay .bar{display:flex;align-items:center;gap:10px;color:#dff2e9;font-weight:900;margin-bottom:12px}
 .img-overlay .bar span{flex:1}
 .img-overlay .x{background:rgba(255,255,255,.14);color:#fff;border-radius:50%;width:42px;height:42px;font-size:19px;flex:none}
+.img-overlay .act{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:10px 16px;font-weight:900;font-size:14px;flex:none}
+.img-overlay .act:active{transform:scale(.96)}
 .img-overlay .stage{flex:1;min-height:0;display:grid;place-items:center}
 .img-overlay .stage img{max-width:100%;max-height:100%;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
 .img-preview .stage img{border-radius:18px}
@@ -444,7 +446,7 @@ body.in-chat header.top,body.in-chat .installbar{display:none!important}
 <div class="noticewrap" id="noticeWrap" role="alertdialog" aria-modal="true" aria-labelledby="noticeTitle"><div class="noticecard"><div class="nicon" id="noticeIcon">📨</div><h2 id="noticeTitle"></h2><p id="noticeText"></p><button class="nok" type="button" onclick="hideAppNotice()">حسناً</button></div></div>
 <div class="sheetwrap" id="sheetWrap" role="dialog" aria-modal="true"><div class="sheet" id="sheetBox"></div></div>
 <div class="img-overlay img-preview" id="imagePreview" role="dialog" aria-modal="true" aria-label="معاينة الصورة قبل الإرسال"><div class="bar"><span>معاينة الصورة</span><button class="x" type="button" onclick="cancelImagePreview()" aria-label="إلغاء إرسال الصورة">✕</button></div><div class="stage"><img id="imagePreviewImg" alt="الصورة المختارة"></div><div class="caprow"><input id="imageCaptionInput" placeholder="تعليق اختياري…" maxlength="1000" onkeydown="if(event.key==='Enter')sendPendingImage()"><button class="sendimg" id="imageSendBtn" type="button" onclick="sendPendingImage()">إرسال ➤</button></div></div>
-<div class="img-overlay img-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="عرض الصورة"><div class="bar"><span>📷 صورة</span><button class="x" type="button" onclick="closeImageViewer()" aria-label="إغلاق الصورة">✕</button></div><div class="stage"><img id="imageViewerImg" alt="صورة مرسلة"></div><div class="vcaption" id="imageViewerCaption"></div></div>
+<div class="img-overlay img-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="عرض الصورة"><div class="bar"><span>📷 صورة</span><button class="act" type="button" onclick="shareViewerImage()">↗ مشاركة</button><button class="act" type="button" onclick="saveViewerImage()">⬇ حفظ</button><button class="x" type="button" onclick="closeImageViewer()" aria-label="إغلاق الصورة">✕</button></div><div class="stage"><img id="imageViewerImg" alt="صورة مرسلة"></div><div class="vcaption" id="imageViewerCaption"></div></div>
 <div class="call-overlay" id="callOverlay" role="dialog" aria-modal="true" aria-label="مكالمة">
 <video class="remote" id="callRemoteVideo" autoplay playsinline></video><div class="shade"></div>
 <video class="call-local" id="callLocalVideo" autoplay playsinline muted></video>
@@ -1401,7 +1403,7 @@ function subscribeMessages(){
     wrap.appendChild(btn);wrap.appendChild(mid);b.appendChild(wrap);
    }else{appendLinkedText(b,m.text||'');}
    b.addEventListener('click',()=>{if(b.dataset.longPressed){delete b.dataset.longPressed;return;}if(selectionMode)toggleSelect(m);});
-   attachLongPress(b,()=>{if(!selectionMode)enterSelection(m);});
+   attachLongPress(b,()=>{if(selectionMode)return;if(m.type==='image'&&typeof m.imageData==='string')showImageOptions(m);else enterSelection(m);});
    body.appendChild(b);
   });
   // نظّف تحديد رسائل حُذفت من الطرف الآخر
@@ -1602,7 +1604,7 @@ async function deleteChatEverywhere(chatId,fromInside){
 // وتُضغط WebP/JPEG حتى يبقى نص base64 دون ~600 ألف حرف بهامش أمان
 // (حد القواعد 850 ألف حرف). الصور الأكبر/الملفات تحتاج Firebase Storage لاحقاً.
 const MAX_IMAGE_CHARS=600000,MAX_IMAGE_DIM=1280;
-let pendingImage=null,imageBusy=false,imageViewerOpen=false;
+let pendingImage=null,imageBusy=false,imageViewerOpen=false,viewerMsg=null;
 function attachMenu(){
  if(accountBlocked()||permBlocked('image'))return;
  if(!currentUser||!db||!activeChatId){alert('سجّل دخولك وافتح محادثة حقيقية أولاً لإرسال صورة.');return;}
@@ -1694,7 +1696,45 @@ async function sendPendingImage(){
   alert('تعذر إرسال الصورة. '+dbErrorMessage(e));
  }finally{imageBusy=false;btn.disabled=false;btn.textContent='إرسال ➤';}
 }
+function imageFileFromMessage(m){
+ const data=m&&m.imageData||'';const comma=data.indexOf(',');
+ const mime=(m&&m.imageMime)||data.slice(5,data.indexOf(';'))||'image/jpeg';
+ const bin=atob(data.slice(comma+1));const bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ const ext=mime.indexOf('png')>-1?'png':(mime.indexOf('webp')>-1?'webp':'jpg');
+ return new File([bytes],'raselni-'+String(m&&m.id||Date.now())+'.'+ext,{type:mime});
+}
+function saveImageMessage(m){
+ if(permBlocked('saveImages'))return;
+ try{
+  const file=imageFileFromMessage(m);const url=URL.createObjectURL(file);
+  const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);voiceToast('جارٍ حفظ الصورة على جهازك ⬇');
+ }catch(e){console.error('save image',e);alert('تعذر حفظ الصورة على هذا الجهاز.');}
+}
+function shareImageMessage(m){
+ if(permBlocked('saveImages'))return;
+ let file;try{file=imageFileFromMessage(m);}catch(e){alert('تعذر تجهيز الصورة للمشاركة.');return;}
+ const caption=(m&&m.text&&m.text!=='📷 صورة')?m.text:'صورة من راسلني 📨';
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+  navigator.share({files:[file],title:'راسلني 📨',text:caption}).catch(e=>{if(e&&e.name!=='AbortError')saveImageMessage(m);});
+  return;
+ }
+ // بديل عند غياب مشاركة الملفات (بعض المتصفحات/الغلاف): حفظ الصورة ليشاركها المستخدم من معرضه.
+ voiceToast('جهازك لا يدعم مشاركة الصورة مباشرة، سنحفظها لتشاركها من المعرض');
+ saveImageMessage(m);
+}
+function showImageOptions(m){
+ showSheet('📷 صورة','اختر ما تريد فعله بهذه الصورة.',[
+  {label:'↗ مشاركة خارج التطبيق',fn:()=>shareImageMessage(m)},
+  {label:'⬇ حفظ على الجهاز',fn:()=>saveImageMessage(m)},
+  {label:'☑ تحديد لحذفها',fn:()=>enterSelection(m)}
+ ]);
+}
+function saveViewerImage(){if(viewerMsg)saveImageMessage(viewerMsg);}
+function shareViewerImage(){if(viewerMsg)shareImageMessage(viewerMsg);}
 function openImageViewer(m){
+ viewerMsg=m;
  document.getElementById('imageViewerImg').src=m.imageData;
  document.getElementById('imageViewerCaption').textContent=(m.text&&m.text!=='📷 صورة')?m.text:'';
  document.getElementById('imageViewer').classList.add('on');
@@ -1703,7 +1743,7 @@ function openImageViewer(m){
  try{history.pushState({screen:'chat',viewer:true},'',location.pathname+location.search);navDepth++;}catch(e){}
 }
 function hideImageViewer(){
- imageViewerOpen=false;
+ imageViewerOpen=false;viewerMsg=null;
  const v=document.getElementById('imageViewer');if(v)v.classList.remove('on');
  const img=document.getElementById('imageViewerImg');if(img)img.removeAttribute('src');
 }
