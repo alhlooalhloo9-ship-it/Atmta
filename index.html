@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v53-db-notice-fix"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v54-unread-counters"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -133,6 +133,9 @@ button:active{transform:scale(.96)}
 .person .time{color:#8aa198;font-size:11px;white-space:nowrap}
 .badge{font-size:10.5px;font-weight:800;color:#08745f;background:var(--mint);border-radius:20px;padding:5px 9px;white-space:nowrap}
 .unread{min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#12a273;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center}
+.person.has-unread strong{font-weight:900;color:#063f2e}.person.has-unread p{color:#173f33;font-weight:700}.person.has-unread .time{color:#0e8a63;font-weight:900}
+.nav{position:relative}.nav-badge{position:absolute;top:2px;inset-inline-end:calc(50% - 24px);min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#12a273;color:#fff;font-size:10.5px;font-weight:900;display:none;place-items:center;border:2px solid #fff}
+.readtick{font-size:11px;margin-inline-start:5px;color:#8aa198;letter-spacing:-2px}.readtick.read{color:#1d9bf0}
 .bottom{flex:none;position:relative;z-index:20;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:stretch;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 28px rgba(11,61,46,.10)}
 .nav{flex:1;background:transparent;color:#82958c;display:grid;gap:2px;justify-items:center;align-content:center;font-size:11px;font-weight:700;border-radius:16px;padding:6px 2px;min-height:52px}
 .nav b{font-size:19px;font-weight:500;line-height:1}
@@ -442,7 +445,7 @@ body.in-chat header.top,body.in-chat .installbar{display:none!important}
 <div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>عند إنشاء الحساب يُحفظ موقع تسجيل تقريبي (الدولة والمدينة من عنوان الاتصال، دون GPS) يراه مشرف التطبيق فقط، ولا يراه المستخدمون الآخرون.</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p id="aboutText">راسلني 📨 · إصدار الويب 35 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p><button class="secondary" type="button" style="margin-top:8px" onclick="checkAppUpdate()">🔄 التحقق من التحديث</button><div id="updateCheckStatus" class="notice" style="display:none;margin-top:8px"></div></div></div></div>
 </section>
 <section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">محمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div><div class="sp"></div><button class="callbtn" type="button" aria-label="مكالمة صوتية" title="مكالمة صوتية" onclick="startCall('audio')">📞</button><button class="callbtn" type="button" aria-label="مكالمة فيديو" title="مكالمة فيديو" onclick="startCall('video')">🎥</button><button class="chatmenu" type="button" aria-label="خيارات المحادثة" onclick="chatMenu()">⋯</button></div><div class="selbar" id="selBar"><b id="selCount">0 محددة</b><button type="button" onclick="selectAllMine()">تحديد الكل</button><button type="button" class="danger" id="selDeleteBtn" onclick="deleteSelected()">🗑 حذف</button><button type="button" onclick="exitSelection()">إلغاء</button></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer" id="composer"><div class="composer-pill"><button class="emoji-btn" type="button" onclick="insertEmoji()" title="إيموجي" aria-label="إضافة إيموجي">😊</button><input id="messageInput" placeholder="اكتب رسالة..." oninput="onTypingInput()" onkeydown="if(event.key==='Enter')sendMessage()"><div class="rec-inline" id="recInline" aria-live="polite"><span class="recdot"></span><span id="recTimer">0:00</span><span id="recHint">اسحب للأعلى للقفل 🔒</span><button id="recCancelBtn" type="button" onclick="cancelRecording(true)" aria-label="إلغاء التسجيل">🗑 إلغاء</button></div><button class="attach" id="attachBtn" type="button" onclick="attachMenu()" title="إرسال صورة" aria-label="إرسال صورة من المعرض أو الكاميرا">📷</button></div><input id="imageInputGallery" type="file" accept="image/*" hidden onchange="onImagePicked(this)"><input id="imageInputCamera" type="file" accept="image/*" capture="environment" hidden onchange="onImagePicked(this)"><button class="mic" id="micBtn" type="button" title="اضغط مطولاً للتسجيل" aria-label="اضغط مطولاً لتسجيل رسالة صوتية، اسحب للأعلى للقفل، اسحب لليسار للإلغاء">🎤</button><button class="send" id="sendBtn" type="button" onclick="composerSend()" aria-label="إرسال">➤</button><div class="lock-ind" id="lockInd" aria-hidden="true">🔓<small>⌃</small></div><div class="voice-toast" id="voiceToast" role="status"></div></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
-<nav class="bottom" id="bottomNav" style="display:none" aria-label="التنقل الرئيسي"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>💬</b>المحادثات</button><button class="nav" data-tab="search" onclick="openTab('search')"><b>🔍</b>البحث</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>👥</b>جهات الاتصال</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>👤</b>حسابي</button></nav>
+<nav class="bottom" id="bottomNav" style="display:none" aria-label="التنقل الرئيسي"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>💬</b>المحادثات<span class="nav-badge" id="chatsUnreadBadge"></span></button><button class="nav" data-tab="search" onclick="openTab('search')"><b>🔍</b>البحث</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>👥</b>جهات الاتصال</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>👤</b>حسابي</button></nav>
 <div class="noticewrap" id="noticeWrap" role="alertdialog" aria-modal="true" aria-labelledby="noticeTitle"><div class="noticecard"><div class="nicon" id="noticeIcon">📨</div><h2 id="noticeTitle"></h2><p id="noticeText"></p><button class="nok" type="button" onclick="hideAppNotice()">حسناً</button></div></div>
 <div class="sheetwrap" id="sheetWrap" role="dialog" aria-modal="true"><div class="sheet" id="sheetBox"></div></div>
 <div class="img-overlay img-preview" id="imagePreview" role="dialog" aria-modal="true" aria-label="معاينة الصورة قبل الإرسال"><div class="bar"><span>معاينة الصورة</span><button class="x" type="button" onclick="cancelImagePreview()" aria-label="إلغاء إرسال الصورة">✕</button></div><div class="stage"><img id="imagePreviewImg" alt="الصورة المختارة"></div><div class="caprow"><input id="imageCaptionInput" placeholder="تعليق اختياري…" maxlength="1000" onkeydown="if(event.key==='Enter')sendPendingImage()"><button class="sendimg" id="imageSendBtn" type="button" onclick="sendPendingImage()">إرسال ➤</button></div></div>
@@ -1132,15 +1135,16 @@ function renderQuickRow(items){
  });
  row.classList.add('show');
 }
-function personRow(person,subtitle,badge,onClick,timeText,onMenu){
- const row=document.createElement('div');row.className='person';
+function personRow(person,subtitle,badge,onClick,timeText,onMenu,unread){
+ const row0unread=Math.max(0,parseInt(unread,10)||0);
+ const row=document.createElement('div');row.className='person'+(row0unread?' has-unread':'');
  const av=document.createElement('div');setAvatar(av,person);
  const meta=document.createElement('div');meta.className='meta';
  const strong=document.createElement('strong');strong.textContent=peerDisplayName(person);
  const p=document.createElement('p');p.textContent=subtitle||'';
  meta.appendChild(strong);meta.appendChild(p);
  row.appendChild(av);row.appendChild(meta);
- if(timeText||badge){const side=document.createElement('div');side.className='side';if(timeText){const tm=document.createElement('span');tm.className='time';tm.textContent=timeText;side.appendChild(tm);}if(badge){const b=document.createElement('span');b.className='badge';b.textContent=badge;side.appendChild(b);}row.appendChild(side);}
+ if(timeText||badge||row0unread){const side=document.createElement('div');side.className='side';if(timeText){const tm=document.createElement('span');tm.className='time';tm.textContent=timeText;side.appendChild(tm);}if(row0unread){const ub=document.createElement('span');ub.className='unread';ub.textContent=row0unread>99?'99+':String(row0unread);ub.title=row0unread+' رسالة غير مقروءة';side.appendChild(ub);}else if(badge){const b=document.createElement('span');b.className='badge';b.textContent=badge;side.appendChild(b);}row.appendChild(side);}
  if(onMenu){const mb=document.createElement('button');mb.className='rowmenu';mb.type='button';mb.textContent='⋯';mb.setAttribute('aria-label','خيارات المحادثة');mb.addEventListener('click',e=>{e.stopPropagation();onMenu();});row.appendChild(mb);attachLongPress(row,onMenu);}
  if(onClick)row.addEventListener('click',e=>{if(row.dataset.longPressed){delete row.dataset.longPressed;return;}onClick(e);});
  return row;
@@ -1151,14 +1155,46 @@ function emptyBox(title,text){
  d.appendChild(b);d.appendChild(document.createTextNode(text));
  return d;
 }
+let activePeerReadAtMs=0,markReadTimer=null,lastMarkedReadKey='';
+function chatUnreadCount(chat,user){
+ if(!chat||!user)return 0;
+ const counts=chat.unreadCounts||{};
+ if(Object.prototype.hasOwnProperty.call(counts,user.uid))return Math.max(0,parseInt(counts[user.uid],10)||0);
+ // محادثات قديمة قبل العدّاد: آخر رسالة من الطرف الآخر تُحسب غير مقروءة حتى تُفتح
+ return (chat.lastSenderId&&chat.lastSenderId!==user.uid&&chat.lastMessage)?1:0;
+}
+function paintChatsUnreadTotal(total){
+ const b=document.getElementById('chatsUnreadBadge');if(!b)return;
+ b.style.display=total>0?'grid':'none';b.textContent=total>99?'99+':String(total||'');
+}
+function markActiveChatRead(){
+ if(!db||!currentUser||!activeChatId||currentScreen!=='chat'||document.visibilityState==='hidden')return;
+ const key=activeChatId+':'+currentUser.uid;
+ clearTimeout(markReadTimer);
+ markReadTimer=setTimeout(()=>{
+  if(!db||!currentUser||currentScreen!=='chat'||document.visibilityState==='hidden')return;
+  const upd={unreadCounts:{},lastReadAt:{}};
+  upd.unreadCounts[currentUser.uid]=0;
+  upd.lastReadAt[currentUser.uid]=firebase.firestore.FieldValue.serverTimestamp();
+  db.collection('chats').doc(activeChatId).set(upd,{merge:true}).then(()=>{lastMarkedReadKey=key;}).catch(()=>{});
+ },350);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')markActiveChatRead();});
+function paintReadTicks(){
+ document.querySelectorAll('.bubble.out .readtick').forEach(t=>{
+  const ms=parseInt(t.dataset.createdMs,10)||0;
+  const read=!!(ms&&activePeerReadAtMs>=ms);
+  t.textContent=read?'✓✓':'✓';t.classList.toggle('read',read);t.title=read?'مقروءة':'أُرسلت';
+ });
+}
 function renderChatRows(chats,user){
   lastChatsCache=chats;lastChatsUser=user;
   const list=document.getElementById('chatList');list.textContent='';
   document.getElementById('chatListNote').style.display='none';
-  if(!chats.length){renderQuickRow([]);list.appendChild(emptyBox('لا محادثات بعد','ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));return;}
-  const quickItems=[];
+  if(!chats.length){paintChatsUnreadTotal(0);renderQuickRow([]);list.appendChild(emptyBox('لا محادثات بعد','ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));return;}
+  const quickItems=[];let unreadTotal=0;
   chats=chats.filter(chat=>{const h=hiddenEntry(chat.id);return !(h&&h.clearedAtMs&&(chat.updatedAtMs||0)<=h.clearedAtMs);});
-  if(!chats.length){renderQuickRow([]);list.appendChild(emptyBox('لا محادثات بعد','ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));return;}
+  if(!chats.length){paintChatsUnreadTotal(0);renderQuickRow([]);list.appendChild(emptyBox('لا محادثات بعد','ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));return;}
   chats.forEach(chat=>{
    const peerId=(chat.participants||[]).find(id=>id!==user.uid);
    const info=(chat.participantInfo&&peerId&&chat.participantInfo[peerId])||{displayName:'مستخدم',email:''};
@@ -1166,8 +1202,11 @@ function renderChatRows(chats,user){
    const peer={uid:peerId,displayName:info.displayName,email:info.email||'',username:info.username||'',photoURL:info.isAdmin?'':((pres&&pres.photoURL)||info.photoURL||'')};
    quickItems.push({peer:peer});
    const t=chat.updatedAtMs?formatChatTime({toMillis:()=>chat.updatedAtMs}):formatChatTime(chat.updatedAt);
-   list.appendChild(personRow(peer,chat.deletingBy?'جارٍ حذف المحادثة…':(chat.lastMessage||'ابدأ المحادثة'),'',()=>startChat(peer),t,()=>chatListMenu(chat.id,peer)));
+   const unread=chat.deletingBy?0:chatUnreadCount(chat,user);unreadTotal+=unread;
+   if(activeChatId===chat.id&&peerId){activePeerReadAtMs=tsMs((chat.lastReadAt&&chat.lastReadAt[peerId])||(chat.lastReadAtMs&&chat.lastReadAtMs[peerId]));paintReadTicks();}
+   list.appendChild(personRow(peer,chat.deletingBy?'جارٍ حذف المحادثة…':(chat.lastMessage||'ابدأ المحادثة'),'',()=>startChat(peer),t,()=>chatListMenu(chat.id,peer),unread));
   });
+  paintChatsUnreadTotal(unreadTotal);
   renderQuickRow(quickItems);
 }
 function subscribeChats(user){
@@ -1179,10 +1218,10 @@ function subscribeChats(user){
   chatsLiveOk=true;chatsRetryCount=0;clearTimeout(chatsRetryTimer);
   hideDbNotice();
   const chats=[];
-  snap.forEach(doc=>{const d=doc.data();chats.push({id:doc.id,participants:d.participants,participantInfo:d.participantInfo,lastMessage:d.lastMessage,deletingBy:d.deletingBy||'',updatedAt:d.updatedAt,updatedAtMs:d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():0});});
+  snap.forEach(doc=>{const d=doc.data();chats.push({id:doc.id,participants:d.participants,participantInfo:d.participantInfo,lastMessage:d.lastMessage,lastSenderId:d.lastSenderId||'',unreadCounts:d.unreadCounts||{},lastReadAt:d.lastReadAt||{},deletingBy:d.deletingBy||'',updatedAt:d.updatedAt,updatedAtMs:d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():0});});
   chats.sort((a,b)=>b.updatedAtMs-a.updatedAtMs);
   renderChatRows(chats,user);subscribePresenceForChats(chats,user);
-  try{localStorage.setItem('alhloo_chats_'+user.uid,JSON.stringify(chats.map(c=>({id:c.id,participants:c.participants,participantInfo:c.participantInfo,lastMessage:c.lastMessage,deletingBy:c.deletingBy,updatedAtMs:c.updatedAtMs}))));}catch(e){}
+  try{localStorage.setItem('alhloo_chats_'+user.uid,JSON.stringify(chats.map(c=>({id:c.id,participants:c.participants,participantInfo:c.participantInfo,lastMessage:c.lastMessage,lastSenderId:c.lastSenderId,unreadCounts:c.unreadCounts,lastReadAtMs:Object.fromEntries(Object.entries(c.lastReadAt||{}).map(([k,v])=>[k,tsMs(v)])),deletingBy:c.deletingBy,updatedAtMs:c.updatedAtMs}))));}catch(e){}
  },e=>{
   console.warn('chats listener',e&&e.code);
   // إعادة اشتراك تلقائية للأخطاء العابرة (إلغاء عند إيقاظ الشبكة/عودة
@@ -1255,7 +1294,7 @@ async function startChat(peer){
  show('chat');
  // اشترك بالرسائل فوراً: لا تنتظر كتابة معلومات المحادثة على شبكة بطيئة
  // (كان الانتظار يؤخر ظهور الرسائل ثواني عند فتح المحادثة على بيانات الهاتف).
- subscribeMessages();subscribePeerPresence(peer);
+ subscribeMessages();subscribePeerPresence(peer);markActiveChatRead();
  try{
   const info={};
   const myUsername=usernameFromEmail(currentUser.email||'');
@@ -1370,6 +1409,7 @@ function subscribeMessages(){
    b.dataset.msgId=doc.id;
    if(doc.metadata&&doc.metadata.hasPendingWrites){const pend=document.createElement('span');pend.className='pend';pend.textContent='🕐';pend.title='بانتظار الاتصال';b.appendChild(pend);}
    const mark=document.createElement('span');mark.className='selmark';mark.textContent=selectedMsgs.has(doc.id)?'✓':'';b.appendChild(mark);
+   if(mine){const tick=document.createElement('span');tick.className='readtick';tick.dataset.createdMs=String(tsMs(m.createdAt)||Date.now());tick.textContent='✓';b.appendChild(tick);}
    if(m.type==='image'&&typeof m.imageData==='string'&&m.imageData.indexOf('data:image/')===0){
     b.classList.add('img-bubble');
     const img=document.createElement('img');img.className='msg-img';img.src=m.imageData;img.alt='صورة مرسلة';img.draggable=false;img.loading='lazy';
@@ -1436,6 +1476,7 @@ function subscribeMessages(){
   if(changed)updateSelBar();
   if(!currentMessages.length&&!snap.empty){body.appendChild(emptyBox('لا رسائل ظاهرة','حذفتَ رسائل هذه المحادثة لديك. أي رسالة جديدة ستظهر هنا.'));}
   body.scrollTop=body.scrollHeight;
+  markActiveChatRead();paintReadTicks();
  },e=>{showDbNotice(e);});
 }
 
@@ -1710,7 +1751,7 @@ async function sendPendingImage(){
   const imgRef=chatRef.collection('messages').doc();
   const batch=db.batch();
   batch.set(imgRef,{senderId:currentUser.uid,type:'image',text:caption||'📷 صورة',imageData:img.dataUrl,imageMime:img.mime,imageWidth:img.width,imageHeight:img.height,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  batch.set(chatRef,{lastMessage:caption?('📷 '+caption.slice(0,80)):'📷 صورة',lastSenderId:currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  batch.set(chatRef,{lastMessage:caption?('📷 '+caption.slice(0,80)):'📷 صورة',lastSenderId:currentUser.uid,unreadCounts:(activePeer&&activePeer.uid?{[activePeer.uid]:firebase.firestore.FieldValue.increment(1)}:{}),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   await batch.commit();
   cancelImagePreview();
   hideDbNotice();
@@ -1880,7 +1921,7 @@ async function sendVoiceBlob(blob,mime,durationSec){
   const voiceRef=chatRef.collection('messages').doc();
   const batch=db.batch();
   batch.set(voiceRef,{senderId:currentUser.uid,type:'voice',text:'🎤 رسالة صوتية',audioData:dataUrl,audioMime:mime,durationSec:Math.max(1,Math.round(durationSec)),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  batch.set(chatRef,{lastMessage:'🎤 رسالة صوتية',lastSenderId:currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  batch.set(chatRef,{lastMessage:'🎤 رسالة صوتية',lastSenderId:currentUser.uid,unreadCounts:(activePeer&&activePeer.uid?{[activePeer.uid]:firebase.firestore.FieldValue.increment(1)}:{}),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   await batch.commit();
   hideDbNotice();
   notifyPush({kind:'message',chatId:activeChatId,messageId:voiceRef.id});
@@ -1948,7 +1989,7 @@ async function sendMessage(){
    const msgRef=chatRef.collection('messages').doc();
    const batch=db.batch();
    batch.set(msgRef,{senderId:currentUser.uid,text:text,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-   batch.set(chatRef,{lastMessage:text,lastSenderId:currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   batch.set(chatRef,{lastMessage:text,lastSenderId:currentUser.uid,unreadCounts:(activePeer&&activePeer.uid?{[activePeer.uid]:firebase.firestore.FieldValue.increment(1)}:{}),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
    await batch.commit();
    hideDbNotice();
    notifyPush({kind:'message',chatId:activeChatId,messageId:msgRef.id});
