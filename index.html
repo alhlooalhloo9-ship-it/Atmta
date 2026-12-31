@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v55-broadcast"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v56-invite-apk-first"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -386,11 +386,13 @@ body.in-chat header.top,body.in-chat .installbar{display:none!important}
   <div id="inviteTitle" style="font-weight:900;font-size:17px;margin:6px 0">دعوة إلى راسلني</div>
   <p id="inviteText" style="font-size:14px;line-height:1.9;color:#49665c;margin:0 0 12px"></p>
   <div id="inviteActions">
-   <button class="primary" id="inviteOpenApp" type="button" style="display:none" onclick="openInviteInApp()">📱 افتح في تطبيق راسلني</button>
-   <button class="primary" type="button" onclick="inviteSignup()">إنشاء حساب والبدء</button>
-   <button class="secondary" type="button" onclick="inviteLogin()">عندي حساب — تسجيل الدخول</button>
-   <a class="secondary" id="inviteDownload" href="/api/apk" download onclick="copyInviteLinkForInstall()" style="display:block;text-decoration:none;text-align:center">⬇ تثبيت تطبيق راسلني (أندرويد)</a>
-   <div class="notice" style="text-align:right">الأسهل: أنشئ حسابك هنا أولاً وستفتح محادثة صاحب الدعوة تلقائياً، ثم ثبّت التطبيق وسجّل دخولك بنفس الحساب وستجد المحادثة جاهزة. وإن ثبّتّ التطبيق أولاً، فعند الضغط على زر التثبيت يُنسخ رابط الدعوة تلقائياً: افتح التطبيق والصقه في خانة «عندك رابط دعوة؟» بالأسفل، أو اضغط رابط الدعوة نفسه من جديد (ضمن 24 ساعة). تنزيل التطبيق من خارج المتجر يحتاج سماح «تثبيت تطبيقات غير معروفة».</div>
+   <a class="primary" id="inviteDownload" href="/api/apk" download onclick="copyInviteLinkForInstall()" style="display:block;text-decoration:none;text-align:center;font-size:17px;padding:16px">⬇ تنزيل تطبيق راسلني</a>
+   <button class="secondary" id="inviteOpenApp" type="button" style="display:none" onclick="openInviteInApp()">📱 عندي التطبيق — افتحه</button>
+   <div class="notice" style="text-align:right">١) نزّل التطبيق وثبّته. ٢) افتحه وأنشئ حسابك وفعّل الإشعارات. ٣) ارجع واضغط رابط الدعوة نفسه من جديد، وستفتح محادثة صاحب الدعوة داخل التطبيق تلقائياً. عند الضغط على زر التنزيل يُنسخ رابط الدعوة أيضاً، فيمكنك لصقه داخل التطبيق في خانة «عندك رابط دعوة؟». الرابط صالح 24 ساعة، وتنزيل التطبيق من خارج المتجر يحتاج سماح «تثبيت تطبيقات غير معروفة».</div>
+   <div style="margin-top:10px;font-size:13px;color:#49665c">أو تابع بالمتصفح:
+    <button type="button" onclick="inviteSignup()" style="background:none;border:0;color:#0e8a63;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:2px">إنشاء حساب</button> ·
+    <button type="button" onclick="inviteLogin()" style="background:none;border:0;color:#0e8a63;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:2px">تسجيل الدخول</button>
+   </div>
   </div>
  </div>
  <div class="panel" id="pasteInvitePanel" style="text-align:center">
@@ -3391,12 +3393,12 @@ async function showInviteLanding(){
   if(currentUser)return; // مسجل بالمتصفح: resolvePendingInvite يفتح المحادثة مباشرة
   const who=inv.ownerName||'أحد المستخدمين';
   document.getElementById('inviteTitle').textContent='📨 دعوة من '+who;
-  document.getElementById('inviteText').textContent=who+(inv.ownerUsername?(' (@'+inv.ownerUsername+')'):'')+' يدعوك لمراسلته على راسلني. إن كان التطبيق مثبّتاً عندك ستفتح محادثتكما داخله مباشرة، وإن لم يكن مثبّتاً ثبّته من الزر بالأسفل ثم أنشئ حسابك. الرابط صالح حتى '+new Date(inv.expiresAt).toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})+'.';
+  document.getElementById('inviteText').textContent=who+(inv.ownerUsername?(' (@'+inv.ownerUsername+')'):'')+' يدعوك لمراسلته على راسلني. نزّل التطبيق أولاً حتى تعمل الإشعارات والإعدادات عندك، ثم أنشئ حسابك داخله وارجع اضغط رابط الدعوة لتفتح محادثتكما تلقائياً. الرابط صالح حتى '+new Date(inv.expiresAt).toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})+'.';
   panel.style.display='block';
   if(canOpenInviteInApp()){
    const ob=document.getElementById('inviteOpenApp');if(ob)ob.style.display='block';
    const dl=document.getElementById('inviteDownload');
-   if(dl){dl.className='primary';dl.textContent='⬇ تثبيت تطبيق راسلني الآن';}
+   if(dl){dl.className='primary';dl.textContent='⬇ تنزيل تطبيق راسلني';}
   }
  }catch(e){console.error('invite landing',e);}
 }
