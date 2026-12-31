@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v39-selection-fix"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v40-chathead-color"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -140,8 +140,11 @@ button:active{transform:scale(.96)}
 .nav b{font-size:19px;font-weight:500;line-height:1}
 .nav.active{color:#0b6b4d;background:var(--mint);font-weight:900;box-shadow:inset 0 0 0 1.5px var(--mint2)}
 .nav.active b{transform:translateY(-1px) scale(1.08)}
-.chathead{display:flex;align-items:center;gap:11px;padding:2px 0 14px;border-bottom:1px solid var(--line)}
-.chathead strong{color:var(--deep)}
+.chathead{display:flex;align-items:center;gap:11px;padding:10px 12px;margin-bottom:4px;border:1px solid rgba(61,220,151,.35);border-radius:20px;background:linear-gradient(140deg,#0e8a63,#0b3d2e 65%,#083026);color:#fff;box-shadow:0 12px 26px rgba(11,61,46,.28)}
+.chathead strong{color:#fff}
+.chathead .muted{color:#bfe9d6}
+.chathead .back,.chathead .callbtn,.chathead .chatmenu{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.chathead .avatar{border:2px solid rgba(255,255,255,.55)}
 .back{background:var(--soft);border-radius:50%;width:40px;height:40px;color:#0b6b4d;font-size:22px;flex:none}
 #chat{display:none;flex-direction:column;overflow:hidden;padding-bottom:14px}
 #chat.active{display:flex}
