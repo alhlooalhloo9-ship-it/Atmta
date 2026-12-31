@@ -216,7 +216,12 @@ module.exports = async (req, res) => {
         isSelf: u._id === caller.uid,
         isAdmin: uids.includes(u._id)
       })).sort((a, b) => String(b.lastSeenAt || '').localeCompare(String(a.lastSeenAt || '')));
-      return send(res, 200, { ok: true, users: list });
+      let imageShareEnabled = true;
+      try {
+        const feat = await fsReq(sa, token, 'GET', '/appConfig/features');
+        if (feat.ok && docFields(feat.data).imageShareEnabled === false) imageShareEnabled = false;
+      } catch (e) {}
+      return send(res, 200, { ok: true, users: list, imageShareEnabled });
     }
 
     if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'method_not_allowed' });
@@ -271,6 +276,15 @@ module.exports = async (req, res) => {
       await audit(sa, token, caller, 'create_account', newUid, username);
       // كلمة المرور تُعاد مرة واحدة فقط للأدمن ليعطيها للمستخدم؛ لا تُحفظ ولا تُسجَّل.
       return send(res, 200, { ok: true, action, uid: newUid, username, displayName, password });
+    }
+    if (action === 'set_image_share_global') {
+      if (typeof body.value !== 'boolean') return send(res, 400, { ok: false, error: 'invalid_value' });
+      await patchFields(sa, token, 'appConfig/features', {
+        imageShareEnabled: { booleanValue: body.value },
+        imageShareAt: { timestampValue: new Date().toISOString() }
+      });
+      await audit(sa, token, caller, action, '', '', 'imageShareEnabled=' + body.value);
+      return send(res, 200, { ok: true, action, imageShareEnabled: body.value });
     }
     const targetUid = String(body.uid || '').trim();
     if (!targetUid || targetUid.length > 200) return send(res, 400, { ok: false, error: 'invalid_uid' });

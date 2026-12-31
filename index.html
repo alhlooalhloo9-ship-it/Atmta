@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v50-native-push"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v50-image-share-admin-control"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -438,7 +438,7 @@ body.in-chat header.top,body.in-chat .installbar{display:none!important}
  <div class="section-head"><h2>حسابي</h2></div><div class="panel profile"><div class="avatar" id="profileAvatar">ح</div><h3 id="profileName">زائر</h3><p id="profileEmail">لم تسجل الدخول</p><span class="pill" id="profileState">وضع المعاينة</span><div id="photoBtns" style="display:none;margin-top:12px"><button class="secondary" type="button" style="margin:0" onclick="document.getElementById('profilePhotoInput').click()">📷 تغيير الصورة الشخصية</button><input id="profilePhotoInput" type="file" accept="image/*" hidden onchange="onProfilePhotoPicked(this)"><div class="notice" id="photoStatus" style="display:none;text-align:right"></div></div><button class="secondary" id="signOutBtn" style="display:none" onclick="googleSignOut()">تسجيل الخروج</button></div><div class="panel" id="presencePanel" style="display:none"><label class="presrow"><span><b>إظهار «متصل الآن» وآخر ظهور</b><br><span class="muted">إذا أوقفته لن يرى أصدقاؤك أنك متصل ولا آخر ظهور لك.</span></span><input type="checkbox" id="showPresenceToggle" checked onchange="setShowPresence(this.checked)"></label></div><div class="panel" id="sharePanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:6px">📨 مشاركة حسابي</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">رابطك الخاص يُنشأ <b>تلقائياً</b> لحسابك ويتجدّد كل 24 ساعة. شاركه عبر واتساب أو أي وسيلة: إن كان تطبيق راسلني مثبّتاً عند من يضغطه فُتحت محادثتك داخل التطبيق مباشرة، وإن لم يكن مثبّتاً حوّله الرابط نفسه لتثبيت التطبيق ثم إنشاء حسابه وفتح محادثتك.</div><button class="primary" id="shareBtn" type="button" onclick="shareMyAccount()">مشاركة حسابي</button><div id="shareLinkWrap" style="display:none;margin-top:10px"><input id="shareLinkInput" class="field" readonly dir="ltr" style="text-align:left;margin-bottom:8px"><div style="display:flex;gap:8px"><button class="secondary" type="button" style="margin:0" onclick="copyShareLink()">نسخ الرابط</button><button class="secondary" type="button" style="margin:0" onclick="revokeShareLink()">إلغاء الرابط</button></div></div><div id="shareStatus" class="notice" style="display:none"></div></div>
 <div class="panel" id="changePasswordPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">تغيير كلمة المرور</div><label class="label" for="newPasswordInput">كلمة المرور الجديدة</label><div class="pw-wrap"><input id="newPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل، والأطول أفضل" autocomplete="new-password" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('newPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><button class="primary" type="button" onclick="changeOwnPassword()">تغيير كلمة المرور</button><div id="changePasswordStatus" class="notice" style="display:none"></div></div>
 <div class="panel" id="pushPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:6px">🔔 إشعارات المكالمات والرسائل</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">فعّلها حتى ترن المكالمة وتصل الرسائل حتى لو كان التطبيق مغلقاً. يحتاج إذن إشعارات من المتصفح، والأفضل تثبيت التطبيق على الشاشة الرئيسية وعدم حظر الإشعارات أو تقييد البطارية عنه.</div><button class="primary" id="pushEnableBtn" type="button" onclick="enablePush()">تفعيل الإشعارات على هذا الجهاز</button><div id="pushStatus" class="notice" style="display:none"></div></div>
-<div class="panel admin-panel" id="adminPanel" style="display:none"><div class="admin-hero"><span class="admin-chip"><i></i>لوحة الإدارة</span><div class="admin-hero-title">مرحباً، مدير النظام</div><div class="admin-hero-sub">نظرة شاملة على أداء التطبيق. الأقسام مرتبة في مجلدات: اضغط عنوان المجلد لفتحه أو إغلاقه حتى لا تتراكم الطبقات. 🔒 محادثات المستخدمين خاصة ولا تظهر في لوحة الإدارة حفاظاً على السرية.</div></div><div class="admin-stats"><div class="admin-stat users"><div class="ic">👥</div><div class="val" id="statUsers">—</div><div class="lab">إجمالي المستخدمين</div></div><div class="admin-stat new"><div class="ic">🆕</div><div class="val" id="statNew">—</div><div class="lab">حسابات جديدة غير مقروءة</div></div></div><details class="admin-folder" id="folderNewAccounts" open><summary>🆕 حسابات جديدة <span id="newAccountsBadge" style="display:none;background:#c0392b;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px"></span></summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">يظهر هنا كل حساب يُنشأ لأول مرة (الاسم و@username ووقت الإنشاء وموقع التسجيل التقريبي — الدولة والمدينة من عنوان الاتصال دون GPS، وVPN قد يغيّره — لا كلمة مرور أبداً). إذا نسي مستخدم كلمة سره أعد تعيينها له بكلمة مؤقتة من مجلد «إعادة تعيين كلمة المرور».</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="button" style="flex:1" onclick="loadNewAccounts()">تحديث الحسابات الجديدة</button><button class="primary" type="button" style="flex:1" onclick="markAllNewAccountsRead()">تعليم الكل كمقروء</button></div><div id="newAccountsList" style="margin-top:12px"></div></div></details><details class="admin-folder" id="folderAdminUsers" open><summary>👥 المستخدمون وصلاحيات الأدمن <span class="admin-count" id="adminUsersCount" style="display:none"></span></summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">كل إجراء خطير يطلب تأكيداً قبل التنفيذ ويُسجَّل في سجل الأدمن. جرّب أولاً على الحساب التجريبي. موقع التسجيل تقريبي (دولة/مدينة من عنوان الاتصال، وVPN قد يغيّره) والحسابات القديمة تظهر «غير معروف».</div><label class="label" for="adminDisplayNameInput">اسمك الظاهر عند مراسلة المستخدمين</label><div style="display:flex;gap:8px;margin-bottom:10px"><input id="adminDisplayNameInput" class="field" placeholder="الإدارة" maxlength="40" style="flex:1;margin:0"><button class="primary" type="button" style="flex:none;width:auto;padding:0 18px" onclick="saveAdminDisplayName()">حفظ الاسم</button></div><div style="font-size:12.5px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">يظهر هذا الاسم عند المستخدم بدل اسمك الشخصي عندما تراسله من زر «مراسلة».</div><input id="adminUserSearch" class="field" placeholder="ابحث بالاسم أو @username" style="margin-bottom:10px" oninput="renderAdminUsers()"><button class="primary" type="button" onclick="loadAdminUsers()">تحديث قائمة المستخدمين</button><div id="adminUsersList" style="margin-top:12px"></div></div></details><details class="admin-folder" id="folderCreateAccount"><summary>➕ إنشاء حساب لمستخدم</summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">أنشئ حساباً جاهزاً وابعته للمستخدم مع اسم المستخدم وكلمة المرور ليدخل مباشرة. كلمة المرور تظهر مرة واحدة فقط بعد الإنشاء، واطلب منه تغييرها بعد أول دخول من «حسابي».</div><label class="label" for="adminCreateName">اسم العرض</label><input id="adminCreateName" class="field" placeholder="مثال: محمد" maxlength="80" style="margin-bottom:10px"><label class="label" for="adminCreateUsername">اسم المستخدم (إنجليزي)</label><input id="adminCreateUsername" class="field" placeholder="مثال: mohammad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminCreatePassword">كلمة المرور (اختياري — تُولَّد إن تركتها فارغة)</label><input id="adminCreatePassword" class="field" type="text" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left;margin-bottom:10px"><button class="primary" id="adminCreateBtn" type="button" onclick="adminCreateAccount()">إنشاء الحساب</button><div id="adminCreateResult" class="notice" style="display:none;margin-top:12px;white-space:pre-line;word-break:break-word"></div><button class="primary" id="adminCreateCopy" type="button" style="display:none;margin-top:8px" onclick="copyAdminCreateResult()">نسخ بيانات الدخول لإرسالها</button></div></details><details class="admin-folder" id="folderResetPassword"><summary>🔑 إعادة تعيين كلمة المرور</summary><div class="admin-folder-body"><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: mohammad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button></div></details><details class="admin-folder" id="folderServerSettings"><summary>⚙️ إعدادات الخادم (القواعد والإشعارات)</summary><div class="admin-folder-body"><div style="font-weight:800;font-size:14px;margin-bottom:6px">قواعد قاعدة البيانات</div><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">ينشر قواعد الأمان الحالية مباشرة دون فتح Firebase Console. اضغطه مرة واحدة بعد كل تحديث يطلب نشر القواعد.</div><button class="primary" id="adminPublishRulesBtn" type="button" onclick="adminPublishRules()">نشر قواعد قاعدة البيانات</button><div style="border-top:1px solid rgba(125,211,252,.18);margin:16px 0 12px"></div><div style="font-weight:800;font-size:14px;margin-bottom:6px">مفتاح إشعارات الويب (VAPID)</div><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">مرة واحدة: من Firebase Console ← إعدادات المشروع ← Cloud Messaging ← Web Push certificates ← Generate key pair، والصق المفتاح العام هنا واحفظه. بدونه لا تعمل إشعارات التطبيق المغلق.</div><label class="label" for="adminVapidInput">المفتاح العام VAPID</label><input id="adminVapidInput" class="field" placeholder="الصق المفتاح العام هنا" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><button class="primary" id="adminVapidBtn" type="button" onclick="adminSaveVapid()">حفظ مفتاح الإشعارات</button></div></details><div id="adminStatus" class="notice" style="display:none"></div></div>
+<div class="panel admin-panel" id="adminPanel" style="display:none"><div class="admin-hero"><span class="admin-chip"><i></i>لوحة الإدارة</span><div class="admin-hero-title">مرحباً، مدير النظام</div><div class="admin-hero-sub">نظرة شاملة على أداء التطبيق. الأقسام مرتبة في مجلدات: اضغط عنوان المجلد لفتحه أو إغلاقه حتى لا تتراكم الطبقات. 🔒 محادثات المستخدمين خاصة ولا تظهر في لوحة الإدارة حفاظاً على السرية.</div></div><div class="admin-stats"><div class="admin-stat users"><div class="ic">👥</div><div class="val" id="statUsers">—</div><div class="lab">إجمالي المستخدمين</div></div><div class="admin-stat new"><div class="ic">🆕</div><div class="val" id="statNew">—</div><div class="lab">حسابات جديدة غير مقروءة</div></div></div><details class="admin-folder" id="folderNewAccounts" open><summary>🆕 حسابات جديدة <span id="newAccountsBadge" style="display:none;background:#c0392b;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px"></span></summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">يظهر هنا كل حساب يُنشأ لأول مرة (الاسم و@username ووقت الإنشاء وموقع التسجيل التقريبي — الدولة والمدينة من عنوان الاتصال دون GPS، وVPN قد يغيّره — لا كلمة مرور أبداً). إذا نسي مستخدم كلمة سره أعد تعيينها له بكلمة مؤقتة من مجلد «إعادة تعيين كلمة المرور».</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="button" style="flex:1" onclick="loadNewAccounts()">تحديث الحسابات الجديدة</button><button class="primary" type="button" style="flex:1" onclick="markAllNewAccountsRead()">تعليم الكل كمقروء</button></div><div id="newAccountsList" style="margin-top:12px"></div></div></details><details class="admin-folder" id="folderAdminUsers" open><summary>👥 المستخدمون وصلاحيات الأدمن <span class="admin-count" id="adminUsersCount" style="display:none"></span></summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">كل إجراء خطير يطلب تأكيداً قبل التنفيذ ويُسجَّل في سجل الأدمن. جرّب أولاً على الحساب التجريبي. موقع التسجيل تقريبي (دولة/مدينة من عنوان الاتصال، وVPN قد يغيّره) والحسابات القديمة تظهر «غير معروف».</div><label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.8;margin-bottom:12px;background:rgba(125,211,252,.08);border-radius:14px;padding:12px"><input id="adminImageShareToggle" type="checkbox" checked style="margin-top:5px" onchange="setGlobalImageShare(this.checked)"><span><b>مشاركة وحفظ الصور للمستخدمين</b><br><span style="color:#a9c6e8;font-size:12.5px">مفتاح عام: إذا أوقفته اختفت أزرار المشاركة والحفظ عن كل المستخدمين فوراً. ولكل مستخدم أيضاً صلاحية «حفظ ومشاركة الصور» في بطاقته تحت.</span></span></label><label class="label" for="adminDisplayNameInput">اسمك الظاهر عند مراسلة المستخدمين</label><div style="display:flex;gap:8px;margin-bottom:10px"><input id="adminDisplayNameInput" class="field" placeholder="الإدارة" maxlength="40" style="flex:1;margin:0"><button class="primary" type="button" style="flex:none;width:auto;padding:0 18px" onclick="saveAdminDisplayName()">حفظ الاسم</button></div><div style="font-size:12.5px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">يظهر هذا الاسم عند المستخدم بدل اسمك الشخصي عندما تراسله من زر «مراسلة».</div><input id="adminUserSearch" class="field" placeholder="ابحث بالاسم أو @username" style="margin-bottom:10px" oninput="renderAdminUsers()"><button class="primary" type="button" onclick="loadAdminUsers()">تحديث قائمة المستخدمين</button><div id="adminUsersList" style="margin-top:12px"></div></div></details><details class="admin-folder" id="folderCreateAccount"><summary>➕ إنشاء حساب لمستخدم</summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">أنشئ حساباً جاهزاً وابعته للمستخدم مع اسم المستخدم وكلمة المرور ليدخل مباشرة. كلمة المرور تظهر مرة واحدة فقط بعد الإنشاء، واطلب منه تغييرها بعد أول دخول من «حسابي».</div><label class="label" for="adminCreateName">اسم العرض</label><input id="adminCreateName" class="field" placeholder="مثال: محمد" maxlength="80" style="margin-bottom:10px"><label class="label" for="adminCreateUsername">اسم المستخدم (إنجليزي)</label><input id="adminCreateUsername" class="field" placeholder="مثال: mohammad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminCreatePassword">كلمة المرور (اختياري — تُولَّد إن تركتها فارغة)</label><input id="adminCreatePassword" class="field" type="text" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left;margin-bottom:10px"><button class="primary" id="adminCreateBtn" type="button" onclick="adminCreateAccount()">إنشاء الحساب</button><div id="adminCreateResult" class="notice" style="display:none;margin-top:12px;white-space:pre-line;word-break:break-word"></div><button class="primary" id="adminCreateCopy" type="button" style="display:none;margin-top:8px" onclick="copyAdminCreateResult()">نسخ بيانات الدخول لإرسالها</button></div></details><details class="admin-folder" id="folderResetPassword"><summary>🔑 إعادة تعيين كلمة المرور</summary><div class="admin-folder-body"><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: mohammad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button></div></details><details class="admin-folder" id="folderServerSettings"><summary>⚙️ إعدادات الخادم (القواعد والإشعارات)</summary><div class="admin-folder-body"><div style="font-weight:800;font-size:14px;margin-bottom:6px">قواعد قاعدة البيانات</div><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">ينشر قواعد الأمان الحالية مباشرة دون فتح Firebase Console. اضغطه مرة واحدة بعد كل تحديث يطلب نشر القواعد.</div><button class="primary" id="adminPublishRulesBtn" type="button" onclick="adminPublishRules()">نشر قواعد قاعدة البيانات</button><div style="border-top:1px solid rgba(125,211,252,.18);margin:16px 0 12px"></div><div style="font-weight:800;font-size:14px;margin-bottom:6px">مفتاح إشعارات الويب (VAPID)</div><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">مرة واحدة: من Firebase Console ← إعدادات المشروع ← Cloud Messaging ← Web Push certificates ← Generate key pair، والصق المفتاح العام هنا واحفظه. بدونه لا تعمل إشعارات التطبيق المغلق.</div><label class="label" for="adminVapidInput">المفتاح العام VAPID</label><input id="adminVapidInput" class="field" placeholder="الصق المفتاح العام هنا" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><button class="primary" id="adminVapidBtn" type="button" onclick="adminSaveVapid()">حفظ مفتاح الإشعارات</button></div></details><div id="adminStatus" class="notice" style="display:none"></div></div>
 <div class="panel"><div class="person"><div class="meta"><strong>رقم الهاتف</strong><p>غير مربوط في نسخة المعاينة</p></div></div><div class="person"><div class="meta"><strong>الخصوصية</strong><p>عند إنشاء الحساب يُحفظ موقع تسجيل تقريبي (الدولة والمدينة من عنوان الاتصال، دون GPS) يراه مشرف التطبيق فقط، ولا يراه المستخدمون الآخرون.</p></div></div><div class="person"><div class="meta"><strong>الإشعارات</strong><p>تنبيهات الرسائل الجديدة</p></div></div><div class="person"><div class="meta"><strong>حول التطبيق</strong><p id="aboutText">راسلني 📨 · إصدار الويب 35 · تصميم أخضر ونعناعي · مراسلة حقيقية عبر Firestore</p><button class="secondary" type="button" style="margin-top:8px" onclick="checkAppUpdate()">🔄 التحقق من التحديث</button><div id="updateCheckStatus" class="notice" style="display:none;margin-top:8px"></div></div></div></div>
 </section>
 <section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">محمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div><div class="sp"></div><button class="callbtn" type="button" aria-label="مكالمة صوتية" title="مكالمة صوتية" onclick="startCall('audio')">📞</button><button class="callbtn" type="button" aria-label="مكالمة فيديو" title="مكالمة فيديو" onclick="startCall('video')">🎥</button><button class="chatmenu" type="button" aria-label="خيارات المحادثة" onclick="chatMenu()">⋯</button></div><div class="selbar" id="selBar"><b id="selCount">0 محددة</b><button type="button" onclick="selectAllMine()">تحديد الكل</button><button type="button" class="danger" id="selDeleteBtn" onclick="deleteSelected()">🗑 حذف</button><button type="button" onclick="exitSelection()">إلغاء</button></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer" id="composer"><div class="composer-pill"><button class="emoji-btn" type="button" onclick="insertEmoji()" title="إيموجي" aria-label="إضافة إيموجي">😊</button><input id="messageInput" placeholder="اكتب رسالة..." oninput="onTypingInput()" onkeydown="if(event.key==='Enter')sendMessage()"><div class="rec-inline" id="recInline" aria-live="polite"><span class="recdot"></span><span id="recTimer">0:00</span><span id="recHint">اسحب للأعلى للقفل 🔒</span><button id="recCancelBtn" type="button" onclick="cancelRecording(true)" aria-label="إلغاء التسجيل">🗑 إلغاء</button></div><button class="attach" id="attachBtn" type="button" onclick="attachMenu()" title="إرسال صورة" aria-label="إرسال صورة من المعرض أو الكاميرا">📷</button></div><input id="imageInputGallery" type="file" accept="image/*" hidden onchange="onImagePicked(this)"><input id="imageInputCamera" type="file" accept="image/*" capture="environment" hidden onchange="onImagePicked(this)"><button class="mic" id="micBtn" type="button" title="اضغط مطولاً للتسجيل" aria-label="اضغط مطولاً لتسجيل رسالة صوتية، اسحب للأعلى للقفل، اسحب لليسار للإلغاء">🎤</button><button class="send" id="sendBtn" type="button" onclick="composerSend()" aria-label="إرسال">➤</button><div class="lock-ind" id="lockInd" aria-hidden="true">🔓<small>⌃</small></div><div class="voice-toast" id="voiceToast" role="status"></div></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
@@ -446,7 +446,7 @@ body.in-chat header.top,body.in-chat .installbar{display:none!important}
 <div class="noticewrap" id="noticeWrap" role="alertdialog" aria-modal="true" aria-labelledby="noticeTitle"><div class="noticecard"><div class="nicon" id="noticeIcon">📨</div><h2 id="noticeTitle"></h2><p id="noticeText"></p><button class="nok" type="button" onclick="hideAppNotice()">حسناً</button></div></div>
 <div class="sheetwrap" id="sheetWrap" role="dialog" aria-modal="true"><div class="sheet" id="sheetBox"></div></div>
 <div class="img-overlay img-preview" id="imagePreview" role="dialog" aria-modal="true" aria-label="معاينة الصورة قبل الإرسال"><div class="bar"><span>معاينة الصورة</span><button class="x" type="button" onclick="cancelImagePreview()" aria-label="إلغاء إرسال الصورة">✕</button></div><div class="stage"><img id="imagePreviewImg" alt="الصورة المختارة"></div><div class="caprow"><input id="imageCaptionInput" placeholder="تعليق اختياري…" maxlength="1000" onkeydown="if(event.key==='Enter')sendPendingImage()"><button class="sendimg" id="imageSendBtn" type="button" onclick="sendPendingImage()">إرسال ➤</button></div></div>
-<div class="img-overlay img-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="عرض الصورة"><div class="bar"><span>📷 صورة</span><button class="act" type="button" onclick="shareViewerImage()">↗ مشاركة</button><button class="act" type="button" onclick="saveViewerImage()">⬇ حفظ</button><button class="x" type="button" onclick="closeImageViewer()" aria-label="إغلاق الصورة">✕</button></div><div class="stage"><img id="imageViewerImg" alt="صورة مرسلة"></div><div class="vcaption" id="imageViewerCaption"></div></div>
+<div class="img-overlay img-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="عرض الصورة"><div class="bar"><span>📷 صورة</span><button class="act" id="imgShareBtn" type="button" onclick="shareViewerImage()">↗ مشاركة</button><button class="act" id="imgSaveBtn" type="button" onclick="saveViewerImage()">⬇ حفظ</button><button class="x" type="button" onclick="closeImageViewer()" aria-label="إغلاق الصورة">✕</button></div><div class="stage"><img id="imageViewerImg" alt="صورة مرسلة"></div><div class="vcaption" id="imageViewerCaption"></div></div>
 <div class="call-overlay" id="callOverlay" role="dialog" aria-modal="true" aria-label="مكالمة">
 <video class="remote" id="callRemoteVideo" autoplay playsinline></video><div class="shade"></div>
 <video class="call-local" id="callLocalVideo" autoplay playsinline muted></video>
@@ -510,12 +510,16 @@ const firebaseConfig={apiKey:"AIzaSyBLhi--ZCnIN5U86EywBm1xDCUQ0RncK0w",authDomai
 let firebaseAuth=null,db=null,currentUser=null,activeChatId=null,activePeer=null;
 let myAccountStatus='active';
 let myPermissions={text:true,image:true,voice:true,calls:true,saveImages:true,screenshot:true};
-const PERMISSION_LABELS={text:'المراسلة النصية',image:'إرسال الصور',voice:'إرسال الصوتيات ومشاركة الصوت',calls:'المكالمات الصوتية والفيديو',saveImages:'حفظ الصور',screenshot:'تصوير الشاشة'};
+let globalImageShare=true,unsubAppFeatures=null;
+function imageShareAllowed(){return isAdminUser||(globalImageShare&&myPermissions.saveImages!==false);}
+function paintImageShareButtons(){const show=imageShareAllowed();['imgShareBtn','imgSaveBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=show?'':'none';});const t=document.getElementById('adminImageShareToggle');if(t)t.checked=globalImageShare;}
+const PERMISSION_LABELS={text:'المراسلة النصية',image:'إرسال الصور',voice:'إرسال الصوتيات ومشاركة الصوت',calls:'المكالمات الصوتية والفيديو',saveImages:'حفظ ومشاركة الصور',screenshot:'تصوير الشاشة'};
 function permBlocked(key){if(myPermissions[key]!==false)return false;alert('أوقف إدارة التطبيق صلاحية «'+(PERMISSION_LABELS[key]||key)+'» عن حسابك. تواصل مع الإدارة إن احتجتها.');return true;}
 function applyMyPermissions(p){
  myPermissions={text:true,image:true,voice:true,calls:true,saveImages:true,screenshot:true};
  if(p&&typeof p==='object')for(const k of Object.keys(myPermissions))if(typeof p[k]==='boolean')myPermissions[k]=p[k];
  document.body.classList.toggle('no-save',myPermissions.saveImages===false||myPermissions.screenshot===false);
+ paintImageShareButtons();
  // منع تصوير الشاشة فعلياً داخل غلاف أندرويد (FLAG_SECURE)؛ المتصفح لا يملك وسيلة لمنعه.
  try{if(window.RaselniAndroid&&window.RaselniAndroid.setScreenshotAllowed)window.RaselniAndroid.setScreenshotAllowed(myPermissions.screenshot!==false);}catch(e){}
 }
@@ -1705,7 +1709,7 @@ function imageFileFromMessage(m){
  return new File([bytes],'raselni-'+String(m&&m.id||Date.now())+'.'+ext,{type:mime});
 }
 function saveImageMessage(m){
- if(permBlocked('saveImages'))return;
+ if(!imageShareAllowed()){voiceToast('حفظ ومشاركة الصور موقوف من إدارة التطبيق');return;}
  try{
   const file=imageFileFromMessage(m);const url=URL.createObjectURL(file);
   const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
@@ -1713,7 +1717,7 @@ function saveImageMessage(m){
  }catch(e){console.error('save image',e);alert('تعذر حفظ الصورة على هذا الجهاز.');}
 }
 function shareImageMessage(m){
- if(permBlocked('saveImages'))return;
+ if(!imageShareAllowed()){voiceToast('حفظ ومشاركة الصور موقوف من إدارة التطبيق');return;}
  let file;try{file=imageFileFromMessage(m);}catch(e){alert('تعذر تجهيز الصورة للمشاركة.');return;}
  const caption=(m&&m.text&&m.text!=='📷 صورة')?m.text:'صورة من راسلني 📨';
  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
@@ -1725,16 +1729,18 @@ function shareImageMessage(m){
  saveImageMessage(m);
 }
 function showImageOptions(m){
- showSheet('📷 صورة','اختر ما تريد فعله بهذه الصورة.',[
-  {label:'↗ مشاركة خارج التطبيق',fn:()=>shareImageMessage(m)},
-  {label:'⬇ حفظ على الجهاز',fn:()=>saveImageMessage(m)},
-  {label:'☑ تحديد لحذفها',fn:()=>enterSelection(m)}
- ]);
+ const opts=[];
+ if(imageShareAllowed()){
+  opts.push({label:'↗ مشاركة خارج التطبيق',fn:()=>shareImageMessage(m)});
+  opts.push({label:'⬇ حفظ على الجهاز',fn:()=>saveImageMessage(m)});
+ }
+ opts.push({label:'☑ تحديد لحذفها',fn:()=>enterSelection(m)});
+ showSheet('📷 صورة','اختر ما تريد فعله بهذه الصورة.',opts);
 }
 function saveViewerImage(){if(viewerMsg)saveImageMessage(viewerMsg);}
 function shareViewerImage(){if(viewerMsg)shareImageMessage(viewerMsg);}
 function openImageViewer(m){
- viewerMsg=m;
+ viewerMsg=m;paintImageShareButtons();
  document.getElementById('imageViewerImg').src=m.imageData;
  document.getElementById('imageViewerCaption').textContent=(m.text&&m.text!=='📷 صورة')?m.text:'';
  document.getElementById('imageViewer').classList.add('on');
@@ -1975,7 +1981,7 @@ if(firebaseAuth){
    // قائمة حقيقية مخزنة فوراً (دون انتظار الشبكة أو حفظ الملف)، ثم تحديث لحظي بالخلفية
    try{const cached=JSON.parse(localStorage.getItem('alhloo_chats_'+user.uid)||'null');if(cached)renderChatRows(cached,user);}catch(e){}
    await dbReady;
-   subscribeAliases(user);subscribeHidden(user);subscribeChats(user);startPresence(user);startIncomingListener(user);resolvePendingInvite(user);ensureMyShareLink(user).catch(e=>console.error('auto share link',e));watchMyAccountStatus(user);setTimeout(()=>refreshPushRegistration(user),1200);setTimeout(()=>openChatDeepLink(user),600);
+   subscribeAliases(user);subscribeHidden(user);subscribeChats(user);startPresence(user);startIncomingListener(user);resolvePendingInvite(user);ensureMyShareLink(user).catch(e=>console.error('auto share link',e));watchMyAccountStatus(user);setTimeout(()=>refreshPushRegistration(user),1200);
    saveUserProfile(user).then(()=>hideDbNotice()).catch(e=>showDbNotice(e));
   }else{
    const firstResolve=!authResolved;authResolved=true;window.__instantUid=null;try{localStorage.removeItem('alhloo_last_uid');}catch(e){}
@@ -2253,11 +2259,13 @@ function paintAccountStatus(){
 async function watchMyAccountStatus(user){
  if(unsubMyProfile){unsubMyProfile();unsubMyProfile=null;}
  if(unsubAdminNotice){unsubAdminNotice();unsubAdminNotice=null;}
+ if(unsubAppFeatures){unsubAppFeatures();unsubAppFeatures=null;}
  await dbReady;if(!db||!currentUser||currentUser.uid!==user.uid)return;
  unsubMyProfile=db.collection('users').doc(user.uid).onSnapshot(doc=>{
   const d=doc.exists?doc.data():{};
   myAccountStatus=d.accountStatus||'active';paintAccountStatus();applyMyPermissions(d.permissions);
  },()=>{});
+ unsubAppFeatures=db.collection('appConfig').doc('features').onSnapshot(doc=>{globalImageShare=!(doc.exists&&doc.data().imageShareEnabled===false);paintImageShareButtons();},()=>{});
  unsubAdminNotice=db.collection('adminNotices').doc(user.uid).onSnapshot(doc=>{
   if(!doc.exists)return;const d=doc.data();
   if(!d.message||!d.noticeId)return;
@@ -2281,11 +2289,21 @@ async function adminUsersApi(method,body){
  }
  return data;
 }
+async function setGlobalImageShare(on){
+ const t=document.getElementById('adminImageShareToggle');if(t)t.disabled=true;
+ try{
+  await adminUsersApi('POST',{action:'set_image_share_global',value:!!on});
+  globalImageShare=!!on;paintImageShareButtons();
+  adminSay(on?'فُعّلت مشاركة وحفظ الصور لكل المستخدمين ✅':'أُوقفت مشاركة وحفظ الصور عن كل المستخدمين، واختفت أزرارها عندهم.');
+ }catch(e){if(t)t.checked=!on;adminSay(e.message);}
+ if(t)t.disabled=false;
+}
 async function loadAdminUsers(){
  const list=document.getElementById('adminUsersList');
  list.textContent='جارٍ تحميل المستخدمين…';
  try{
   const data=await adminUsersApi('GET');
+  if(typeof data.imageShareEnabled==='boolean'){globalImageShare=data.imageShareEnabled;paintImageShareButtons();}
   adminUsersCache=data.users||[];adminUsersLoaded=true;renderAdminUsers();
  }catch(e){list.textContent='';adminSay(e.message);}
 }
@@ -2902,46 +2920,10 @@ window.addEventListener('beforeunload',()=>{
 let pushMessaging=null,pushDeviceDocId=null;
 function pushSay(m){const st=document.getElementById('pushStatus');if(!st)return;st.textContent=m;st.style.display=m?'block':'none';}
 function pushSupported(){return 'serviceWorker' in navigator&&'Notification' in window&&window.firebase&&firebase.messaging&&firebase.messaging.isSupported&&firebase.messaging.isSupported();}
-function nativePushAvailable(){return !!(window.RaselniAndroid&&typeof window.RaselniAndroid.getFcmToken==='function');}
-async function openChatDeepLink(user){
- try{
-  const chatId=new URLSearchParams(location.search).get('chatId');
-  if(!chatId||!/^[A-Za-z0-9_-]{3,200}$/.test(chatId)||!user||!db)return;
-  const parts=chatId.split('_');const peerUid=parts.find(u=>u&&u!==user.uid);
-  if(!peerUid||!parts.includes(user.uid))return;
-  history.replaceState(history.state,'',location.pathname);
-  const doc=await db.collection('users').doc(peerUid).get();
-  const d=doc.exists?doc.data():{};
-  startChat({uid:peerUid,displayName:d.displayName||'مستخدم',username:d.username||'',email:d.email||'',photoURL:d.photoURL||d.photo||''});
- }catch(e){console.warn('chat deep link',e);}
-}
-function registerNativePushDevice(user){
- return new Promise(resolve=>{
-  let done=false;const finish=v=>{if(!done){done=true;resolve(v);}};
-  window.__raselniFcmToken=async token=>{
-   try{
-    if(!token){finish(false);return;}
-    pushDeviceDocId=await tokenDocId(token);
-    await db.collection('users').doc(user.uid).collection('devices').doc(pushDeviceDocId).set({
-     token,uid:user.uid,platform:'android',ua:navigator.userAgent.slice(0,200),
-     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    },{merge:true});
-    finish(true);
-   }catch(e){console.warn('native push register',e);finish(false);}
-  };
-  try{window.RaselniAndroid.getFcmToken();}catch(e){finish(false);return;}
-  setTimeout(()=>finish(false),20000);
- });
-}
 function updatePushPanel(user){
  const panel=document.getElementById('pushPanel');if(!panel)return;
  panel.style.display=user?'block':'none';
  if(!user)return;
- if(nativePushAvailable()){
-  let granted=false;try{granted=!!window.RaselniAndroid.hasNotificationPermission();}catch(e){}
-  pushSay(granted?'الإشعارات مفعّلة على هذا الجهاز ✅ ستصلك الرسائل والمكالمات حتى لو كان التطبيق مغلقاً. إذا لم تصل، تأكد أن البطارية لا تقيّد التطبيق.':'اضغط الزر واسمح بالإشعارات حتى ترن المكالمة وتصل الرسائل والتطبيق مغلق.');
-  return;
- }
  if(!pushSupported()){pushSay('هذا المتصفح لا يدعم إشعارات الويب. جرّب Chrome أو Brave محدّثاً وثبّت التطبيق على الشاشة الرئيسية.');return;}
  if(Notification.permission==='granted')pushSay('الإشعارات مفعّلة على هذا الجهاز ✅ إذا لم ترن المكالمة والتطبيق مغلق، تأكد أن الإشعارات غير محظورة وأن البطارية لا تقيّد التطبيق.');
  else if(Notification.permission==='denied')pushSay('الإشعارات محظورة لهذا الموقع. فعّلها من إعدادات المتصفح ← إعدادات المواقع ← الإشعارات، ثم ارجع واضغط التفعيل.');
@@ -2987,33 +2969,14 @@ async function registerPushDevice(user){
 }
 async function refreshPushRegistration(user){
  updatePushPanel(user);
- if(user&&nativePushAvailable()){
-  let granted=false;try{granted=!!window.RaselniAndroid.hasNotificationPermission();}catch(e){}
-  if(granted){try{await registerNativePushDevice(user);}catch(e){console.warn('native push refresh',e);}}
-  return;
- }
  if(user&&pushSupported()&&Notification.permission==='granted'){
   try{await registerPushDevice(user);}catch(e){console.warn('push refresh',e&&e.code);}
  }
 }
 async function enablePush(){
  if(!currentUser){pushSay('سجّل دخولك أولاً.');return;}
+ if(!pushSupported()){pushSay('هذا المتصفح لا يدعم إشعارات الويب. جرّب Chrome أو Brave محدّثاً وثبّت التطبيق.');return;}
  const btn=document.getElementById('pushEnableBtn');btn.disabled=true;
- if(nativePushAvailable()){
-  try{
-   const granted=await new Promise(resolve=>{
-    window.__raselniNotifPermission=v=>resolve(!!v);
-    try{window.RaselniAndroid.requestNotificationPermission();}catch(e){resolve(false);}
-    setTimeout(()=>resolve(false),30000);
-   });
-   if(!granted){pushSay('لم تسمح بالإشعارات. فعّلها من إعدادات الهاتف ← التطبيقات ← راسلني ← الإشعارات، ثم حاول مرة أخرى.');return;}
-   const ok=await registerNativePushDevice(currentUser);
-   pushSay(ok?'تم تفعيل الإشعارات على هذا الجهاز ✅ جرّب إغلاق التطبيق تماماً ثم إرسال رسالة أو الاتصال بهذا الحساب من هاتف آخر.':'تعذر تسجيل هذا الجهاز للإشعارات. تأكد من الإنترنت وحاول مرة أخرى.');
-  }catch(e){console.error('enableNativePush',e);pushSay('تعذر تفعيل الإشعارات. تأكد من الإنترنت وحاول مرة أخرى.');}
-  finally{btn.disabled=false;}
-  return;
- }
- if(!pushSupported()){pushSay('هذا المتصفح لا يدعم إشعارات الويب. جرّب Chrome أو Brave محدّثاً وثبّت التطبيق.');btn.disabled=false;return;}
  try{
   const perm=await Notification.requestPermission();
   if(perm!=='granted'){pushSay('لم تسمح بالإشعارات. فعّلها من إعدادات المتصفح لهذا الموقع ثم حاول مرة أخرى.');return;}
