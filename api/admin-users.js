@@ -47,7 +47,7 @@ async function serviceAccountToken(sa) {
   const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const claims = b64url(JSON.stringify({
     iss: sa.client_email,
-    scope: 'https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/datastore',
+    scope: 'https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging',
     aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600
   }));
   const signer = crypto.createSign('RSA-SHA256');
@@ -164,6 +164,34 @@ async function userChats(sa, token, uid) {
   // خصوصية: لا تُقرأ أسماء الأطراف ولا آخر رسالة؛ المشاركون فقط لغرض المسح الإداري دون عرض
   const chats = await listCollection(sa, token, 'chats', 500, ['participants']);
   return chats.filter(c => Array.isArray(c.participants) && c.participants.includes(uid));
+}
+
+
+async function sendBroadcastPush(sa, token, uid, title, body, chatId) {
+  let sent = 0;
+  try {
+    const devs = await listCollection(sa, token, 'users/' + encodeURIComponent(uid) + '/devices', 20);
+    for (const d of devs) {
+      if (!d.token) continue;
+      const data = { kind: 'message', chatId: String(chatId || '') };
+      const message = d.platform === 'android' ? {
+        token: d.token, data: Object.assign({}, data, { title, body }),
+        android: { priority: 'high', ttl: '3600s' }
+      } : {
+        token: d.token, notification: { title, body }, data,
+        webpush: { headers: { Urgency: 'high', TTL: '3600' },
+          notification: { title, body, icon: '/api/icon?size=192&v=3', badge: '/api/icon?size=192&v=3', tag: 'alhloo-message', vibrate: [200] },
+          fcm_options: { link: '/' } }
+      };
+      const r = await fetch('https://fcm.googleapis.com/v1/projects/' + encodeURIComponent(sa.project_id) + '/messages:send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ message })
+      });
+      if (r.ok) sent++;
+    }
+  } catch (e) { /* فشل الإشعار لا يوقف الرسالة */ }
+  return sent;
 }
 
 module.exports = async (req, res) => {
@@ -292,6 +320,67 @@ module.exports = async (req, res) => {
       });
       await audit(sa, token, caller, action, '', '', 'imageShareEnabled=' + body.value);
       return send(res, 200, { ok: true, action, imageShareEnabled: body.value });
+    }
+
+    if (action === 'broadcast') {
+      const message = String(body.message || '').trim().slice(0, 2000);
+      if (!message) return send(res, 400, { ok: false, error: 'empty_message' });
+      const displayName = (String(body.displayName || 'الإدارة').trim().slice(0, 40)) || 'الإدارة';
+      const target = String(body.uid || 'all').trim();
+      const allUsers = await listCollection(sa, token, 'users', 300);
+      let recipients = allUsers.filter(u => u._id && u._id !== caller.uid);
+      if (target !== 'all') {
+        recipients = recipients.filter(u => u._id === target);
+        if (!recipients.length) return send(res, 404, { ok: false, error: 'user_not_found' });
+      }
+      const nowIso2 = new Date().toISOString();
+      const base = 'projects/' + sa.project_id + '/databases/(default)/documents';
+      let delivered = 0, pushed = 0;
+      for (let i = 0; i < recipients.length; i += 100) {
+        const chunk = recipients.slice(i, i + 100);
+        const writes = [];
+        const jobs = [];
+        for (const u of chunk) {
+          const chatId = [caller.uid, u._id].sort().join('_');
+          const msgId = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+          const info = {};
+          info[caller.uid] = { mapValue: { fields: {
+            displayName: { stringValue: displayName }, email: { stringValue: '' },
+            username: { stringValue: '' }, isAdmin: { booleanValue: true } } } };
+          info[u._id] = { mapValue: { fields: {
+            displayName: { stringValue: u.displayName || 'مستخدم' },
+            email: { stringValue: u.username ? '' : (u.email || '') },
+            username: { stringValue: u.username || '' } } } };
+          writes.push({
+            update: { name: base + '/chats/' + chatId, fields: {
+              participants: { arrayValue: { values: [caller.uid, u._id].sort().map(x => ({ stringValue: x })) } },
+              participantInfo: { mapValue: { fields: info } },
+              lastMessage: { stringValue: message.slice(0, 200) },
+              lastSenderId: { stringValue: caller.uid },
+              updatedAt: { timestampValue: nowIso2 }
+            } },
+            updateMask: { fieldPaths: ['participants', 'participantInfo', 'lastMessage', 'lastSenderId', 'updatedAt'] },
+            updateTransforms: [
+              { fieldPath: 'unreadCounts.' + u._id, increment: { integerValue: '1' } }
+            ]
+          });
+          writes.push({
+            update: { name: base + '/chats/' + chatId + '/messages/' + msgId, fields: {
+              senderId: { stringValue: caller.uid },
+              text: { stringValue: message },
+              broadcast: { booleanValue: true },
+              createdAt: { timestampValue: nowIso2 }
+            } }
+          });
+          jobs.push({ uid: u._id, chatId });
+        }
+        const r = await fsReq(sa, token, 'POST', ':commit', { writes });
+        if (!r.ok) return send(res, 502, { ok: false, error: 'broadcast_failed', detail: JSON.stringify(r.data).slice(0, 160) });
+        delivered += chunk.length;
+        for (const j of jobs) pushed += await sendBroadcastPush(sa, token, j.uid, '💬 ' + displayName, message.slice(0, 120), j.chatId);
+      }
+      await audit(sa, token, caller, 'broadcast', target === 'all' ? '' : target, '', 'recipients=' + delivered + ' ' + message.slice(0, 80));
+      return send(res, 200, { ok: true, action, recipients: delivered, pushed });
     }
     const targetUid = String(body.uid || '').trim();
     if (!targetUid || targetUid.length > 200) return send(res, 400, { ok: false, error: 'invalid_uid' });

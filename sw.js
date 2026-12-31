@@ -1,4 +1,4 @@
-const CACHE='raselni-shell-v54';
+const CACHE='raselni-shell-v55';
 const ASSETS=['/','/manifest.webmanifest','/icon.svg','/api/icon?size=192&v=29','/api/icon?size=512&v=29',
 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
