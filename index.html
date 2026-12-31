@@ -151,6 +151,8 @@ button:active{transform:scale(.96)}
 @keyframes bubbleIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 .bubble.in{background:#fff;border:1px solid var(--line);border-top-right-radius:6px}
 .bubble.out{background:linear-gradient(145deg,#cdeeda,#dff2e9);margin-right:auto;border-top-left-radius:6px;color:#0d3a2c}
+.bubble .msg-link{color:#0b6b4d;font-weight:800;text-decoration:underline;text-underline-offset:2px;word-break:break-all;direction:ltr;unicode-bidi:embed}
+.bubble.out .msg-link{color:#075c3f}
 .composer{flex:none;display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 10px 24px rgba(11,61,46,.10)}
 .composer input{border:0;outline:0;flex:1;min-width:0;padding:9px 12px;background:transparent}
 .send{width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#12a273,#0b6b4d);color:#fff;font-size:18px;flex:none;box-shadow:0 8px 18px rgba(14,138,99,.35)}
@@ -948,6 +950,71 @@ function pruneVoiceAudios(){
  if(ids.length<=30)return;
  for(const id of ids){if(Object.keys(voiceAudios).length<=30)break;if(voiceAudios[id].paused)delete voiceAudios[id];}
 }
+// روابط داخل الرسائل: تُبنى بعناصر DOM ونصوص آمنة فقط (لا innerHTML من
+// المستخدم) حتى لا تُحقن أكواد. روابط دعوة راسلني تفتح داخل التطبيق على
+// محادثة صاحب الدعوة، والروابط الخارجية تفتح خارجياً بأمان.
+function trimLinkTail(raw){
+ let url=raw,tail='';
+ while(url){
+  const c=url[url.length-1];
+  if('.,;:!?؟،؛'.indexOf(c)>-1){tail=c+tail;url=url.slice(0,-1);continue;}
+  if(c===')'&&url.split(')').length>url.split('(').length){tail=c+tail;url=url.slice(0,-1);continue;}
+  if(c===']'&&url.split(']').length>url.split('[').length){tail=c+tail;url=url.slice(0,-1);continue;}
+  break;
+ }
+ return [url,tail];
+}
+function inviteTokenFromUrl(u){
+ try{
+  const host=u.hostname.toLowerCase();
+  if(host!==location.hostname.toLowerCase()&&host!=='alhloo-chat.vercel.app')return '';
+  const t=u.searchParams.get('invite')||'';
+  return /^[a-f0-9]{32,64}$/i.test(t)?t.toLowerCase():'';
+ }catch(e){return '';}
+}
+function appendLinkedText(parent,text){
+ const str=String(text||'');
+ const re=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
+ let last=0,m;
+ while((m=re.exec(str))!==null){
+  const parts=trimLinkTail(m[0]),raw=parts[0],tail=parts[1];
+  if(!raw)continue;
+  const start=m.index;
+  if(start>last)parent.appendChild(document.createTextNode(str.slice(last,start)));
+  let u=null;
+  try{u=new URL(/^www\./i.test(raw)?'https://'+raw:raw);}catch(e){}
+  if(!u||(u.protocol!=='http:'&&u.protocol!=='https:')){
+   parent.appendChild(document.createTextNode(raw));
+  }else{
+   const a=document.createElement('a');
+   a.className='msg-link';a.href=u.href;a.textContent=raw;
+   const token=inviteTokenFromUrl(u);
+   if(token){
+    a.title='فتح دعوة راسلني';
+    a.addEventListener('click',e=>{
+     const bub=a.closest('.bubble');
+     if(bub&&bub.dataset.longPressed){e.preventDefault();return;}
+     if(selectionMode){e.preventDefault();return;} // فقاعة الرسالة تتولى التحديد
+     e.preventDefault();e.stopPropagation();
+     try{localStorage.setItem('raselni_pending_invite',token);}catch(err){}
+     if(currentUser)resolvePendingInvite(currentUser);
+     else{showInviteLanding();navigate('home');}
+    });
+   }else{
+    a.target='_blank';a.rel='noopener noreferrer';
+    a.addEventListener('click',e=>{
+     const bub=a.closest('.bubble');
+     if((bub&&bub.dataset.longPressed)||selectionMode)e.preventDefault();
+     else e.stopPropagation();
+    });
+   }
+   parent.appendChild(a);
+  }
+  if(tail)parent.appendChild(document.createTextNode(tail));
+  last=start+m[0].length;
+ }
+ if(last<str.length)parent.appendChild(document.createTextNode(str.slice(last)));
+}
 function subscribeMessages(){
  if(unsubMessages){unsubMessages();unsubMessages=null;}
  if(!db||!activeChatId)return;
@@ -973,7 +1040,7 @@ function subscribeMessages(){
      if(selectionMode)toggleSelect(m);else openImageViewer(m);
     };
     b.appendChild(img);
-    if(m.text&&m.text!=='📷 صورة'){const cap=document.createElement('div');cap.className='img-caption';cap.textContent=m.text;b.appendChild(cap);}
+    if(m.text&&m.text!=='📷 صورة'){const cap=document.createElement('div');cap.className='img-caption';appendLinkedText(cap,m.text);b.appendChild(cap);}
    }else if(m.type==='voice'&&typeof m.audioData==='string'&&m.audioData.indexOf('data:audio/')===0){
     const wrap=document.createElement('div');wrap.className='voice';
     const btn=document.createElement('button');btn.className='vplay';btn.type='button';btn.textContent='▶';btn.setAttribute('aria-label','تشغيل الرسالة الصوتية');
@@ -1018,7 +1085,7 @@ function subscribeMessages(){
     au.onended=()=>{try{au.currentTime=0;}catch(err){}paint();};
     paint();
     wrap.appendChild(btn);wrap.appendChild(mid);b.appendChild(wrap);
-   }else{b.appendChild(document.createTextNode(m.text||''));}
+   }else{appendLinkedText(b,m.text||'');}
    b.addEventListener('click',()=>{if(b.dataset.longPressed){delete b.dataset.longPressed;return;}if(selectionMode)toggleSelect(m);});
    attachLongPress(b,()=>{if(!selectionMode)enterSelection(m);});
    body.appendChild(b);
@@ -1489,7 +1556,7 @@ async function sendMessage(){
   }catch(e){showDbNotice(e);alert(dbErrorMessage(e));i.value=text;}
   return;
  }
- const b=document.createElement('div');b.className='bubble out';b.textContent=text;
+ const b=document.createElement('div');b.className='bubble out';appendLinkedText(b,text);
  document.getElementById('chatBody').appendChild(b);i.value='';
  document.getElementById('chatBody').scrollTop=99999;
 }
