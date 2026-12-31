@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v59-no-flicker-emoji"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v60-image-popover"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -281,6 +281,15 @@ body.selecting .bubble.out{margin-inline-end:16px}
 .sheet .opt{display:block;width:100%;text-align:right;background:var(--soft);color:var(--ink);border-radius:16px;padding:14px;font-weight:800;margin-top:9px;font-size:14px}
 .sheet .opt.danger{background:#fde8e8;color:#b42318}
 .sheet .opt:disabled{opacity:.5}
+/* v60: قائمة صورة منبثقة صغيرة قرب الفقاعة بأسلوب ماسنجر */
+.imgpop-wrap{position:fixed;inset:0;z-index:75;display:none;background:rgba(8,48,38,.18)}
+.imgpop-wrap.on{display:block}
+.imgpop{position:fixed;width:min(248px,calc(100vw - 24px));background:#fff;border-radius:20px;padding:6px;box-shadow:0 18px 44px rgba(8,48,38,.32),0 2px 10px rgba(8,48,38,.18);animation:popIn .22s var(--spring) both;transform-origin:center}
+.imgpop button{display:flex;align-items:center;gap:11px;width:100%;text-align:right;background:transparent;color:var(--ink);border-radius:14px;padding:12px 13px;font-weight:800;font-size:14.5px}
+.imgpop button:active,.imgpop button:hover{background:var(--soft)}
+.imgpop button .ic{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:#0b6b4d;font-size:16px}
+.imgpop button.danger{color:#b42318}
+.imgpop button.danger .ic{background:#fde8e8;color:#b42318}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
 
 .callbtn{width:40px;height:40px;border-radius:50%;background:var(--soft);color:#0b6b4d;font-size:17px;flex:none}
@@ -481,6 +490,7 @@ body.in-chat header.top,body.in-chat .installbar{display:none!important}
 <nav class="bottom" id="bottomNav" style="display:none" aria-label="التنقل الرئيسي"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>💬</b>المحادثات<span class="nav-badge" id="chatsUnreadBadge"></span></button><button class="nav" data-tab="search" onclick="openTab('search')"><b>🔍</b>البحث</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>👥</b>جهات الاتصال</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>👤</b>حسابي</button></nav>
 <div class="noticewrap" id="noticeWrap" role="alertdialog" aria-modal="true" aria-labelledby="noticeTitle"><div class="noticecard"><div class="nicon" id="noticeIcon">📨</div><h2 id="noticeTitle"></h2><p id="noticeText"></p><button class="nok" type="button" onclick="hideAppNotice()">حسناً</button></div></div>
 <div class="sheetwrap" id="sheetWrap" role="dialog" aria-modal="true"><div class="sheet" id="sheetBox"></div></div>
+<div class="imgpop-wrap" id="imgPopWrap"><div class="imgpop" id="imgPop" role="menu" aria-label="خيارات الصورة"></div></div>
 <div class="img-overlay img-preview" id="imagePreview" role="dialog" aria-modal="true" aria-label="معاينة الصورة قبل الإرسال"><div class="bar"><span>معاينة الصورة</span><button class="x" type="button" onclick="cancelImagePreview()" aria-label="إلغاء إرسال الصورة">✕</button></div><div class="stage"><img id="imagePreviewImg" alt="الصورة المختارة"></div><div class="caprow"><input id="imageCaptionInput" placeholder="تعليق اختياري…" maxlength="1000" onkeydown="if(event.key==='Enter')sendPendingImage()"><button class="sendimg" id="imageSendBtn" type="button" onclick="sendPendingImage()">إرسال ➤</button></div></div>
 <div class="img-overlay img-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="عرض الصورة"><div class="bar"><span>📷 صورة</span><button class="act" id="imgShareBtn" type="button" onclick="shareViewerImage()">↗ مشاركة</button><button class="act" id="imgSaveBtn" type="button" onclick="saveViewerImage()">⬇ حفظ</button><button class="x" type="button" onclick="closeImageViewer()" aria-label="إغلاق الصورة">✕</button></div><div class="stage"><img id="imageViewerImg" alt="صورة مرسلة"></div><div class="vcaption" id="imageViewerCaption"></div></div>
 <div class="call-overlay" id="callOverlay" role="dialog" aria-modal="true" aria-label="مكالمة">
@@ -610,6 +620,8 @@ function goBack(){
 }
 window.addEventListener('popstate',e=>{
  navDepth=Math.max(0,navDepth-1);
+ if(imgPopPopExpected){imgPopPopExpected=false;renderScreen('chat');const fn=imgPopPendingFn;imgPopPendingFn=null;if(fn)fn();return;}
+ if(imgPopOpen){hideImageOptions();renderScreen('chat');return;}
  if(selectionPopExpected){selectionPopExpected=false;renderScreen('chat');return;}
  if(selectionMode){exitSelection(true);renderScreen('chat');return;}
  if(callState){if(confirm('إنهاء المكالمة والرجوع؟'))endCall('ended');else{try{history.pushState({screen:currentScreen},'',location.pathname+location.search);navDepth++;}catch(e){}}return;}
@@ -1568,7 +1580,7 @@ function subscribeMessages(){
    }else{appendLinkedText(b,m.text||'');}
    {const meta=document.createElement('div');meta.className='msgmeta';const ms=tsMs(m.createdAt);if(ms){const tm=document.createElement('span');tm.className='msgtime';tm.textContent=new Date(ms).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});meta.appendChild(tm);}if(pendEl)meta.appendChild(pendEl);if(tickEl)meta.appendChild(tickEl);b.appendChild(meta);}
    b.addEventListener('click',()=>{if(b.dataset.longPressed){delete b.dataset.longPressed;return;}if(selectionMode)toggleSelect(m);});
-   attachLongPress(b,()=>{if(selectionMode)return;if(m.type==='image'&&typeof m.imageData==='string')showImageOptions(m);else enterSelection(m);});
+   attachLongPress(b,()=>{if(selectionMode)return;if(m.type==='image'&&typeof m.imageData==='string')showImageOptions(m,b);else enterSelection(m);});
    if(msgDomFirst||cached)b.classList.add('noanim'); // الأنيميشن للرسالة الجديدة فقط، لا عند كل تحديث
    if(cached&&cached.el.parentNode)cached.el.remove();
    msgDomCache.set(doc.id,{el:b,sig:sig});
@@ -1898,15 +1910,55 @@ function shareImageMessage(m){
  voiceToast('جهازك لا يدعم مشاركة الصورة مباشرة، سنحفظها لتشاركها من المعرض');
  saveImageMessage(m);
 }
-function showImageOptions(m){
+let imgPopOpen=false,imgPopHistoryPushed=false,imgPopPopExpected=false,imgPopPendingFn=null;
+function hideImageOptions(){
+ imgPopOpen=false;imgPopHistoryPushed=false;
+ const w=document.getElementById('imgPopWrap');if(w)w.classList.remove('on');
+}
+function closeImageOptions(fn){
+ if(!imgPopOpen){if(fn)fn();return;}
+ const wasPushed=imgPopHistoryPushed;
+ hideImageOptions();
+ // استهلك إدخال السجل الذي دفعناه عند الفتح حتى لا يخرج زر الرجوع من المحادثة،
+ // ونفّذ الخيار بعد اكتمال الرجوع حتى لا تتعارض حالات السجل (تحديد/مشاركة).
+ if(wasPushed&&navDepth>0){imgPopPendingFn=fn||null;imgPopPopExpected=true;try{history.back();}catch(e){imgPopPopExpected=false;imgPopPendingFn=null;if(fn)fn();}}
+ else if(fn)fn();
+}
+function showImageOptions(m,anchor){
+ const wrap=document.getElementById('imgPopWrap'),box=document.getElementById('imgPop');
+ if(!wrap||!box)return;
  const opts=[];
  if(imageShareAllowed()){
-  opts.push({label:'↗ مشاركة خارج التطبيق',fn:()=>shareImageMessage(m)});
-  opts.push({label:'⬇ حفظ على الجهاز',fn:()=>saveImageMessage(m)});
+  opts.push({icon:'↗',label:'مشاركة خارج التطبيق',fn:()=>shareImageMessage(m)});
+  opts.push({icon:'⬇',label:'حفظ على الجهاز',fn:()=>saveImageMessage(m)});
  }
- opts.push({label:'☑ تحديد لحذفها',fn:()=>enterSelection(m)});
- showSheet('📷 صورة','اختر ما تريد فعله بهذه الصورة.',opts);
+ opts.push({icon:'☑',label:'تحديد لحذفها',fn:()=>enterSelection(m)});
+ box.textContent='';
+ opts.forEach(o=>{
+  const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');
+  const ic=document.createElement('span');ic.className='ic';ic.textContent=o.icon;
+  const tx=document.createElement('span');tx.textContent=o.label;
+  b.appendChild(ic);b.appendChild(tx);
+  b.onclick=e=>{e.stopPropagation();closeImageOptions(o.fn);};
+  box.appendChild(b);
+ });
+ wrap.classList.add('on');imgPopOpen=true;
+ // موضع قرب فقاعة الصورة: فوقها إن اتسع المكان وإلا تحتها، ومحاذاة لجهتها.
+ box.style.visibility='hidden';box.style.left='12px';box.style.top='12px';
+ const pw=box.offsetWidth,ph=box.offsetHeight;
+ const r=anchor&&anchor.getBoundingClientRect?anchor.getBoundingClientRect():null;
+ const vw=window.innerWidth,vh=window.innerHeight;
+ let left=r?(r.left+r.width/2-pw/2):(vw-pw)/2;
+ left=Math.max(12,Math.min(left,vw-pw-12));
+ let top=r?(r.top-ph-10):(vh-ph)/2;
+ if(r&&top<64)top=r.bottom+10;
+ top=Math.max(12,Math.min(top,vh-ph-12));
+ box.style.left=left+'px';box.style.top=top+'px';box.style.visibility='';
+ wrap.onclick=e=>{if(e.target===wrap)closeImageOptions();};
+ // إدخال في السجل: زر رجوع الهاتف يغلق القائمة ويبقى داخل المحادثة.
+ if(!imgPopHistoryPushed){try{history.pushState({screen:'chat',imgpop:true},'',location.pathname+location.search);navDepth++;imgPopHistoryPushed=true;}catch(e){}}
 }
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&imgPopOpen)closeImageOptions();});
 function saveViewerImage(){if(viewerMsg)saveImageMessage(viewerMsg);}
 function shareViewerImage(){if(viewerMsg)shareImageMessage(viewerMsg);}
 function openImageViewer(m){
