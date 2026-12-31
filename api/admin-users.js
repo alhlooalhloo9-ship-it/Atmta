@@ -224,6 +224,54 @@ module.exports = async (req, res) => {
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
     body = body || {};
     const action = String(body.action || '');
+    if (action === 'create_account') {
+      const username = String(body.username || '').trim().replace(/^@+/, '').toLowerCase();
+      const displayName = String(body.displayName || '').trim().slice(0, 80) || username;
+      let password = String(body.password || '');
+      if (!/^[a-z][a-z0-9_]{2,19}$/.test(username)) return send(res, 400, { ok: false, error: 'invalid_username' });
+      if (password && password.length < 8) return send(res, 400, { ok: false, error: 'weak_password' });
+      if (!password) password = crypto.randomBytes(9).toString('base64').replace(/[^a-zA-Z0-9]/g, '').slice(0, 12);
+      const email = username + '@users.alhloo-chat.app';
+      const su = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(apiKey), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, displayName, returnSecureToken: false })
+      });
+      const suData = await su.json().catch(() => ({}));
+      if (!su.ok || !suData.localId) {
+        const msg = String((suData.error && suData.error.message) || '');
+        if (msg.includes('EMAIL_EXISTS')) return send(res, 409, { ok: false, error: 'username_taken' });
+        return send(res, 502, { ok: false, error: 'create_failed' });
+      }
+      const newUid = suData.localId;
+      const nowIso2 = new Date().toISOString();
+      const permFields = {};
+      for (const k of ['text','image','voice','calls','saveImages','screenshot']) permFields[k] = { booleanValue: true };
+      const prof = await fsReq(sa, token, 'PATCH', '/users/' + encodeURIComponent(newUid), {
+        fields: {
+          uid: { stringValue: newUid },
+          displayName: { stringValue: displayName },
+          nameLower: { stringValue: displayName.toLowerCase() },
+          username: { stringValue: username },
+          usernameLower: { stringValue: username },
+          email: { stringValue: '' },
+          emailLower: { stringValue: '' },
+          photoURL: { stringValue: '' },
+          online: { booleanValue: false },
+          showPresence: { booleanValue: true },
+          adminAlertPending: { booleanValue: false },
+          createdByAdmin: { booleanValue: true },
+          accountStatus: { stringValue: 'active' },
+          permissions: { mapValue: { fields: permFields } },
+          createdAt: { timestampValue: nowIso2 },
+          lastSeenAt: { timestampValue: nowIso2 },
+          updatedAt: { timestampValue: nowIso2 }
+        }
+      });
+      if (!prof.ok) return send(res, 502, { ok: false, error: 'profile_failed', uid: newUid, username });
+      await audit(sa, token, caller, 'create_account', newUid, username);
+      // كلمة المرور تُعاد مرة واحدة فقط للأدمن ليعطيها للمستخدم؛ لا تُحفظ ولا تُسجَّل.
+      return send(res, 200, { ok: true, action, uid: newUid, username, displayName, password });
+    }
     const targetUid = String(body.uid || '').trim();
     if (!targetUid || targetUid.length > 200) return send(res, 400, { ok: false, error: 'invalid_uid' });
 
