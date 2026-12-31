@@ -131,6 +131,7 @@ async function patchFields(sa, token, docPath, fields) {
   if (!r.ok) throw new Error('firestore_patch_failed');
   return r;
 }
+function identityError(data){return String((data&&data.error&&data.error.message)||'').slice(0,160);}
 async function audit(sa, token, caller, action, targetUid, targetUsername, extra) {
   try {
     await fsReq(sa, token, 'POST', '/adminAudit', {
@@ -191,11 +192,14 @@ module.exports = async (req, res) => {
       const alertByUid = {};
       for (const a of alerts) alertByUid[a._id] = a;
       // حالة التعطيل في Firebase Auth دفعة واحدة
-      const disabled = {};
+      const disabled = {}; const authExists = {}; const authProvider = {};
       const ids = users.map(u => u._id).filter(Boolean);
       if (ids.length) {
         const look = await identityAdmin(sa, token, 'lookup', { localId: ids.slice(0, 100) });
-        for (const u of ((look.data && look.data.users) || [])) disabled[u.localId] = !!u.disabled;
+        for (const u of ((look.data && look.data.users) || [])) {
+          disabled[u.localId] = !!u.disabled; authExists[u.localId] = true;
+          authProvider[u.localId] = ((u.providerUserInfo||[]).map(p=>p.providerId).join(',')) || 'password';
+        }
       }
       const list = users.map(u => ({
         uid: u._id,
@@ -213,6 +217,9 @@ module.exports = async (req, res) => {
           { text: true, image: true, voice: true, calls: true, saveImages: true, screenshot: true },
           (u.permissions && typeof u.permissions === 'object') ? u.permissions : {}),
         disabled: !!disabled[u._id],
+        authExists: !!authExists[u._id],
+        authProvider: authProvider[u._id] || '',
+        orphan: !authExists[u._id],
         isSelf: u._id === caller.uid,
         isAdmin: uids.includes(u._id)
       })).sort((a, b) => String(b.lastSeenAt || '').localeCompare(String(a.lastSeenAt || '')));
@@ -305,20 +312,58 @@ module.exports = async (req, res) => {
     if (prof.ok) targetUsername = docFields(prof.data).username || '';
     const nowIso = new Date().toISOString();
 
-    if (action === 'suspend' || action === 'unsuspend') {
+    if (action === 'suspend' || action === 'unsuspend' || action === 'reactivate_account') {
       const suspend = action === 'suspend';
       const upd = await identityAdmin(sa, token, 'update', {
         localId: targetUid,
         disableUser: suspend,
         validSince: String(Math.floor(Date.now() / 1000))
       });
-      if (!upd.ok) return send(res, 502, { ok: false, error: 'identity_update_failed' });
+      const updErr = identityError(upd.data);
+      const authMissing = !upd.ok && /USER_NOT_FOUND|NOT_FOUND/i.test(updErr);
+      if (!upd.ok && !authMissing) return send(res, 502, { ok: false, error: 'identity_update_failed', detail: updErr });
       if (prof.ok) await patchFields(sa, token, 'users/' + encodeURIComponent(targetUid), {
         accountStatus: { stringValue: suspend ? 'suspended' : 'active' },
         statusAt: { timestampValue: nowIso }
       });
-      await audit(sa, token, caller, action, targetUid, targetUsername);
-      return send(res, 200, { ok: true, action, uid: targetUid });
+      else if (suspend) return send(res, 404, { ok: false, error: 'user_not_found' });
+      await audit(sa, token, caller, action, targetUid, targetUsername, authMissing ? 'auth_missing' : '');
+      return send(res, 200, { ok: true, action, uid: targetUid, authMissing: !!authMissing,
+        warning: authMissing ? 'auth_missing' : '' });
+    }
+    if (action === 'set_username') {
+      const username = String(body.username || '').trim().replace(/^@+/, '').toLowerCase();
+      const password = String(body.password || '');
+      if (!/^[a-z][a-z0-9_]{2,19}$/.test(username)) return send(res, 400, { ok: false, error: 'invalid_username' });
+      if (password && password.length < 8) return send(res, 400, { ok: false, error: 'weak_password' });
+      if (!prof.ok) return send(res, 404, { ok: false, error: 'user_not_found' });
+      const all = await listCollection(sa, token, 'users', 300, ['usernameLower','username']);
+      const taken = all.some(x => x._id !== targetUid && String(x.usernameLower || x.username || '').toLowerCase() === username);
+      if (taken) return send(res, 409, { ok: false, error: 'username_taken' });
+      let loginEnabled = false;
+      if (password) {
+        // تفعيل الدخول باسم المستخدم: بريد اصطناعي + كلمة مرور (يستبدل دخول Google)
+        const upd = await identityAdmin(sa, token, 'update', {
+          localId: targetUid, email: username + '@users.alhloo-chat.app',
+          emailVerified: true, password, disableUser: false,
+          validSince: String(Math.floor(Date.now() / 1000))
+        });
+        if (!upd.ok) {
+          const e = identityError(upd.data);
+          if (/EMAIL_EXISTS/i.test(e)) return send(res, 409, { ok: false, error: 'username_taken', detail: e });
+          return send(res, 502, { ok: false, error: 'identity_update_failed', detail: e });
+        }
+        loginEnabled = true;
+      }
+      await patchFields(sa, token, 'users/' + encodeURIComponent(targetUid), {
+        username: { stringValue: username },
+        usernameLower: { stringValue: username },
+        accountStatus: { stringValue: 'active' },
+        statusAt: { timestampValue: nowIso },
+        updatedAt: { timestampValue: nowIso }
+      });
+      await audit(sa, token, caller, 'set_username', targetUid, username, 'loginEnabled=' + loginEnabled);
+      return send(res, 200, { ok: true, action, uid: targetUid, username, loginEnabled });
     }
     if (action === 'restrict' || action === 'unrestrict') {
       if (!prof.ok) return send(res, 404, { ok: false, error: 'user_not_found' });
@@ -380,18 +425,21 @@ module.exports = async (req, res) => {
         for (const c of chats) await wipeChat(sa, token, c._id);
         wiped = chats.length;
       }
-      // أجهزة الإشعارات ثم الملف ثم التنبيهات
-      try {
-        const devices = await listCollection(sa, token, 'users/' + encodeURIComponent(targetUid) + '/devices', 100, ['uid']);
-        for (const d of devices) await fsReq(sa, token, 'DELETE', '/users/' + encodeURIComponent(targetUid) + '/devices/' + encodeURIComponent(d._id));
-      } catch (e) { /* أكمل الحذف */ }
-      await fsReq(sa, token, 'DELETE', '/users/' + encodeURIComponent(targetUid));
+      for (const sub of ['devices','hiddenChats']) {
+        try {
+          const docs = await listCollection(sa, token, 'users/' + encodeURIComponent(targetUid) + '/' + sub, 100, ['uid']);
+          for (const d of docs) await fsReq(sa, token, 'DELETE', '/users/' + encodeURIComponent(targetUid) + '/' + sub + '/' + encodeURIComponent(d._id));
+        } catch (e) { /* أكمل الحذف */ }
+      }
+      const delProf = await fsReq(sa, token, 'DELETE', '/users/' + encodeURIComponent(targetUid));
       await fsReq(sa, token, 'DELETE', '/adminNotices/' + encodeURIComponent(targetUid));
       await fsReq(sa, token, 'DELETE', '/adminNewAccountAlerts/' + encodeURIComponent(targetUid));
       const del = await identityAdmin(sa, token, 'delete', { localId: targetUid });
-      if (!del.ok) return send(res, 502, { ok: false, error: 'identity_delete_failed', wiped });
-      await audit(sa, token, caller, 'delete_account', targetUid, targetUsername, 'wipeChats=' + !!body.wipeChats + ' wiped=' + wiped);
-      return send(res, 200, { ok: true, action, uid: targetUid, wiped });
+      const delErr = identityError(del.data);
+      const authMissing = !del.ok && /USER_NOT_FOUND|NOT_FOUND/i.test(delErr);
+      if (!del.ok && !authMissing) return send(res, 502, { ok: false, error: 'identity_delete_failed', detail: delErr, wiped, profileDeleted: delProf.ok || delProf.status === 404 });
+      await audit(sa, token, caller, 'delete_account', targetUid, targetUsername, 'wipeChats=' + !!body.wipeChats + ' wiped=' + wiped + (authMissing ? ' auth_missing' : ''));
+      return send(res, 200, { ok: true, action, uid: targetUid, wiped, authMissing: !!authMissing });
     }
     return send(res, 400, { ok: false, error: 'unknown_action' });
   } catch (e) {

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v51-image-share-admin-control"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v52-admin-orphan-accounts"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -2278,14 +2278,14 @@ async function watchMyAccountStatus(user){
   };
  },()=>{});
 }
-function adminSay(m){const st=document.getElementById('adminStatus');st.textContent=m;st.style.display=m?'block':'none';}
+function adminSay(m){const st=document.getElementById('adminStatus');st.textContent=m;st.style.display=m?'block':'none';if(m)try{st.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}
 async function adminUsersApi(method,body){
  const token=await currentUser.getIdToken();
  const r=await fetch('/api/admin-users',{method:method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:body?JSON.stringify(body):undefined});
  const data=await r.json().catch(()=>null);
  if(!r.ok||!data||!data.ok){
-  const errors={'cannot_target_self':'لا يمكنك تنفيذ هذا الإجراء على حسابك نفسه.','cannot_target_admin':'لا يمكن إيقاف أو حذف حساب أدمن.','user_not_found':'المستخدم غير موجود.','chat_not_found':'المحادثة غير موجودة.','not_configured':'إعداد الخادم غير مكتمل.','forbidden':'حسابك ليس في قائمة الأدمن.','unauthorized':'انتهت الجلسة؛ سجّل دخولك من جديد.','empty_message':'اكتب نص التنبيه أولاً.','username_taken':'اسم المستخدم مستخدم بالفعل، اختر غيره.','invalid_username':'اسم المستخدم غير صالح: 3–20 حرفاً إنجليزياً يبدأ بحرف.','weak_password':'كلمة المرور قصيرة: 8 أحرف على الأقل أو اتركها فارغة.'};
-  throw new Error(errors[data&&data.error]||'تعذر تنفيذ الإجراء. حاول مرة أخرى.');
+  const errors={'cannot_target_self':'لا يمكنك تنفيذ هذا الإجراء على حسابك نفسه.','cannot_target_admin':'لا يمكن إيقاف أو حذف حساب أدمن.','user_not_found':'المستخدم غير موجود.','chat_not_found':'المحادثة غير موجودة.','not_configured':'إعداد الخادم غير مكتمل.','forbidden':'حسابك ليس في قائمة الأدمن.','unauthorized':'انتهت الجلسة؛ سجّل دخولك من جديد.','empty_message':'اكتب نص التنبيه أولاً.','username_taken':'اسم المستخدم مستخدم بالفعل، اختر غيره.','invalid_username':'اسم المستخدم غير صالح: 3–20 حرفاً إنجليزياً يبدأ بحرف.','weak_password':'كلمة المرور قصيرة: 8 أحرف على الأقل أو اتركها فارغة.','identity_update_failed':'تعذر تحديث حساب الدخول عند الخادم.','identity_delete_failed':'حُذف الملف لكن تعذر حذف حساب الدخول.','admin_users_failed':'تعذر تنفيذ الإجراء على الخادم.'};
+  throw new Error((errors[data&&data.error]||'تعذر تنفيذ الإجراء. حاول مرة أخرى.')+((data&&data.detail)?(' ('+data.detail+')'):''));
  }
  return data;
 }
@@ -2330,7 +2330,7 @@ function renderAdminUsers(){
   const who=document.createElement('div');who.className='admin-name';
   who.textContent=(u.displayName||'مستخدم')+(u.isSelf?' (أنت)':'')+(u.isAdmin?' · أدمن':'');
   const sub=document.createElement('div');sub.className='admin-sub';
-  sub.textContent=u.username?('@'+u.username):'بدون اسم مستخدم';
+  sub.textContent=(u.username?('@'+u.username):'بدون اسم مستخدم')+(u.orphan?' · ⚠️ حساب معلّق بلا دخول':(u.authProvider&&u.authProvider.indexOf('google')>=0?' · دخول Google':''));
   who.appendChild(sub);
   const badge=document.createElement('span');
   const st=(u.disabled||u.accountStatus==='suspended')?'suspended':(u.accountStatus==='restricted'?'restricted':'active');
@@ -2353,6 +2353,8 @@ function renderAdminUsers(){
    else mk('إيقاف مؤقت',()=>adminUserAction(u,'suspend','إيقاف حساب'),true);
    if(u.accountStatus==='restricted')mk('رفع التقييد',()=>adminUserAction(u,'unrestrict','رفع التقييد عن'));
    else mk('تقييد (قراءة فقط)',()=>adminUserAction(u,'restrict','تقييد حساب'),true);
+   mk('♻️ إعادة تفعيل الحساب',()=>adminUserAction(u,'reactivate_account','إعادة تفعيل حساب'));
+   mk(u.username?'تغيير اسم المستخدم':'➕ تعيين اسم مستخدم',()=>adminSetUsername(u));
    mk('تنبيه إداري',()=>adminNotifyUser(u));
    mk('مسح كل محادثاته',()=>adminUserAction(u,'wipe_all_chats','مسح كل محادثات'),true);
    if(u.username)mk('إعادة كلمة المرور',()=>{
@@ -2405,9 +2407,55 @@ function renderAdminUsers(){
   list.appendChild(card);
  });
 }
+
+function adminConfirm(title,text,okLabel){
+ return new Promise(resolve=>{
+  const w=document.createElement('div');w.className='noticewrap show';w.style.zIndex='120';
+  const card=document.createElement('div');card.className='noticecard';
+  const h=document.createElement('h2');h.textContent=title;card.appendChild(h);
+  const p=document.createElement('p');p.textContent=text;card.appendChild(p);
+  const ok=document.createElement('button');ok.className='nok';ok.type='button';ok.textContent=okLabel||'تأكيد';
+  const cancel=document.createElement('button');cancel.className='secondary';cancel.type='button';cancel.textContent='إلغاء';cancel.style.marginTop='10px';
+  const done=v=>{w.remove();resolve(v);};
+  ok.onclick=()=>done(true);cancel.onclick=()=>done(false);
+  w.onclick=e=>{if(e.target===w)done(false);};
+  card.appendChild(ok);card.appendChild(cancel);w.appendChild(card);document.body.appendChild(w);
+ });
+}
+function adminPrompt(title,text,placeholder,initial){
+ return new Promise(resolve=>{
+  const w=document.createElement('div');w.className='noticewrap show';w.style.zIndex='120';
+  const card=document.createElement('div');card.className='noticecard';
+  const h=document.createElement('h2');h.textContent=title;card.appendChild(h);
+  const p=document.createElement('p');p.textContent=text;card.appendChild(p);
+  const inp=document.createElement('input');inp.className='field';inp.placeholder=placeholder||'';inp.value=initial||'';
+  inp.setAttribute('autocapitalize','none');inp.setAttribute('autocorrect','off');inp.spellcheck=false;
+  card.appendChild(inp);
+  const ok=document.createElement('button');ok.className='nok';ok.type='button';ok.textContent='حفظ';ok.style.marginTop='12px';
+  const cancel=document.createElement('button');cancel.className='secondary';cancel.type='button';cancel.textContent='إلغاء';cancel.style.marginTop='10px';
+  const done=v=>{w.remove();resolve(v);};
+  ok.onclick=()=>done(inp.value);cancel.onclick=()=>done(null);
+  w.onclick=e=>{if(e.target===w)done(null);};
+  card.appendChild(ok);card.appendChild(cancel);w.appendChild(card);document.body.appendChild(w);
+  setTimeout(()=>inp.focus(),50);
+ });
+}
+async function adminSetUsername(u){
+ const name=(u.displayName||'المستخدم');
+ const username=await adminPrompt('تعيين اسم مستخدم','اكتب اسم مستخدم إنجليزياً لحساب '+name+' (3–20 حرفاً يبدأ بحرف).','مثال: mohammad_2026',u.username||'');
+ if(username===null)return;
+ if(!username.trim()){adminSay('اكتب اسم المستخدم أولاً.');return;}
+ const password=await adminPrompt('كلمة مرور للدخول (اختياري)','اتركها فارغة لتعيين الاسم فقط مع بقاء دخوله الحالي. أو اكتب كلمة مرور (8+ أحرف) لتفعيل دخوله باسم المستخدم وكلمة المرور بدل Google، وأعطها له.','كلمة مرور أو فارغة','');
+ if(password===null)return;
+ try{
+  const data=await adminUsersApi('POST',{action:'set_username',uid:u.uid,username:username.trim(),password:password||''});
+  adminSay('عُيّن اسم المستخدم @'+data.username+' وفُعّل الحساب.'+(data.loginEnabled?' صار يدخل باسم المستخدم وكلمة المرور التي كتبتها.':' دخوله الحالي كما هو.'));
+  await loadAdminUsers();
+ }catch(e){adminSay(e.message);}
+}
 async function adminUserAction(u,action,verb){
  const name=(u.displayName||'المستخدم')+(u.username?(' @'+u.username):'');
- if(!confirm('هل أنت متأكد من '+verb+' '+name+'؟'))return;
+ if(!await adminConfirm('تأكيد الإجراء','هل أنت متأكد من '+verb+' '+name+'؟','نعم، نفّذ'))return;
  try{
   const data=await adminUsersApi('POST',{action:action,uid:u.uid});
   adminSay('تم تنفيذ الإجراء على '+name+' بنجاح.'+(data.wiped!==undefined?(' مُسحت '+data.wiped+' محادثة.'):''));
@@ -2416,8 +2464,8 @@ async function adminUserAction(u,action,verb){
 }
 async function adminDeleteUser(u){
  const name=(u.displayName||'المستخدم')+(u.username?(' @'+u.username):'');
- if(!confirm('هل أنت متأكد من حذف حساب '+name+' نهائياً؟ لا يمكن التراجع.'))return;
- const wipe=confirm('هل تريد أيضاً مسح كل محادثاته من البيانات عند الطرفين؟\nنعم = حذف الحساب ومسح المحادثات\nإلغاء = حذف الحساب فقط وترك المحادثات');
+ if(!await adminConfirm('حذف نهائي','هل أنت متأكد من حذف حساب '+name+' نهائياً من الدخول وقاعدة البيانات؟ لا يمكن التراجع.','حذف نهائياً'))return;
+ const wipe=await adminConfirm('مسح المحادثات أيضاً؟','نعم = حذف الحساب ومسح كل محادثاته عند الطرفين. إلغاء = حذف الحساب فقط وترك المحادثات.','نعم، امسح المحادثات');
  try{
   const data=await adminUsersApi('POST',{action:'delete_account',uid:u.uid,wipeChats:wipe});
   adminSay('حُذف حساب '+name+' نهائياً.'+(wipe?(' ومُسحت '+data.wiped+' محادثة.'):''));
@@ -2426,10 +2474,10 @@ async function adminDeleteUser(u){
 }
 async function adminNotifyUser(u){
  const name=(u.displayName||'المستخدم')+(u.username?(' @'+u.username):'');
- const message=prompt('اكتب التنبيه الإداري الذي سيظهر داخل التطبيق عند '+name+':');
+ const message=await adminPrompt('تنبيه إداري','اكتب التنبيه الذي سيظهر داخل التطبيق عند '+name+':','نص التنبيه','');
  if(message===null)return;
  if(!message.trim()){adminSay('اكتب نص التنبيه أولاً.');return;}
- if(!confirm('هل أنت متأكد من إرسال هذا التنبيه إلى '+name+'؟'))return;
+ if(!await adminConfirm('إرسال التنبيه','هل أنت متأكد من إرسال هذا التنبيه إلى '+name+'؟','إرسال'))return;
  try{
   await adminUsersApi('POST',{action:'notify',uid:u.uid,message:message.trim()});
   adminSay('أُرسل التنبيه إلى '+name+' وسيظهر عنده داخل التطبيق.');
