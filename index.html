@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v36-link-open-fix"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v37-inapp-notice"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -178,6 +178,14 @@ button:active{transform:scale(.96)}
 .lock-ind.near{background:var(--mint);transform:scale(1.15)}
 .voice-toast{position:absolute;bottom:calc(100% + 12px);right:50%;transform:translate(50%,8px);background:#0b3d2e;color:#fff;border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:800;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:5;box-shadow:0 10px 24px rgba(11,61,46,.30)}
 .voice-toast.show{opacity:1;transform:translate(50%,0)}
+.noticewrap{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(7,38,29,.55);backdrop-filter:blur(3px)}
+.noticewrap.show{display:flex}
+.noticecard{background:linear-gradient(165deg,#ffffff,#eefaf3);color:var(--ink);border:1.5px solid #bfe6d2;border-radius:28px;padding:26px 22px 20px;max-width:360px;width:100%;box-shadow:0 26px 64px rgba(11,61,46,.45);text-align:center;animation:bubbleIn .25s ease both}
+.noticecard .nicon{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(145deg,#12a273,#0b3d2e);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(11,107,77,.35)}
+.noticecard h2{margin:0 0 8px;font-size:20px;color:#0b3d2e}
+.noticecard p{margin:0 0 20px;font-size:15px;line-height:1.9;color:#43564d}
+.noticecard .nok{width:100%;border:0;border-radius:999px;padding:14px 10px;font-size:16px;font-weight:900;font-family:inherit;cursor:pointer;color:#fff;background:linear-gradient(145deg,#12a273,#0b6b4d);box-shadow:0 12px 26px rgba(11,107,77,.35)}
+.noticecard .nok:active{transform:scale(.98)}
 .voice{display:flex;align-items:center;gap:9px;min-width:210px}
 .vplay{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#12a273,#0b6b4d);color:#fff;font-size:15px;flex:none}
 .voice.playing .vplay{animation:vpulse 1.1s ease-in-out infinite}
@@ -366,6 +374,7 @@ body.no-save img{-webkit-touch-callout:none;user-select:none;-webkit-user-select
 </section>
 <section id="chat" class="screen"><div class="chathead"><button class="back" onclick="goBack()" aria-label="رجوع">›</button><div class="avatar" id="chatAvatar">أ</div><div><strong id="chatName">محمد</strong><div class="muted" id="chatSubtitle">محادثة تجريبية</div></div><div class="sp"></div><button class="callbtn" type="button" aria-label="مكالمة صوتية" title="مكالمة صوتية" onclick="startCall('audio')">📞</button><button class="callbtn" type="button" aria-label="مكالمة فيديو" title="مكالمة فيديو" onclick="startCall('video')">🎥</button><button class="chatmenu" type="button" aria-label="خيارات المحادثة" onclick="chatMenu()">⋯</button></div><div class="selbar" id="selBar"><b id="selCount">0 محددة</b><button type="button" onclick="selectAllMine()">تحديد الكل</button><button type="button" class="danger" id="selDeleteBtn" onclick="deleteSelected()">🗑 حذف للجميع</button><button type="button" onclick="exitSelection()">إلغاء</button></div><div class="chatbody" id="chatBody"><div class="bubble in">أهلاً! كيفك؟</div><div class="bubble out">أهلاً وسهلاً، تمام الحمد لله.</div></div><div class="composer" id="composer"><input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()"><div class="rec-inline" id="recInline" aria-live="polite"><span class="recdot"></span><span id="recTimer">0:00</span><span id="recHint">اسحب للأعلى للقفل 🔒</span><button id="recCancelBtn" type="button" onclick="cancelRecording(true)" aria-label="إلغاء التسجيل">🗑 إلغاء</button></div><button class="attach" id="attachBtn" type="button" onclick="attachMenu()" title="إرسال صورة" aria-label="إرسال صورة من المعرض أو الكاميرا">📷</button><input id="imageInputGallery" type="file" accept="image/*" hidden onchange="onImagePicked(this)"><input id="imageInputCamera" type="file" accept="image/*" capture="environment" hidden onchange="onImagePicked(this)"><button class="mic" id="micBtn" type="button" title="اضغط مطولاً للتسجيل" aria-label="اضغط مطولاً لتسجيل رسالة صوتية، اسحب للأعلى للقفل، اسحب لليسار للإلغاء">🎤</button><button class="send" id="sendBtn" type="button" onclick="composerSend()" aria-label="إرسال">➤</button><div class="lock-ind" id="lockInd" aria-hidden="true">🔓<small>⌃</small></div><div class="voice-toast" id="voiceToast" role="status"></div></div><div class="muted" id="composerNote" style="text-align:center;margin-top:8px">الإرسال هنا محلي للمعاينة فقط</div></section>
 <nav class="bottom" id="bottomNav" style="display:none" aria-label="التنقل الرئيسي"><button class="nav active" data-tab="home" onclick="openTab('home')"><b>💬</b>المحادثات</button><button class="nav" data-tab="search" onclick="openTab('search')"><b>🔍</b>البحث</button><button class="nav" data-tab="contacts" onclick="openTab('contacts')"><b>👥</b>جهات الاتصال</button><button class="nav" data-tab="profile" onclick="openTab('profile')"><b>👤</b>حسابي</button></nav>
+<div class="noticewrap" id="noticeWrap" role="alertdialog" aria-modal="true" aria-labelledby="noticeTitle"><div class="noticecard"><div class="nicon" id="noticeIcon">📨</div><h2 id="noticeTitle"></h2><p id="noticeText"></p><button class="nok" type="button" onclick="hideAppNotice()">حسناً</button></div></div>
 <div class="sheetwrap" id="sheetWrap" role="dialog" aria-modal="true"><div class="sheet" id="sheetBox"></div></div>
 <div class="img-overlay img-preview" id="imagePreview" role="dialog" aria-modal="true" aria-label="معاينة الصورة قبل الإرسال"><div class="bar"><span>معاينة الصورة</span><button class="x" type="button" onclick="cancelImagePreview()" aria-label="إلغاء إرسال الصورة">✕</button></div><div class="stage"><img id="imagePreviewImg" alt="الصورة المختارة"></div><div class="caprow"><input id="imageCaptionInput" placeholder="تعليق اختياري…" maxlength="1000" onkeydown="if(event.key==='Enter')sendPendingImage()"><button class="sendimg" id="imageSendBtn" type="button" onclick="sendPendingImage()">إرسال ➤</button></div></div>
 <div class="img-overlay img-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="عرض الصورة"><div class="bar"><span>📷 صورة</span><button class="x" type="button" onclick="closeImageViewer()" aria-label="إغلاق الصورة">✕</button></div><div class="stage"><img id="imageViewerImg" alt="صورة مرسلة"></div><div class="vcaption" id="imageViewerCaption"></div></div>
@@ -2695,19 +2704,22 @@ async function showInviteLanding(){
   }
  }catch(e){console.error('invite landing',e);}
 }
+function showAppNotice(icon,title,text){const w=document.getElementById('noticeWrap');if(!w)return;document.getElementById('noticeIcon').textContent=icon||'📨';document.getElementById('noticeTitle').textContent=title||'';document.getElementById('noticeText').textContent=text||'';w.classList.add('show');const b=w.querySelector('.nok');if(b)b.focus();}
+function hideAppNotice(){const w=document.getElementById('noticeWrap');if(w)w.classList.remove('show');}
+document.getElementById('noticeWrap').addEventListener('click',function(e){if(e.target===this)hideAppNotice();});
 async function resolvePendingInvite(user){
  const token=pendingInviteToken();if(!token||!user||inviteResolving)return;
  inviteResolving=true;
  try{
   const inv=await fetchInvite(token);
-  if(!inv||inv.expired){clearPendingInvite();alert('رابط الدعوة منتهٍ أو غير صالح (صلاحيته 24 ساعة). اطلب رابطاً جديداً من صاحب الدعوة.');return;}
-  if(inv.ownerUid===user.uid){clearPendingInvite();alert('هذا رابط دعوتك أنت 📨 شاركه مع أصدقائك، وعند ضغطهم عليه تفتح محادثتك عندهم مباشرة.');return;}
+  if(!inv||inv.expired){clearPendingInvite();showAppNotice('📨','رابط الدعوة منتهٍ','هذا الرابط منتهٍ أو غير صالح (صلاحيته 24 ساعة). اطلب رابطاً جديداً من صاحب الدعوة.');return;}
+  if(inv.ownerUid===user.uid){clearPendingInvite();showAppNotice('📨','هذا رابط دعوتك أنت','شاركه مع أصدقائك، وعند ضغطهم عليه تفتح محادثتك عندهم مباشرة.');return;}
   let peer={uid:inv.ownerUid,displayName:inv.ownerName||'مستخدم راسلني',username:inv.ownerUsername||''};
   try{const snap=await db.collection('users').doc(inv.ownerUid).get();if(snap.exists)peer=Object.assign({uid:inv.ownerUid},snap.data());}catch(e){}
   clearPendingInvite();
   const alreadyHere=(typeof currentScreen!=='undefined'&&currentScreen==='chat'&&activePeer&&activePeer.uid===peer.uid);
   await startChat(peer);
-  if(alreadyHere)alert('أنت في محادثة صاحب الرابط أصلاً 💬');
+  if(alreadyHere)showAppNotice('💬','أنت هنا أصلاً','أنت في محادثة صاحب الرابط أصلاً.');
  }catch(e){console.error('resolve invite',e);}
  finally{inviteResolving=false;}
 }
