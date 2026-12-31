@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v52-admin-orphan-accounts"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v53-db-notice-fix"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -592,7 +592,15 @@ function dbErrorMessage(e){
  if(code==='invalid-argument')return 'تعذر تنفيذ البحث بصيغته الحالية. جرّب كتابة الاسم أو اسم المستخدم من جديد.';
  return 'حدث خطأ غير متوقع أثناء الاتصال بقاعدة البيانات. أعد المحاولة بعد قليل، وإذا استمر أخبر مالك التطبيق.';
 }
-function showDbNotice(e){const n=document.getElementById('dbNotice');n.textContent=dbErrorMessage(e);n.style.display='block';console.error('Firestore error',e);}
+let chatsLiveOk=false,chatsRetryTimer=null,chatsRetryCount=0;
+const TRANSIENT_DB_CODES=['cancelled','unavailable','internal','unknown','deadline-exceeded','aborted','resource-exhausted'];
+function isTransientDbError(e){return TRANSIENT_DB_CODES.includes((e&&e.code)||'');}
+function showDbNotice(e){
+ // خطأ عابر والمحادثات تعمل أصلاً: لا نزعج المستخدم بتنبيه أحمر،
+ // المستمع يعيد المحاولة تلقائياً ويخفي التنبيه عند النجاح.
+ if(chatsLiveOk&&isTransientDbError(e)){console.warn('Firestore transient (chats ok)',e&&e.code);return;}
+ const n=document.getElementById('dbNotice');n.textContent=dbErrorMessage(e);n.style.display='block';console.error('Firestore error',e);
+}
 function hideDbNotice(){document.getElementById('dbNotice').style.display='none';}
 function isStandaloneApp(){return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;}
 function setGoogleBusy(busy,message){
@@ -1168,13 +1176,25 @@ function subscribeChats(user){
  try{const cached=JSON.parse(localStorage.getItem('alhloo_chats_'+user.uid)||'null');if(cached&&cached.length)renderChatRows(cached,user);}catch(e){}
  unsubChats=db.collection('chats').where('participants','array-contains',user.uid)
  .onSnapshot(snap=>{
+  chatsLiveOk=true;chatsRetryCount=0;clearTimeout(chatsRetryTimer);
   hideDbNotice();
   const chats=[];
   snap.forEach(doc=>{const d=doc.data();chats.push({id:doc.id,participants:d.participants,participantInfo:d.participantInfo,lastMessage:d.lastMessage,deletingBy:d.deletingBy||'',updatedAt:d.updatedAt,updatedAtMs:d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():0});});
   chats.sort((a,b)=>b.updatedAtMs-a.updatedAtMs);
   renderChatRows(chats,user);subscribePresenceForChats(chats,user);
   try{localStorage.setItem('alhloo_chats_'+user.uid,JSON.stringify(chats.map(c=>({id:c.id,participants:c.participants,participantInfo:c.participantInfo,lastMessage:c.lastMessage,deletingBy:c.deletingBy,updatedAtMs:c.updatedAtMs}))));}catch(e){}
- },e=>{showDbNotice(e);});
+ },e=>{
+  console.warn('chats listener',e&&e.code);
+  // إعادة اشتراك تلقائية للأخطاء العابرة (إلغاء عند إيقاظ الشبكة/عودة
+  // التطبيق للواجهة مثلاً) بدل ترك تنبيه خطأ والمحادثات ظاهرة من الذاكرة.
+  if(isTransientDbError(e)&&currentUser&&currentUser.uid===user.uid&&chatsRetryCount<6){
+   chatsRetryCount++;
+   clearTimeout(chatsRetryTimer);
+   chatsRetryTimer=setTimeout(()=>{if(currentUser&&currentUser.uid===user.uid)subscribeChats(user);},Math.min(2000*chatsRetryCount,10000));
+   if(chatsLiveOk||lastChatsCache.length)return; // المحادثات ظاهرة: بلا تنبيه
+  }
+  showDbNotice(e);
+ });
 }
 async function searchUsers(query){
  const q=query.trim().toLowerCase().replace(/^@+/,'');
@@ -1982,7 +2002,7 @@ if(firebaseAuth){
    try{const cached=JSON.parse(localStorage.getItem('alhloo_chats_'+user.uid)||'null');if(cached)renderChatRows(cached,user);}catch(e){}
    await dbReady;
    subscribeAliases(user);subscribeHidden(user);subscribeChats(user);startPresence(user);startIncomingListener(user);resolvePendingInvite(user);ensureMyShareLink(user).catch(e=>console.error('auto share link',e));watchMyAccountStatus(user);setTimeout(()=>refreshPushRegistration(user),1200);setTimeout(()=>openChatDeepLink(user),600);
-   saveUserProfile(user).then(()=>hideDbNotice()).catch(e=>showDbNotice(e));
+   saveUserProfile(user).catch(e=>{console.warn('saveUserProfile (retry)',e&&e.code);setTimeout(()=>{if(currentUser&&currentUser.uid===user.uid)saveUserProfile(user).catch(()=>{});},6000);});
   }else{
    const firstResolve=!authResolved;authResolved=true;window.__instantUid=null;try{localStorage.removeItem('alhloo_last_uid');}catch(e){}
    stopAliases();stopHidden();stopIncomingListener();stopPresenceTimerOnly();unsubPresenceChats.forEach(u=>{try{u();}catch(e){}});unsubPresenceChats=[];if(unsubPeerPresence){unsubPeerPresence();unsubPeerPresence=null;}if(unsubTypingDoc){unsubTypingDoc();unsubTypingDoc=null;}if(callState)endCall('ended');updatePushPanel(null);myAccountStatus='active';paintAccountStatus();applyMyPermissions(null);if(unsubMyProfile){unsubMyProfile();unsubMyProfile=null;}if(unsubAdminNotice){unsubAdminNotice();unsubAdminNotice=null;}document.getElementById('adminNoticeBar').style.display='none';stopNewAccountsWatch();
