@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v50-image-share-admin-control"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v51-image-share-admin-control"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -1981,7 +1981,7 @@ if(firebaseAuth){
    // قائمة حقيقية مخزنة فوراً (دون انتظار الشبكة أو حفظ الملف)، ثم تحديث لحظي بالخلفية
    try{const cached=JSON.parse(localStorage.getItem('alhloo_chats_'+user.uid)||'null');if(cached)renderChatRows(cached,user);}catch(e){}
    await dbReady;
-   subscribeAliases(user);subscribeHidden(user);subscribeChats(user);startPresence(user);startIncomingListener(user);resolvePendingInvite(user);ensureMyShareLink(user).catch(e=>console.error('auto share link',e));watchMyAccountStatus(user);setTimeout(()=>refreshPushRegistration(user),1200);
+   subscribeAliases(user);subscribeHidden(user);subscribeChats(user);startPresence(user);startIncomingListener(user);resolvePendingInvite(user);ensureMyShareLink(user).catch(e=>console.error('auto share link',e));watchMyAccountStatus(user);setTimeout(()=>refreshPushRegistration(user),1200);setTimeout(()=>openChatDeepLink(user),600);
    saveUserProfile(user).then(()=>hideDbNotice()).catch(e=>showDbNotice(e));
   }else{
    const firstResolve=!authResolved;authResolved=true;window.__instantUid=null;try{localStorage.removeItem('alhloo_last_uid');}catch(e){}
@@ -2920,10 +2920,46 @@ window.addEventListener('beforeunload',()=>{
 let pushMessaging=null,pushDeviceDocId=null;
 function pushSay(m){const st=document.getElementById('pushStatus');if(!st)return;st.textContent=m;st.style.display=m?'block':'none';}
 function pushSupported(){return 'serviceWorker' in navigator&&'Notification' in window&&window.firebase&&firebase.messaging&&firebase.messaging.isSupported&&firebase.messaging.isSupported();}
+function nativePushAvailable(){return !!(window.RaselniAndroid&&typeof window.RaselniAndroid.getFcmToken==='function');}
+async function openChatDeepLink(user){
+ try{
+  const chatId=new URLSearchParams(location.search).get('chatId');
+  if(!chatId||!/^[A-Za-z0-9_-]{3,200}$/.test(chatId)||!user||!db)return;
+  const parts=chatId.split('_');const peerUid=parts.find(u=>u&&u!==user.uid);
+  if(!peerUid||!parts.includes(user.uid))return;
+  history.replaceState(history.state,'',location.pathname);
+  const doc=await db.collection('users').doc(peerUid).get();
+  const d=doc.exists?doc.data():{};
+  startChat({uid:peerUid,displayName:d.displayName||'مستخدم',username:d.username||'',email:d.email||'',photoURL:d.photoURL||d.photo||''});
+ }catch(e){console.warn('chat deep link',e);}
+}
+function registerNativePushDevice(user){
+ return new Promise(resolve=>{
+  let done=false;const finish=v=>{if(!done){done=true;resolve(v);}};
+  window.__raselniFcmToken=async token=>{
+   try{
+    if(!token){finish(false);return;}
+    pushDeviceDocId=await tokenDocId(token);
+    await db.collection('users').doc(user.uid).collection('devices').doc(pushDeviceDocId).set({
+     token,uid:user.uid,platform:'android',ua:navigator.userAgent.slice(0,200),
+     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+    finish(true);
+   }catch(e){console.warn('native push register',e);finish(false);}
+  };
+  try{window.RaselniAndroid.getFcmToken();}catch(e){finish(false);return;}
+  setTimeout(()=>finish(false),20000);
+ });
+}
 function updatePushPanel(user){
  const panel=document.getElementById('pushPanel');if(!panel)return;
  panel.style.display=user?'block':'none';
  if(!user)return;
+ if(nativePushAvailable()){
+  let granted=false;try{granted=!!window.RaselniAndroid.hasNotificationPermission();}catch(e){}
+  pushSay(granted?'الإشعارات مفعّلة على هذا الجهاز ✅ ستصلك الرسائل والمكالمات حتى لو كان التطبيق مغلقاً. إذا لم تصل، تأكد أن البطارية لا تقيّد التطبيق.':'اضغط الزر واسمح بالإشعارات حتى ترن المكالمة وتصل الرسائل والتطبيق مغلق.');
+  return;
+ }
  if(!pushSupported()){pushSay('هذا المتصفح لا يدعم إشعارات الويب. جرّب Chrome أو Brave محدّثاً وثبّت التطبيق على الشاشة الرئيسية.');return;}
  if(Notification.permission==='granted')pushSay('الإشعارات مفعّلة على هذا الجهاز ✅ إذا لم ترن المكالمة والتطبيق مغلق، تأكد أن الإشعارات غير محظورة وأن البطارية لا تقيّد التطبيق.');
  else if(Notification.permission==='denied')pushSay('الإشعارات محظورة لهذا الموقع. فعّلها من إعدادات المتصفح ← إعدادات المواقع ← الإشعارات، ثم ارجع واضغط التفعيل.');
@@ -2969,14 +3005,33 @@ async function registerPushDevice(user){
 }
 async function refreshPushRegistration(user){
  updatePushPanel(user);
+ if(user&&nativePushAvailable()){
+  let granted=false;try{granted=!!window.RaselniAndroid.hasNotificationPermission();}catch(e){}
+  if(granted){try{await registerNativePushDevice(user);}catch(e){console.warn('native push refresh',e);}}
+  return;
+ }
  if(user&&pushSupported()&&Notification.permission==='granted'){
   try{await registerPushDevice(user);}catch(e){console.warn('push refresh',e&&e.code);}
  }
 }
 async function enablePush(){
  if(!currentUser){pushSay('سجّل دخولك أولاً.');return;}
- if(!pushSupported()){pushSay('هذا المتصفح لا يدعم إشعارات الويب. جرّب Chrome أو Brave محدّثاً وثبّت التطبيق.');return;}
  const btn=document.getElementById('pushEnableBtn');btn.disabled=true;
+ if(nativePushAvailable()){
+  try{
+   const granted=await new Promise(resolve=>{
+    window.__raselniNotifPermission=v=>resolve(!!v);
+    try{window.RaselniAndroid.requestNotificationPermission();}catch(e){resolve(false);}
+    setTimeout(()=>resolve(false),30000);
+   });
+   if(!granted){pushSay('لم تسمح بالإشعارات. فعّلها من إعدادات الهاتف ← التطبيقات ← راسلني ← الإشعارات، ثم حاول مرة أخرى.');return;}
+   const ok=await registerNativePushDevice(currentUser);
+   pushSay(ok?'تم تفعيل الإشعارات على هذا الجهاز ✅ جرّب إغلاق التطبيق تماماً ثم إرسال رسالة أو الاتصال بهذا الحساب من هاتف آخر.':'تعذر تسجيل هذا الجهاز للإشعارات. تأكد من الإنترنت وحاول مرة أخرى.');
+  }catch(e){console.error('enableNativePush',e);pushSay('تعذر تفعيل الإشعارات. تأكد من الإنترنت وحاول مرة أخرى.');}
+  finally{btn.disabled=false;}
+  return;
+ }
+ if(!pushSupported()){pushSay('هذا المتصفح لا يدعم إشعارات الويب. جرّب Chrome أو Brave محدّثاً وثبّت التطبيق.');btn.disabled=false;return;}
  try{
   const perm=await Notification.requestPermission();
   if(perm!=='granted'){pushSay('لم تسمح بالإشعارات. فعّلها من إعدادات المتصفح لهذا الموقع ثم حاول مرة أخرى.');return;}
