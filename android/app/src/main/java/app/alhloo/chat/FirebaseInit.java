@@ -27,6 +27,6 @@ final class FirebaseInit {
                     .setStorageBucket("alhloo1100.firebasestorage.app")
                     .build();
             FirebaseApp.initializeApp(context, options);
-        } catch (Exception ignored) {}
+        } catch (Throwable ignored) { /* لا انهيار أبداً: التطبيق يفتح حتى لو فشلت FCM */ }
     }
 }

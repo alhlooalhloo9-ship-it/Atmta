@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100); // مقياس خط ثابت: لا تتضخم الواجهة مع حجم خط النظام
         s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.6");
+        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.7");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -252,7 +252,7 @@ public class MainActivity extends Activity {
                             }
                             deliverFcmToken(token);
                         });
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 deliverFcmToken(null);
             }
         }

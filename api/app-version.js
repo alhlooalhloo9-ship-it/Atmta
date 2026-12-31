@@ -16,8 +16,8 @@ export default function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({
     android: {
-      versionCode: 7,
-      versionName: '1.6',
+      versionCode: 8,
+      versionName: '1.7',
       apkUrl: '/api/apk',
       notes: 'إشعارات أصلية للرسائل والمكالمات والتطبيق مغلق. إن رفض الهاتف التثبيت فوق النسخة القديمة، احذف القديمة أولاً ثم ثبّت هذه وسجّل دخولك.'
     }
