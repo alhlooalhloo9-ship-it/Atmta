@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v41-admin-privacy"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v42-ui-polish"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -303,6 +303,31 @@ body.selecting .bubble.out{margin-inline-end:16px}
 body.no-save img{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 @media (max-width:430px){.top{padding-left:12px;padding-right:12px}.brand{gap:8px}.logo{width:36px;height:36px;border-radius:13px 13px 13px 5px}.iconbtn{width:32px;height:32px;font-size:17px}#installBtn{padding:5px 8px}}
 @media (max-width:400px){.top small#topStatus{display:none}.brand small{font-size:10px}}
+
+/* v42 UI polish inspired by Motion/MagicUI/LiquidGlass/NumberFlow (vanilla) */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes bubbleIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+.screen.on{animation:riseIn .38s var(--ease) both}
+.person,.admin-card,.admin-stat,.panel .card{animation:riseIn .42s var(--ease) both}
+.person:nth-child(2){animation-delay:.03s}.person:nth-child(3){animation-delay:.06s}.person:nth-child(4){animation-delay:.09s}.person:nth-child(5){animation-delay:.12s}
+.bubble{animation:bubbleIn .28s var(--spring) both}
+.noticecard,.sheet,.modal-card{animation:popIn .32s var(--spring) both}
+.chathead{backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 10px 30px rgba(8,48,38,.28),inset 0 1px 0 rgba(255,255,255,.25)}
+.bottom{backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);background:rgba(255,255,255,.82)!important;box-shadow:0 -8px 28px rgba(8,48,38,.14),inset 0 1px 0 rgba(255,255,255,.7)}
+.composer{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+button,.nav,.person{transition:transform .18s var(--ease),box-shadow .25s var(--ease),background .25s}
+button:active,.nav:active{transform:scale(.94)}
+.person:active{transform:scale(.985)}
+.nav.active b{transform:translateY(-2px) scale(1.12)}
+.nav b{display:inline-block;transition:transform .3s var(--spring)}
+.primary{box-shadow:0 10px 24px rgba(14,138,99,.32)}
+.send{transition:transform .2s var(--spring)}
+.send:active{transform:scale(.88) rotate(-8deg)}
+.avatar{box-shadow:0 6px 16px rgba(8,48,38,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+.admin-stat .val{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body><main class="shell">
@@ -2916,4 +2941,12 @@ showInviteLanding();
 })();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").then(r=>{try{r.update();}catch(e){}}).catch(()=>{});let swReloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(swReloaded)return;swReloaded=true;location.reload();});});}
 try{if(new URLSearchParams(location.search).has('call'))history.replaceState(history.state,'',location.pathname);}catch(e){}
-</script></body></html>
+</script><script>
+/* NumberFlow-style count-up for admin stats */
+(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+function anim(el){var target=parseInt((el.textContent||'').replace(/[^0-9]/g,''),10);if(isNaN(target)||el.dataset.animating)return;var from=parseInt(el.dataset.shown||'0',10);if(from===target)return;el.dataset.animating='1';var t0=performance.now(),dur=650;
+function step(t){var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(target-from)*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(step);else{el.dataset.shown=target;delete el.dataset.animating;}}
+requestAnimationFrame(step);}
+['statUsers','statNew'].forEach(function(id){var el=document.getElementById(id);if(!el)return;new MutationObserver(function(){anim(el);}).observe(el,{childList:true,characterData:true,subtree:true});});})();
+</script>
+</body></html>
