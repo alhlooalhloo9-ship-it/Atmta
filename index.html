@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v44-whatsapp-chat"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v45-fast-messages"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -887,10 +887,13 @@ function stopPresenceTimerOnly(){if(presenceTimer){clearInterval(presenceTimer);
 function stopPresence(){stopPresenceTimerOnly();publishPresence(false);}
 document.addEventListener('visibilitychange',()=>{
  if(!currentUser||!db)return;
+ // عند العودة للتطبيق أيقظ اتصال Firestore فوراً بدل انتظار إعادة الاتصال
+ // التلقائية البطيئة على بيانات الهاتف، فتصل الرسائل المعلقة أسرع.
+ if(document.visibilityState==='visible'){try{db.enableNetwork().catch(()=>{});}catch(e){}}
  publishPresence(document.visibilityState==='visible');
 });
 window.addEventListener('pagehide',()=>{if(currentUser&&db)publishPresence(false);});
-window.addEventListener('online',()=>{if(currentUser&&db)publishPresence(document.visibilityState==='visible');});
+window.addEventListener('online',()=>{if(currentUser&&db){try{db.enableNetwork().catch(()=>{});}catch(e){}publishPresence(document.visibilityState==='visible');}});
 async function setShowPresence(v){
  myShowPresence=!!v;
  if(!currentUser||!db)return;
@@ -1223,6 +1226,9 @@ async function startChat(peer){
  document.getElementById('composerNote').textContent='الرسائل تُحفظ وتُرسل فورياً عبر Firestore';
  const body=document.getElementById('chatBody');body.textContent='';exitSelection();currentMessages=[];
  show('chat');
+ // اشترك بالرسائل فوراً: لا تنتظر كتابة معلومات المحادثة على شبكة بطيئة
+ // (كان الانتظار يؤخر ظهور الرسائل ثواني عند فتح المحادثة على بيانات الهاتف).
+ subscribeMessages();subscribePeerPresence(peer);
  try{
   const info={};
   const myUsername=usernameFromEmail(currentUser.email||'');
@@ -1243,8 +1249,7 @@ async function startChat(peer){
    });
   }
   hideDbNotice();
- }catch(e){showDbNotice(e);body.appendChild(emptyBox('تعذر فتح المحادثة',dbErrorMessage(e)));return;}
- subscribeMessages();subscribePeerPresence(peer);
+ }catch(e){showDbNotice(e);}
 }
 const voiceAudios={}; // مشغّل واحد لكل رسالة صوتية: يبقى التشغيل والتقدم عند إعادة رسم القائمة
 function pruneVoiceAudios(){
@@ -1674,15 +1679,12 @@ async function sendPendingImage(){
  const btn=document.getElementById('imageSendBtn');
  imageBusy=true;btn.disabled=true;btn.textContent='جارٍ الإرسال…';
  try{
-  const imgRef=await db.collection('chats').doc(activeChatId).collection('messages').add({
-   senderId:currentUser.uid,type:'image',text:caption||'📷 صورة',
-   imageData:img.dataUrl,imageMime:img.mime,imageWidth:img.width,imageHeight:img.height,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  await db.collection('chats').doc(activeChatId).set({
-   lastMessage:caption?('📷 '+caption.slice(0,80)):'📷 صورة',lastSenderId:currentUser.uid,
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  },{merge:true});
+  const chatRef=db.collection('chats').doc(activeChatId);
+  const imgRef=chatRef.collection('messages').doc();
+  const batch=db.batch();
+  batch.set(imgRef,{senderId:currentUser.uid,type:'image',text:caption||'📷 صورة',imageData:img.dataUrl,imageMime:img.mime,imageWidth:img.width,imageHeight:img.height,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.set(chatRef,{lastMessage:caption?('📷 '+caption.slice(0,80)):'📷 صورة',lastSenderId:currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await batch.commit();
   cancelImagePreview();
   hideDbNotice();
   notifyPush({kind:'message',chatId:activeChatId,messageId:imgRef.id});
@@ -1807,15 +1809,12 @@ async function sendVoiceBlob(blob,mime,durationSec){
  if(!currentUser||!db||!activeChatId)return;
  try{
   const dataUrl=await blobToDataUrl(blob);
-  const voiceRef=await db.collection('chats').doc(activeChatId).collection('messages').add({
-   senderId:currentUser.uid,type:'voice',text:'🎤 رسالة صوتية',
-   audioData:dataUrl,audioMime:mime,durationSec:Math.max(1,Math.round(durationSec)),
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  await db.collection('chats').doc(activeChatId).set({
-   lastMessage:'🎤 رسالة صوتية',lastSenderId:currentUser.uid,
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  },{merge:true});
+  const chatRef=db.collection('chats').doc(activeChatId);
+  const voiceRef=chatRef.collection('messages').doc();
+  const batch=db.batch();
+  batch.set(voiceRef,{senderId:currentUser.uid,type:'voice',text:'🎤 رسالة صوتية',audioData:dataUrl,audioMime:mime,durationSec:Math.max(1,Math.round(durationSec)),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.set(chatRef,{lastMessage:'🎤 رسالة صوتية',lastSenderId:currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await batch.commit();
   hideDbNotice();
   notifyPush({kind:'message',chatId:activeChatId,messageId:voiceRef.id});
  }catch(e){showDbNotice(e);alert(dbErrorMessage(e));}
@@ -1877,16 +1876,13 @@ async function sendMessage(){
  if(currentUser&&db&&activeChatId){
   i.value='';
   try{
-   const msgRef=await db.collection('chats').doc(activeChatId).collection('messages').add({
-    senderId:currentUser.uid,
-    text:text,
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()
-   });
-   await db.collection('chats').doc(activeChatId).set({
-    lastMessage:text,
-    lastSenderId:currentUser.uid,
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-   },{merge:true});
+   // دفعة واحدة: الرسالة وآخر رسالة بطلب شبكة واحد بدل طلبين متتاليين
+   const chatRef=db.collection('chats').doc(activeChatId);
+   const msgRef=chatRef.collection('messages').doc();
+   const batch=db.batch();
+   batch.set(msgRef,{senderId:currentUser.uid,text:text,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   batch.set(chatRef,{lastMessage:text,lastSenderId:currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   await batch.commit();
    hideDbNotice();
    notifyPush({kind:'message',chatId:activeChatId,messageId:msgRef.id});
   }catch(e){showDbNotice(e);alert(dbErrorMessage(e));i.value=text;}
