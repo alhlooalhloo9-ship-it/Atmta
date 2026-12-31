@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v45-fast-messages"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v46-weak-net-calls"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -2405,9 +2405,85 @@ function stopRingtone(){
  if(ringAudioCtx){try{ringAudioCtx.close();}catch(e){}ringAudioCtx=null;}
  try{navigator.vibrate&&navigator.vibrate(0);}catch(e){}
 }
+const CALL_AUDIO={echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:{ideal:1},sampleRate:{ideal:48000}};
+const CALL_VIDEO={width:{ideal:640,max:640},height:{ideal:480,max:480},frameRate:{ideal:15,max:20}};
 async function getCallMedia(type){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('unsupported');
- return navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'?{facingMode:'user'}:false});
+ try{
+  return await navigator.mediaDevices.getUserMedia({audio:CALL_AUDIO,video:type==='video'?Object.assign({facingMode:'user'},CALL_VIDEO):false});
+ }catch(e){
+  if(e&&(e.name==='OverconstrainedError'||e.name==='ConstraintNotSatisfiedError'))
+   return navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'?{facingMode:'user'}:false});
+  throw e;
+ }
+}
+// تفضيل Opus للصوت (أفضل كودك صوت على الشبكات الضعيفة) مع تصحيح أخطاء FEC
+// وإرسال متقطع DTX عند الصمت لتوفير البيانات، وسقف معدل صوت منخفض.
+function preferOpusSdp(sdp){
+ if(!sdp)return sdp;
+ return sdp.replace(/a=fmtp:(\d+) ([^\r\n]*useinbandfec=[^\r\n]*)/g,(m,pt,params)=>{
+  let p2=params.replace(/;?useinbandfec=\d+/,'').replace(/;?usedtx=\d+/,'').replace(/;?stereo=\d+/,'').replace(/;?maxaveragebitrate=\d+/,'');
+  return 'a=fmtp:'+pt+' '+p2+';useinbandfec=1;usedtx=1;stereo=0;maxaveragebitrate=24000';
+ });
+}
+async function tuneCallSenders(cs,videoBitrate){
+ if(!cs.pc)return;
+ for(const sender of cs.pc.getSenders()){
+  if(!sender.track)continue;
+  try{
+   const params=sender.getParameters();
+   if(!params.encodings||!params.encodings.length)params.encodings=[{}];
+   if(sender.track.kind==='audio'){
+    params.encodings[0].maxBitrate=24000;
+    params.encodings[0].priority='high';
+    if('networkPriority' in params.encodings[0])params.encodings[0].networkPriority='high';
+    try{sender.track.contentHint='speech';}catch(e){}
+   }else if(sender.track.kind==='video'){
+    params.encodings[0].maxBitrate=videoBitrate||300000;
+    params.encodings[0].maxFramerate=15;
+    params.encodings[0].scaleResolutionDownBy=cs.videoScale||1;
+    params.encodings[0].priority='low';
+    if('networkPriority' in params.encodings[0])params.encodings[0].networkPriority='low';
+    params.degradationPreference='maintain-framerate';
+    try{sender.track.contentHint='motion';}catch(e){}
+   }
+   await sender.setParameters(params);
+  }catch(e){/* بعض المتصفحات لا تدعم كل المعاملات */}
+ }
+}
+// مراقبة جودة الشبكة أثناء المكالمة وتخفيف الفيديو تلقائياً عند الضعف
+// حتى يبقى الصوت واضحاً ولا تنقطع المكالمة؛ ورفعه تدريجياً عند التحسن.
+function startCallQualityMonitor(cs){
+ if(cs.qualityInt||cs.type!=='video')return;
+ let lastLost=0,lastSent=0,goodRounds=0;
+ cs.videoBitrate=300000;cs.videoScale=1;
+ cs.qualityInt=setInterval(async()=>{
+  if(callState!==cs||!cs.pc||cs.ended)return;
+  try{
+   const stats=await cs.pc.getStats();
+   let lost=0,sent=0,rtt=0,avail=0;
+   stats.forEach(r=>{
+    if(r.type==='outbound-rtp'&&r.kind==='video'){sent=r.packetsSent||0;}
+    if(r.type==='remote-inbound-rtp'&&r.kind==='video'){lost=r.packetsLost||0;if(r.roundTripTime)rtt=r.roundTripTime;}
+    if(r.type==='candidate-pair'&&(r.state==='succeeded'||r.nominated)){if(r.currentRoundTripTime)rtt=r.currentRoundTripTime;if(r.availableOutgoingBitrate)avail=r.availableOutgoingBitrate;}
+   });
+   const dLost=Math.max(0,lost-lastLost),dSent=Math.max(0,sent-lastSent);
+   lastLost=lost;lastSent=sent;
+   const lossRate=dSent>20?dLost/(dSent+dLost):0;
+   const weak=lossRate>0.08||rtt>0.6||(avail>0&&avail<180000);
+   const veryWeak=lossRate>0.18||rtt>1||(avail>0&&avail<90000);
+   if(veryWeak&&(cs.videoBitrate>80000||cs.videoScale<2)){
+    cs.videoBitrate=80000;cs.videoScale=2;goodRounds=0;
+    await tuneCallSenders(cs,cs.videoBitrate);
+    if(cs.connected)setCallStatus('متصل · شبكة ضعيفة، خفّفنا الفيديو لحماية الصوت');
+   }else if(weak&&cs.videoBitrate>150000){
+    cs.videoBitrate=150000;cs.videoScale=1.5;goodRounds=0;
+    await tuneCallSenders(cs,cs.videoBitrate);
+   }else if(!weak&&cs.videoBitrate<300000){
+    if(++goodRounds>=3){cs.videoBitrate=Math.min(300000,cs.videoBitrate*2);cs.videoScale=cs.videoBitrate>=300000?1:1.5;goodRounds=0;await tuneCallSenders(cs,cs.videoBitrate);}
+   }else goodRounds=0;
+  }catch(e){}
+ },3000);
 }
 function mediaErrorText(e,type){
  if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))
@@ -2417,9 +2493,23 @@ function mediaErrorText(e,type){
  return 'تعذر بدء المكالمة. تحقق من الإنترنت والأذونات وحاول مرة أخرى.';
 }
 function newPeerConnection(cs){
- const pc=new RTCPeerConnection(CALL_STUN);
+ const pc=new RTCPeerConnection(Object.assign({bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',iceCandidatePoolSize:2},CALL_STUN));
  cs.pc=pc;
  cs.localStream.getTracks().forEach(t=>pc.addTrack(t,cs.localStream));
+ try{
+  pc.getTransceivers().forEach(tr=>{
+   if(tr.sender&&tr.sender.track&&tr.sender.track.kind==='audio'&&tr.setCodecPreferences&&window.RTCRtpReceiver&&RTCRtpReceiver.getCapabilities){
+    const caps=RTCRtpReceiver.getCapabilities('audio');
+    if(caps&&caps.codecs){
+     const opus=caps.codecs.filter(c=>/opus/i.test(c.mimeType));
+     const rest=caps.codecs.filter(c=>!/opus/i.test(c.mimeType));
+     if(opus.length)tr.setCodecPreferences(opus.concat(rest));
+    }
+   }
+  });
+ }catch(e){}
+ tuneCallSenders(cs,300000);
+ startCallQualityMonitor(cs);
  pc.ontrack=e=>{
   const remote=callEl('callRemoteVideo');
   if(remote&&e.streams&&e.streams[0])remote.srcObject=e.streams[0];
@@ -2475,7 +2565,8 @@ async function startCall(type){
  if(type==='video'){const lv=callEl('callLocalVideo');lv.srcObject=stream;lv.classList.add('mirror');}
  try{
   const pc=newPeerConnection(cs);
-  const offer=await pc.createOffer();
+  let offer=await pc.createOffer();
+  offer={type:offer.type,sdp:preferOpusSdp(offer.sdp)};
   await pc.setLocalDescription(offer);
   const myName=currentUser.displayName||usernameFromEmail(currentUser.email||'')||'مستخدم';
   cs.ref=await db.collection('calls').add({
@@ -2558,7 +2649,8 @@ async function acceptCall(){
  try{
   const pc=newPeerConnection(cs);
   await pc.setRemoteDescription(new RTCSessionDescription(cs.offer));
-  const answer=await pc.createAnswer();
+  let answer=await pc.createAnswer();
+  answer={type:answer.type,sdp:preferOpusSdp(answer.sdp)};
   await pc.setLocalDescription(answer);
   listenRemoteCandidates(cs);
   await cs.ref.update({status:'accepted',answer:{type:answer.type,sdp:answer.sdp},updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
@@ -2587,7 +2679,7 @@ async function switchCallCamera(){
  const oldTrack=cs.localStream.getVideoTracks()[0]||null;
  const oldId=oldTrack&&oldTrack.getSettings?oldTrack.getSettings().deviceId:'';
  async function acquire(constraints){
-  const stream=await navigator.mediaDevices.getUserMedia({video:constraints,audio:false});
+  const stream=await navigator.mediaDevices.getUserMedia({video:Object.assign({},CALL_VIDEO,constraints),audio:false});
   return stream.getVideoTracks()[0];
  }
  try{
@@ -2659,6 +2751,7 @@ function teardownCall(cs){
  stopRingtone();
  if(cs.ringTimeout)clearTimeout(cs.ringTimeout);
  if(cs.timerInt)clearInterval(cs.timerInt);
+ if(cs.qualityInt)clearInterval(cs.qualityInt);
  if(cs.unsubDoc)cs.unsubDoc();
  if(cs.unsubCand)cs.unsubCand();
  if(cs.pc){try{cs.pc.close();}catch(e){}}
