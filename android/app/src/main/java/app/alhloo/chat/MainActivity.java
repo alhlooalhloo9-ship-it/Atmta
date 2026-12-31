@@ -28,6 +28,10 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import com.google.firebase.messaging.FirebaseMessaging;
+
+import java.lang.ref.WeakReference;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,6 +45,8 @@ public class MainActivity extends Activity {
     private static final String HOST = "alhloo-chat.vercel.app";
     private static final int REQ_PERMISSIONS = 1001;
     private static final int REQ_FILE_CHOOSER = 1002;
+    private static final int REQ_NOTIFICATIONS = 1004;
+    private static WeakReference<MainActivity> currentInstance;
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -51,6 +57,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        currentInstance = new WeakReference<>(this);
+        FirebaseInit.ensure(this);
+        RaselniMessagingService.ensureChannels(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         webView = new WebView(this);
@@ -79,7 +88,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100); // مقياس خط ثابت: لا تتضخم الواجهة مع حجم خط النظام
         s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.5");
+        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.6");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -205,11 +214,71 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** هل إذن إشعارات أندرويد 13+ ممنوح؟ */
+        @JavascriptInterface
+        public boolean hasNotificationPermission() {
+            return Build.VERSION.SDK_INT < 33
+                    || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                            == PackageManager.PERMISSION_GRANTED;
+        }
+
+        /** طلب إذن الإشعارات من زر التفعيل في صفحة الويب. */
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(() -> {
+                if (hasNotificationPermission()) {
+                    deliverNotifPermission(true);
+                } else if (Build.VERSION.SDK_INT >= 33) {
+                    requestPermissions(new String[]{
+                            Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFICATIONS);
+                } else {
+                    deliverNotifPermission(true);
+                }
+            });
+        }
+
+        /** رمز FCM لهذا الجهاز: يصل صفحة الويب عبر __raselniFcmToken
+         *  فتحفظه في حساب المستخدم (users/{uid}/devices) للخادم. */
+        @JavascriptInterface
+        public void getFcmToken() {
+            FirebaseInit.ensure(MainActivity.this);
+            try {
+                FirebaseMessaging.getInstance().getToken()
+                        .addOnCompleteListener(task -> {
+                            String token = task.isSuccessful() ? task.getResult() : null;
+                            if (token != null) {
+                                getSharedPreferences("raselni", MODE_PRIVATE).edit()
+                                        .putString("fcmToken", token).apply();
+                            }
+                            deliverFcmToken(token);
+                        });
+            } catch (Exception e) {
+                deliverFcmToken(null);
+            }
+        }
+
         /** تستدعيها صفحة الويب من نافذة/زر التحديث داخل الغلاف. */
         @JavascriptInterface
         public void downloadAndInstallUpdate(final String url) {
             runOnUiThread(() -> MainActivity.this.downloadAndInstallUpdate(url));
         }
+    }
+
+    /** تسليم رمز FCM لصفحة الويب إن كان التطبيق مفتوحاً. */
+    static void deliverFcmToken(String token) {
+        MainActivity activity = currentInstance != null ? currentInstance.get() : null;
+        if (activity == null || activity.webView == null) return;
+        String arg = token == null ? "null"
+                : "'" + token.replace("\\", "").replace("'", "") + "'";
+        activity.runOnUiThread(() -> activity.webView.evaluateJavascript(
+                "window.__raselniFcmToken&&window.__raselniFcmToken(" + arg + ")", null));
+    }
+
+    private void deliverNotifPermission(boolean granted) {
+        if (webView == null) return;
+        webView.evaluateJavascript(
+                "window.__raselniNotifPermission&&window.__raselniNotifPermission("
+                        + granted + ")", null);
     }
 
     private void registerDownloadReceiver() {
@@ -335,7 +404,14 @@ public class MainActivity extends Activity {
 
     private void loadFromIntent(Intent intent) {
         Uri data = intent != null ? intent.getData() : null;
-        if (data != null && HOST.equals(data.getHost())) {
+        // ضغط إشعار أصلي: افتح المحادثة/المكالمة نفسها داخل التطبيق.
+        String chatId = intent != null ? intent.getStringExtra("raselni_chatId") : null;
+        String callId = intent != null ? intent.getStringExtra("raselni_callId") : null;
+        if (chatId != null && chatId.matches("[A-Za-z0-9_-]{3,200}")) {
+            webView.loadUrl("https://" + HOST + "/?chatId=" + Uri.encode(chatId));
+        } else if (callId != null && callId.matches("[A-Za-z0-9_-]{1,128}")) {
+            webView.loadUrl("https://" + HOST + "/?call=" + Uri.encode(callId));
+        } else if (data != null && HOST.equals(data.getHost())) {
             webView.loadUrl(data.toString()); // فتح من إشعار/رابط عميق
         } else if (webView.getUrl() == null) {
             webView.loadUrl(HOME_URL);
@@ -353,6 +429,12 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions,
                                            int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_NOTIFICATIONS) {
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            deliverNotifPermission(granted);
+            return;
+        }
         if (requestCode == REQ_PERMISSIONS && pendingPermissionRequest != null) {
             boolean all = grantResults.length > 0;
             for (int r : grantResults) {

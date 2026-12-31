@@ -100,7 +100,8 @@ async function deviceTokens(sa, accessToken, uid) {
     'users/' + encodeURIComponent(uid) + '/devices?pageSize=20');
   const docs = (data && data.documents) || [];
   return docs.map(d => ({
-    name: d.name, token: str(d.fields, 'token')
+    name: d.name, token: str(d.fields, 'token'),
+    platform: str(d.fields, 'platform')
   })).filter(d => d.token);
 }
 async function sendFcm(sa, accessToken, device, title, body, data, ttlSec) {
@@ -108,7 +109,13 @@ async function sendFcm(sa, accessToken, device, title, body, data, ttlSec) {
     encodeURIComponent(sa.project_id) + '/messages:send', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + accessToken },
-    body: JSON.stringify({ message: {
+    body: JSON.stringify({ message: device.platform === 'android' ? {
+      // أندرويد أصلي: بيانات فقط بأولوية عالية حتى تبني خدمة FCM
+      // في التطبيق الإشعار بنفسها (رنين مكالمة/فتح المحادثة) والتطبيق مغلق.
+      token: device.token,
+      data: Object.assign({}, data, { title, body }),
+      android: { priority: 'high', ttl: ttlSec + 's' }
+    } : {
       token: device.token,
       notification: { title, body },
       data,

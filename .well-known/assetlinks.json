@@ -1,8 +1,14 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "app.alhloo.chat",
-    "sha256_cert_fingerprints": ["AC:B9:B9:C5:51:29:AF:E4:EC:B6:39:14:20:47:53:13:A8:20:0A:2B:B4:A5:05:B4:41:A8:E4:61:5E:07:74:1A"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.alhloo.chat",
+      "sha256_cert_fingerprints": [
+        "2D:DC:81:EF:BF:68:5D:C3:AA:AB:57:97:A7:3F:C7:D9:B4:95:E6:7E:C6:F0:35:B0:DB:FA:C8:BC:7C:31:C0:D8"
+      ]
+    }
   }
-}]
+]

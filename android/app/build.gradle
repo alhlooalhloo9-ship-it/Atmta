@@ -1,6 +1,12 @@
 plugins {
     id 'com.android.application'
 }
+// إن وُضع google-services.json الحقيقي (تطبيق أندرويد مسجل في
+// Firebase Console لمشروع alhloo1100) فعّل إضافة Google Services؛
+// بدونه تعمل التهيئة اليدوية في FirebaseInit بقيم المشروع العامة.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
 
 android {
     namespace 'app.alhloo.chat'
@@ -10,8 +16,8 @@ android {
         applicationId 'app.alhloo.chat'
         minSdk 24
         targetSdk 34
-        versionCode 6
-        versionName '1.5'
+        versionCode 7
+        versionName '1.6'
     }
 
     buildTypes {
@@ -20,7 +26,8 @@ android {
             minifyEnabled false
         }
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             // التوقيع للإصدار: أنشئ مفتاحك الخاص ولا تضعه في المستودع.
             // signingConfig signingConfigs.release
         }
@@ -32,8 +39,9 @@ android {
     }
 }
 
-// لا مكتبات خارجية في هذه النسخة: WebView أصلي خفيف.
-// إشعارات FCM الأصلية تُضاف بعد وضع google-services.json الحقيقي
-// من مشروع Firebase (انظر docs/ANDROID.md) — لا تخترع محتواه.
 dependencies {
+    // إشعارات FCM أصلية تعمل والتطبيق مغلق (رسائل + رنين مكالمات).
+    implementation platform('com.google.firebase:firebase-bom:33.1.2')
+    implementation 'com.google.firebase:firebase-messaging'
+    implementation 'androidx.core:core:1.13.1'
 }

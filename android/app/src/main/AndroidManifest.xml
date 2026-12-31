@@ -42,5 +42,20 @@
                 <data android:scheme="https" android:host="alhloo-chat.vercel.app" />
             </intent-filter>
         </activity>
+
+        <!-- إشعارات FCM الأصلية: رسائل ومكالمات والتطبيق مغلق -->
+        <service
+            android:name=".RaselniMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="raselni_messages" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@mipmap/ic_launcher" />
     </application>
 </manifest>

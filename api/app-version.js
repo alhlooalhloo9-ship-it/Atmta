@@ -16,10 +16,10 @@ export default function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({
     android: {
-      versionCode: 6,
-      versionName: '1.5',
+      versionCode: 7,
+      versionName: '1.6',
       apkUrl: '/api/apk',
-      notes: 'تحديث داخل التطبيق دون متصفح — ثبّتها فوق النسخة الحالية دون حذف.'
+      notes: 'إشعارات أصلية للرسائل والمكالمات والتطبيق مغلق. إن رفض الهاتف التثبيت فوق النسخة القديمة، احذف القديمة أولاً ثم ثبّت هذه وسجّل دخولك.'
     }
   });
 }
