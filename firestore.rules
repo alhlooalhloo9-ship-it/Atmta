@@ -39,6 +39,9 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.auth.uid == userId
         && request.resource.data.uid == userId
+        && (!('photoURL' in request.resource.data)
+            || (request.resource.data.photoURL is string
+                && request.resource.data.photoURL.size() <= 130000))
         && request.resource.data.get('accountStatus', 'active') == 'active'
         && (!('permissions' in request.resource.data)
             || (request.resource.data.permissions is map
@@ -47,6 +50,9 @@ service cloud.firestore {
       allow update: if signedIn()
         && request.auth.uid == userId
         && request.resource.data.uid == userId
+        && (!('photoURL' in request.resource.data)
+            || (request.resource.data.photoURL is string
+                && request.resource.data.photoURL.size() <= 130000))
         && request.resource.data.get('accountStatus', 'active')
              == resource.data.get('accountStatus', 'active')
         && request.resource.data.get('statusAt', '')
