@@ -69,7 +69,12 @@ keytool -genkeypair -v -keystore alhloo-release.keystore \
 
 - تحديثات الويب تصل التطبيق فوراً دون نسخة APK جديدة؛ نسخة جديدة
   تلزم فقط عند تغيير الغلاف نفسه (أيقونة/أذونات/FCM).
-- لا حاجة لملف `assetlinks.json` لأن هذا ليس TWA.
+- ملف `.well-known/assetlinks.json` موجود ببصمة شهادة توقيع APK 1.5
+  الحالي، و`autoVerify=true` في `AndroidManifest.xml`: من أول APK يُبنى
+  بعد هذا التغيير (بنفس مفتاح التوقيع) تصبح روابط الموقع App Links
+  موثّقة تفتح داخل التطبيق مباشرة دون متصفح. النسخ المثبّتة الحالية
+  (1.5 وما قبل، `autoVerify=false`) تعتمد على محاولة الفتح التلقائية
+  في صفحة الدعوة (intent مع رجوع لزر التثبيت إن لم يكن التطبيق مثبّتاً).
 
 ### ملاحظة: ملف GitHub Actions
 صلاحيات تطبيق Muse على GitHub لا تسمح بدفع ملفات `.github/workflows/`

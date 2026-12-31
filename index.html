@@ -304,11 +304,19 @@ body.no-save img{-webkit-touch-callout:none;user-select:none;-webkit-user-select
   <div id="inviteTitle" style="font-weight:900;font-size:17px;margin:6px 0">دعوة إلى راسلني</div>
   <p id="inviteText" style="font-size:14px;line-height:1.9;color:#49665c;margin:0 0 12px"></p>
   <div id="inviteActions">
+   <button class="primary" id="inviteOpenApp" type="button" style="display:none" onclick="openInviteInApp()">📱 افتح في تطبيق راسلني</button>
    <button class="primary" type="button" onclick="inviteSignup()">إنشاء حساب والبدء</button>
    <button class="secondary" type="button" onclick="inviteLogin()">عندي حساب — تسجيل الدخول</button>
-   <a class="secondary" id="inviteDownload" href="/api/apk" download style="display:block;text-decoration:none;text-align:center">⬇ تنزيل تطبيق أندرويد</a>
-   <div class="notice" style="text-align:right">إذا نزّلت التطبيق وثبّته، افتحه وأنشئ حسابك، ثم اضغط رابط الدعوة نفسه من جديد (ضمن 24 ساعة) وستفتح محادثة صاحب الدعوة مباشرة. تنزيل التطبيق من خارج المتجر يحتاج سماح «تثبيت تطبيقات غير معروفة».</div>
+   <a class="secondary" id="inviteDownload" href="/api/apk" download onclick="copyInviteLinkForInstall()" style="display:block;text-decoration:none;text-align:center">⬇ تثبيت تطبيق راسلني (أندرويد)</a>
+   <div class="notice" style="text-align:right">الأسهل: أنشئ حسابك هنا أولاً وستفتح محادثة صاحب الدعوة تلقائياً، ثم ثبّت التطبيق وسجّل دخولك بنفس الحساب وستجد المحادثة جاهزة. وإن ثبّتّ التطبيق أولاً، فعند الضغط على زر التثبيت يُنسخ رابط الدعوة تلقائياً: افتح التطبيق والصقه في خانة «عندك رابط دعوة؟» بالأسفل، أو اضغط رابط الدعوة نفسه من جديد (ضمن 24 ساعة). تنزيل التطبيق من خارج المتجر يحتاج سماح «تثبيت تطبيقات غير معروفة».</div>
   </div>
+ </div>
+ <div class="panel" id="pasteInvitePanel" style="text-align:center">
+  <div style="font-weight:800;font-size:15px;margin-bottom:6px">📨 عندك رابط دعوة؟</div>
+  <div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">الصق رابط الدعوة الذي وصلك هنا، وبعد إنشاء حسابك أو تسجيل دخولك ستفتح محادثة صاحب الدعوة تلقائياً.</div>
+  <input id="pasteInviteInput" class="field" placeholder="الصق رابط الدعوة هنا" dir="ltr" style="text-align:left;margin-bottom:8px">
+  <button class="secondary" type="button" onclick="applyPastedInvite()">فتح الدعوة</button>
+  <div id="pasteInviteStatus" class="notice" style="display:none;text-align:right"></div>
  </div>
  <div class="panel">
  <div style="font-weight:800;font-size:15px;margin-bottom:10px">الدخول باسم مستخدم وكلمة مرور</div>
@@ -348,7 +356,7 @@ body.no-save img{-webkit-touch-callout:none;user-select:none;-webkit-user-select
  <div class="search"><span>⌕</span><input id="userSearch" class="field" placeholder="اكتب الاسم أو اسم المستخدم أو البريد" oninput="searchUser(this.value)"></div><div id="searchResults" class="empty"><b>ابحث عن أصدقائك</b>سجّل دخولك ثم اكتب الاسم أو اسم المستخدم للعثور على مستخدم مسجل.</div>
 </section>
 <section id="profile" class="screen">
- <div class="section-head"><h2>حسابي</h2></div><div class="panel profile"><div class="avatar" id="profileAvatar">ح</div><h3 id="profileName">زائر</h3><p id="profileEmail">لم تسجل الدخول</p><span class="pill" id="profileState">وضع المعاينة</span><button class="secondary" id="signOutBtn" style="display:none" onclick="googleSignOut()">تسجيل الخروج</button></div><div class="panel" id="sharePanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:6px">📨 مشاركة حسابي</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">أنشئ رابط دعوة صالحاً <b>24 ساعة</b> وشاركه عبر واتساب أو أي وسيلة. من يضغطه يفتح محادثتك مباشرة إن كان مسجلاً، أو ينشئ حسابه ثم يعود للرابط نفسه فيفتح حسابك.</div><button class="primary" id="shareBtn" type="button" onclick="shareMyAccount()">مشاركة حسابي</button><div id="shareLinkWrap" style="display:none;margin-top:10px"><input id="shareLinkInput" class="field" readonly dir="ltr" style="text-align:left;margin-bottom:8px"><div style="display:flex;gap:8px"><button class="secondary" type="button" style="margin:0" onclick="copyShareLink()">نسخ الرابط</button><button class="secondary" type="button" style="margin:0" onclick="revokeShareLink()">إلغاء الرابط</button></div></div><div id="shareStatus" class="notice" style="display:none"></div></div>
+ <div class="section-head"><h2>حسابي</h2></div><div class="panel profile"><div class="avatar" id="profileAvatar">ح</div><h3 id="profileName">زائر</h3><p id="profileEmail">لم تسجل الدخول</p><span class="pill" id="profileState">وضع المعاينة</span><button class="secondary" id="signOutBtn" style="display:none" onclick="googleSignOut()">تسجيل الخروج</button></div><div class="panel" id="sharePanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:6px">📨 مشاركة حسابي</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">رابطك الخاص يُنشأ <b>تلقائياً</b> لحسابك ويتجدّد كل 24 ساعة. شاركه عبر واتساب أو أي وسيلة: إن كان تطبيق راسلني مثبّتاً عند من يضغطه فُتحت محادثتك داخل التطبيق مباشرة، وإن لم يكن مثبّتاً حوّله الرابط نفسه لتثبيت التطبيق ثم إنشاء حسابه وفتح محادثتك.</div><button class="primary" id="shareBtn" type="button" onclick="shareMyAccount()">مشاركة حسابي</button><div id="shareLinkWrap" style="display:none;margin-top:10px"><input id="shareLinkInput" class="field" readonly dir="ltr" style="text-align:left;margin-bottom:8px"><div style="display:flex;gap:8px"><button class="secondary" type="button" style="margin:0" onclick="copyShareLink()">نسخ الرابط</button><button class="secondary" type="button" style="margin:0" onclick="revokeShareLink()">إلغاء الرابط</button></div></div><div id="shareStatus" class="notice" style="display:none"></div></div>
 <div class="panel" id="changePasswordPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:10px">تغيير كلمة المرور</div><label class="label" for="newPasswordInput">كلمة المرور الجديدة</label><div class="pw-wrap"><input id="newPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل، والأطول أفضل" autocomplete="new-password" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('newPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><button class="primary" type="button" onclick="changeOwnPassword()">تغيير كلمة المرور</button><div id="changePasswordStatus" class="notice" style="display:none"></div></div>
 <div class="panel" id="pushPanel" style="display:none"><div style="font-weight:800;font-size:15px;margin-bottom:6px">🔔 إشعارات المكالمات والرسائل</div><div style="font-size:13px;line-height:1.8;color:#49665c;margin-bottom:10px">فعّلها حتى ترن المكالمة وتصل الرسائل حتى لو كان التطبيق مغلقاً. يحتاج إذن إشعارات من المتصفح، والأفضل تثبيت التطبيق على الشاشة الرئيسية وعدم حظر الإشعارات أو تقييد البطارية عنه.</div><button class="primary" id="pushEnableBtn" type="button" onclick="enablePush()">تفعيل الإشعارات على هذا الجهاز</button><div id="pushStatus" class="notice" style="display:none"></div></div>
 <div class="panel admin-panel" id="adminPanel" style="display:none"><div class="admin-hero"><span class="admin-chip"><i></i>لوحة الإدارة</span><div class="admin-hero-title">مرحباً، مدير النظام</div><div class="admin-hero-sub">نظرة شاملة على أداء التطبيق. الأقسام مرتبة في مجلدات: اضغط عنوان المجلد لفتحه أو إغلاقه حتى لا تتراكم الطبقات.</div></div><div class="admin-stats"><div class="admin-stat users"><div class="ic">👥</div><div class="val" id="statUsers">—</div><div class="lab">إجمالي المستخدمين</div></div><div class="admin-stat new"><div class="ic">🆕</div><div class="val" id="statNew">—</div><div class="lab">حسابات جديدة غير مقروءة</div></div><div class="admin-stat chats"><div class="ic">💬</div><div class="val" id="statChats">—</div><div class="lab">المحادثات</div></div></div><details class="admin-folder" id="folderNewAccounts" open><summary>🆕 حسابات جديدة <span id="newAccountsBadge" style="display:none;background:#c0392b;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px"></span></summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">يظهر هنا كل حساب يُنشأ لأول مرة (الاسم و@username ووقت الإنشاء وموقع التسجيل التقريبي — الدولة والمدينة من عنوان الاتصال دون GPS، وVPN قد يغيّره — لا كلمة مرور أبداً). إذا نسي مستخدم كلمة سره أعد تعيينها له بكلمة مؤقتة من مجلد «إعادة تعيين كلمة المرور».</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="button" style="flex:1" onclick="loadNewAccounts()">تحديث الحسابات الجديدة</button><button class="primary" type="button" style="flex:1" onclick="markAllNewAccountsRead()">تعليم الكل كمقروء</button></div><div id="newAccountsList" style="margin-top:12px"></div></div></details><details class="admin-folder" id="folderAdminUsers" open><summary>👥 المستخدمون وصلاحيات الأدمن <span class="admin-count" id="adminUsersCount" style="display:none"></span></summary><div class="admin-folder-body"><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">كل إجراء خطير يطلب تأكيداً قبل التنفيذ ويُسجَّل في سجل الأدمن. جرّب أولاً على الحساب التجريبي. موقع التسجيل تقريبي (دولة/مدينة من عنوان الاتصال، وVPN قد يغيّره) والحسابات القديمة تظهر «غير معروف».</div><input id="adminUserSearch" class="field" placeholder="ابحث بالاسم أو @username" style="margin-bottom:10px" oninput="renderAdminUsers()"><button class="primary" type="button" onclick="loadAdminUsers()">تحديث قائمة المستخدمين</button><div id="adminUsersList" style="margin-top:12px"></div></div></details><details class="admin-folder" id="folderResetPassword"><summary>🔑 إعادة تعيين كلمة المرور</summary><div class="admin-folder-body"><div class="notice" style="margin:0 0 12px">قبل إعادة تعيين كلمة مرور أي مستخدم، <b>تأكد أنه صاحب الحساب فعلاً</b> (معلومة لا يعرفها غيره)، وإلا قد ينتحل شخصٌ حسابَ غيره عن طريقك.</div><label class="label" for="adminUsernameInput">اسم المستخدم</label><input id="adminUsernameInput" class="field" placeholder="مثال: mohammad_2026" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><label class="label" for="adminTempPasswordInput">كلمة مرور مؤقتة (اختياري — تُولَّد قوية إن تركتها فارغة)</label><div class="pw-wrap"><input id="adminTempPasswordInput" class="field" type="password" placeholder="8 أحرف على الأقل" autocomplete="off" dir="ltr" style="text-align:left"><button class="pw-toggle" type="button" onclick="togglePassword('adminTempPasswordInput',this)" aria-label="إظهار كلمة المرور">إظهار</button></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.8;margin-top:12px"><input id="adminVerifiedCheck" type="checkbox" style="margin-top:5px"> تأكدت من هوية صاحب الحساب قبل إعادة التعيين</label><button class="primary" id="adminResetBtn" type="button" onclick="adminResetPassword()">إعادة تعيين كلمة المرور</button></div></details><details class="admin-folder" id="folderServerSettings"><summary>⚙️ إعدادات الخادم (القواعد والإشعارات)</summary><div class="admin-folder-body"><div style="font-weight:800;font-size:14px;margin-bottom:6px">قواعد قاعدة البيانات</div><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">ينشر قواعد الأمان الحالية مباشرة دون فتح Firebase Console. اضغطه مرة واحدة بعد كل تحديث يطلب نشر القواعد.</div><button class="primary" id="adminPublishRulesBtn" type="button" onclick="adminPublishRules()">نشر قواعد قاعدة البيانات</button><div style="border-top:1px solid rgba(125,211,252,.18);margin:16px 0 12px"></div><div style="font-weight:800;font-size:14px;margin-bottom:6px">مفتاح إشعارات الويب (VAPID)</div><div style="font-size:13px;line-height:1.8;color:#a9c6e8;margin-bottom:10px">مرة واحدة: من Firebase Console ← إعدادات المشروع ← Cloud Messaging ← Web Push certificates ← Generate key pair، والصق المفتاح العام هنا واحفظه. بدونه لا تعمل إشعارات التطبيق المغلق.</div><label class="label" for="adminVapidInput">المفتاح العام VAPID</label><input id="adminVapidInput" class="field" placeholder="الصق المفتاح العام هنا" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left;margin-bottom:10px"><button class="primary" id="adminVapidBtn" type="button" onclick="adminSaveVapid()">حفظ مفتاح الإشعارات</button></div></details><div id="adminStatus" class="notice" style="display:none"></div></div>
@@ -1527,7 +1535,7 @@ if(firebaseAuth){
    // قائمة حقيقية مخزنة فوراً (دون انتظار الشبكة أو حفظ الملف)، ثم تحديث لحظي بالخلفية
    try{const cached=JSON.parse(localStorage.getItem('alhloo_chats_'+user.uid)||'null');if(cached)renderChatRows(cached,user);}catch(e){}
    await dbReady;
-   subscribeAliases(user);subscribeChats(user);startIncomingListener(user);resolvePendingInvite(user);watchMyAccountStatus(user);setTimeout(()=>refreshPushRegistration(user),1200);
+   subscribeAliases(user);subscribeChats(user);startIncomingListener(user);resolvePendingInvite(user);ensureMyShareLink(user).catch(e=>console.error('auto share link',e));watchMyAccountStatus(user);setTimeout(()=>refreshPushRegistration(user),1200);
    saveUserProfile(user).then(()=>hideDbNotice()).catch(e=>showDbNotice(e));
   }else{
    const firstResolve=!authResolved;authResolved=true;window.__instantUid=null;try{localStorage.removeItem('alhloo_last_uid');}catch(e){}
@@ -2440,38 +2448,65 @@ function makeInviteToken(){
  else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
  return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 }
-async function shareMyAccount(){
- if(!currentUser){shareSay('سجّل دخولك أولاً.');return;}
- if(accountBlocked())return;
- const btn=document.getElementById('shareBtn');btn.disabled=true;btn.textContent='جاري إنشاء الرابط…';shareSay('');
- try{
+let shareLinkEnsuring=null;
+function paintShareLink(token,expiresAt){
+ lastShareToken=token;
+ try{localStorage.setItem('raselni_share_token_'+currentUser.uid,token);}catch(e){}
+ const url=location.origin+'/?invite='+token;
+ const input=document.getElementById('shareLinkInput');if(input)input.value=url;
+ const wrap=document.getElementById('shareLinkWrap');if(wrap)wrap.style.display='block';
+ return url;
+}
+// رابط مشاركة خاص بكل مستخدم يُنشأ تلقائياً عند تسجيل الدخول (ويُعاد استعماله
+// ما دام صالحاً، ويتجدّد بعد انتهاء 24 ساعة) — لا حاجة لضغط أي زر لإنشائه.
+async function ensureMyShareLink(user){
+ user=user||currentUser;
+ if(!user||accountBlocked())return '';
+ if(shareLinkEnsuring)return shareLinkEnsuring;
+ shareLinkEnsuring=(async()=>{
   await dbReady;if(!db)throw new Error('no-db');
+  const saved=lastShareToken||localStorage.getItem('raselni_share_token_'+user.uid);
+  if(saved&&/^[a-f0-9]{32,64}$/.test(saved)){
+   try{
+    const snap=await db.collection('inviteLinks').doc(saved).get();
+    const d=snap.exists?snap.data():null;
+    if(d&&d.ownerUid===user.uid&&typeof d.expiresAt==='number'&&d.expiresAt>Date.now()+5*60*1000){
+     return paintShareLink(saved,d.expiresAt);
+    }
+   }catch(e){/* ننشئ رابطاً جديداً بالأسفل */}
+  }
   const token=makeInviteToken();
-  const username=usernameFromEmail(currentUser.email||'');
+  const username=usernameFromEmail(user.email||'');
   const expiresAt=Date.now()+24*60*60*1000;
   await db.collection('inviteLinks').doc(token).set({
-   ownerUid:currentUser.uid,
-   ownerName:currentUser.displayName||username||'مستخدم راسلني',
+   ownerUid:user.uid,
+   ownerName:user.displayName||username||'مستخدم راسلني',
    ownerUsername:username||'',
    createdAt:Date.now(),expiresAt:expiresAt
   });
-  lastShareToken=token;
-  try{localStorage.setItem('raselni_share_token_'+currentUser.uid,token);}catch(e){}
-  const url=location.origin+'/?invite='+token;
-  const input=document.getElementById('shareLinkInput');input.value=url;
-  document.getElementById('shareLinkWrap').style.display='block';
-  const exp=new Date(expiresAt).toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'});
-  shareSay('رابطك جاهز وصالح حتى '+exp+' (24 ساعة).');
-  const text='راسلني على تطبيق راسلني 📨 — اضغط الرابط لبدء المحادثة معي (صالح 24 ساعة):';
+  return paintShareLink(token,expiresAt);
+ })();
+ try{return await shareLinkEnsuring;}
+ finally{shareLinkEnsuring=null;}
+}
+async function shareMyAccount(){
+ if(!currentUser){shareSay('سجّل دخولك أولاً.');return;}
+ if(accountBlocked())return;
+ const btn=document.getElementById('shareBtn');btn.disabled=true;btn.textContent='جاري تجهيز الرابط…';shareSay('');
+ try{
+  const url=await ensureMyShareLink(currentUser);
+  if(!url)throw new Error('no-link');
+  shareSay('رابطك الخاص جاهز (يتجدّد تلقائياً كل 24 ساعة).');
+  const text='راسلني على تطبيق راسلني 📨 — اضغط الرابط لبدء المحادثة معي:';
   if(navigator.share){
    try{await navigator.share({title:'راسلني 📨',text:text,url:url});}
    catch(e){/* ألغى المستخدم المشاركة: الرابط ظاهر للنسخ */}
   }else{
-   try{await navigator.clipboard.writeText(text+' '+url);shareSay('نُسخ الرابط — الصقه في واتساب أو أي مكان. صالح حتى '+exp+'.');}catch(e){}
+   try{await navigator.clipboard.writeText(text+' '+url);shareSay('نُسخ رابطك — الصقه في واتساب أو أي مكان.');}catch(e){}
   }
  }catch(e){
   console.error('share invite',e);
-  shareSay((e&&e.code==='permission-denied')?'تعذر إنشاء الرابط: قواعد قاعدة البيانات تحتاج نشراً من لوحة الأدمن أولاً.':'تعذر إنشاء رابط المشاركة. تحقق من الإنترنت وحاول مرة أخرى.');
+  shareSay((e&&e.code==='permission-denied')?'تعذر إنشاء الرابط: قواعد قاعدة البيانات تحتاج نشراً من لوحة الأدمن أولاً.':'تعذر تجهيز رابط المشاركة. تحقق من الإنترنت وحاول مرة أخرى.');
  }
  btn.disabled=false;btn.textContent='مشاركة حسابي';
 }
@@ -2509,6 +2544,62 @@ async function fetchInvite(token){
 }
 function inviteSignup(){setAuthMode('signup');const el=document.getElementById('usernameInput');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();}}
 function inviteLogin(){setAuthMode('login');const el=document.getElementById('usernameInput');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();}}
+// رابط الدعوة نفسه: إن كان تطبيق أندرويد مثبّتاً يُفتح داخله على محادثة
+// صاحب الدعوة، وإن لم يكن مثبّتاً يعود المتصفح لصفحة الدعوة نفسها
+// (noapp=1) حيث زر تثبيت التطبيق بارز. يعمل لأي مستخدم صاحب دعوة.
+function inviteAppIntentUrl(token){
+ const fallback=location.origin+'/?invite='+encodeURIComponent(token)+'&noapp=1';
+ return 'intent://'+location.host+'/?invite='+encodeURIComponent(token)
+  +'#Intent;scheme=https;package=app.alhloo.chat;S.browser_fallback_url='
+  +encodeURIComponent(fallback)+';end';
+}
+function canOpenInviteInApp(){
+ const ua=navigator.userAgent||'';
+ if(!/Android/i.test(ua))return false;
+ if(/AlhlooChatAndroid/.test(ua))return false; // داخل التطبيق أصلاً
+ if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)return false; // PWA مثبّت
+ return true;
+}
+function openInviteInApp(){
+ const token=pendingInviteToken();if(!token)return;
+ location.href=inviteAppIntentUrl(token);
+}
+function maybeAutoOpenInviteInApp(token){
+ if(!canOpenInviteInApp())return;
+ const ua=navigator.userAgent||'';
+ // محاولة تلقائية واحدة في متصفحات كروميوم فقط (كروم/بريف/سامسونغ/إيدج)؛
+ // داخل تطبيقات أخرى يبقى زر «افتح في التطبيق» اليدوي ظاهراً.
+ if(!/Chrome\/|EdgA\/|SamsungBrowser\//.test(ua))return;
+ try{
+  if(new URLSearchParams(location.search).get('noapp')==='1')return; // رجعنا من محاولة فاشلة: التطبيق غير مثبّت
+  const key='raselni_invite_app_try_'+token;
+  if(sessionStorage.getItem(key))return;
+  sessionStorage.setItem(key,'1');
+ }catch(e){return;}
+ setTimeout(()=>{location.href=inviteAppIntentUrl(token);},350);
+}
+function extractInviteToken(text){
+ const m=String(text||'').match(/invite=([a-f0-9]{32,64})/i)||String(text||'').trim().match(/^([a-f0-9]{32,64})$/i);
+ return m?m[1].toLowerCase():'';
+}
+// عند تنزيل APK من صفحة الدعوة ننسخ رابط الدعوة: تثبيت APK لا ينقل
+// حالة المتصفح إلى التطبيق، فيلصقه المستخدم مرة واحدة داخل التطبيق.
+function copyInviteLinkForInstall(){
+ const token=pendingInviteToken();if(!token)return;
+ const url=location.origin+'/?invite='+token;
+ try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url);}catch(e){}
+}
+async function applyPastedInvite(){
+ const input=document.getElementById('pasteInviteInput');
+ const st=document.getElementById('pasteInviteStatus');
+ const say=m=>{if(st){st.textContent=m;st.style.display=m?'block':'none';}};
+ const token=extractInviteToken(input?input.value:'');
+ if(!token){say('الصق رابط دعوة صحيحاً أولاً.');return;}
+ try{localStorage.setItem('raselni_pending_invite',token);}catch(e){}
+ say('تم حفظ الدعوة ✅ أنشئ حسابك أو سجّل دخولك وستفتح محادثة صاحب الدعوة تلقائياً.');
+ if(currentUser){resolvePendingInvite(currentUser);}
+ else{showInviteLanding();}
+}
 async function showInviteLanding(){
  const token=pendingInviteToken();if(!token)return;
  const panel=document.getElementById('invitePanel');if(!panel)return;
@@ -2521,11 +2612,17 @@ async function showInviteLanding(){
    panel.style.display='block';clearPendingInvite();panel.style.display='block';
    return;
   }
-  if(currentUser)return; // مسجل: resolvePendingInvite يفتح المحادثة مباشرة
+  maybeAutoOpenInviteInApp(token); // التطبيق مثبّت؟ يُفتح داخله؛ غير مثبّت؟ نعود هنا لزر التثبيت
+  if(currentUser)return; // مسجل بالمتصفح: resolvePendingInvite يفتح المحادثة مباشرة
   const who=inv.ownerName||'أحد المستخدمين';
   document.getElementById('inviteTitle').textContent='📨 دعوة من '+who;
-  document.getElementById('inviteText').textContent=who+(inv.ownerUsername?(' (@'+inv.ownerUsername+')'):'')+' يدعوك لمراسلته على راسلني. أنشئ حسابك أو سجّل دخولك وستفتح محادثتكما مباشرة. الرابط صالح حتى '+new Date(inv.expiresAt).toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})+'.';
+  document.getElementById('inviteText').textContent=who+(inv.ownerUsername?(' (@'+inv.ownerUsername+')'):'')+' يدعوك لمراسلته على راسلني. إن كان التطبيق مثبّتاً عندك ستفتح محادثتكما داخله مباشرة، وإن لم يكن مثبّتاً ثبّته من الزر بالأسفل ثم أنشئ حسابك. الرابط صالح حتى '+new Date(inv.expiresAt).toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})+'.';
   panel.style.display='block';
+  if(canOpenInviteInApp()){
+   const ob=document.getElementById('inviteOpenApp');if(ob)ob.style.display='block';
+   const dl=document.getElementById('inviteDownload');
+   if(dl){dl.className='primary';dl.textContent='⬇ تثبيت تطبيق راسلني الآن';}
+  }
  }catch(e){console.error('invite landing',e);}
 }
 async function resolvePendingInvite(user){

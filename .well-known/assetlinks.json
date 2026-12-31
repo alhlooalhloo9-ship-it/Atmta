@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.alhloo.chat",
+    "sha256_cert_fingerprints": ["AC:B9:B9:C5:51:29:AF:E4:EC:B6:39:14:20:47:53:13:A8:20:0A:2B:B4:A5:05:B4:41:A8:E4:61:5E:07:74:1A"]
+  }
+}]
