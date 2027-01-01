@@ -53,7 +53,7 @@ async function serviceAccountToken(sa) {
   const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const claims = b64url(JSON.stringify({
     iss: sa.client_email,
-    scope: 'https://www.googleapis.com/auth/datastore',
+    scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging',
     aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600
   }));
   const signer = crypto.createSign('RSA-SHA256');
@@ -180,6 +180,92 @@ async function recordSignupLocation(sa, token, caller, headers) {
   return { recorded: true };
 }
 
+// إشعار دفع للأدمن عند تسجيل حساب جديد، حتى لو التطبيق مغلق:
+// FCM لأجهزة الأدمن المسجلة (أندرويد أصلي + ويب)، مرة واحدة لكل
+// تنبيه (pushSentAt)، بلا كلمة مرور، ولا يصل لأي مستخدم عادي.
+// الضغط يفتح محادثة «الإدارة — حسابات جديدة» عبر chatId خاص.
+async function adminUids(sa, token) {
+  const { emails, uids } = allowList();
+  const out = new Set(uids);
+  for (const email of emails) {
+    try {
+      const r = await fsReq(sa, token, 'POST', ':runQuery', {
+        structuredQuery: {
+          from: [{ collectionId: 'users' }],
+          where: { fieldFilter: { field: { fieldPath: 'email' }, op: 'EQUAL', value: { stringValue: email } } },
+          limit: 1
+        }
+      });
+      const doc = r.ok && Array.isArray(r.data) && r.data[0] && r.data[0].document;
+      if (doc) out.add(String(doc.name || '').split('/').pop());
+    } catch (e) { /* بريد بلا ملف بعد */ }
+  }
+  return [...out].filter(Boolean);
+}
+async function sendFcm(sa, token, device, title, body) {
+  const data = { kind: 'new_account', chatId: 'adminnewaccounts' };
+  const message = device.platform === 'android' ? {
+    token: device.token,
+    data: Object.assign({}, data, { title, body }),
+    android: { priority: 'high', ttl: '86400s' }
+  } : {
+    token: device.token,
+    notification: { title, body },
+    data,
+    webpush: {
+      headers: { Urgency: 'high', TTL: '86400' },
+      notification: { title, body, icon: '/api/icon?size=192&v=3', badge: '/api/icon?size=192&v=3', tag: 'alhloo-new-account', vibrate: [200] },
+      fcm_options: { link: '/?chatId=adminnewaccounts' }
+    }
+  };
+  const r = await fetch('https://fcm.googleapis.com/v1/projects/' +
+    encodeURIComponent(sa.project_id) + '/messages:send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({ message })
+  });
+  if (r.ok) return true;
+  const err = await r.json().catch(() => ({}));
+  const status = err && err.error && err.error.status;
+  if ((status === 'UNREGISTERED' || status === 'INVALID_ARGUMENT') && device.path) {
+    await fsReq(sa, token, 'DELETE', device.path).catch(() => {});
+  }
+  return false;
+}
+async function pushNewAccountToAdmins(sa, token, caller) {
+  const alertPath = '/adminNewAccountAlerts/' + encodeURIComponent(caller.uid);
+  const alertRes = await fsReq(sa, token, 'GET', alertPath);
+  if (!alertRes.ok) return { pushed: 0 };
+  const alert = docFields(alertRes.data);
+  if (alert.pushSentAt) return { pushed: 0, skipped: 'already_sent' };
+  const createdMs = alert.createdAt ? Date.parse(alert.createdAt) : NaN;
+  if (!createdMs || Date.now() - createdMs > 7 * 24 * 60 * 60 * 1000) return { pushed: 0, skipped: 'stale' };
+  // علّم قبل الإرسال حتى لا يتكرر الإشعار عند أي إعادة محاولة.
+  const mark = await fsReq(sa, token, 'PATCH',
+    alertPath + '?updateMask.fieldPaths=pushSentAt',
+    { fields: { pushSentAt: { timestampValue: new Date().toISOString() } } });
+  if (!mark.ok) return { pushed: 0 };
+  const title = '🆕 حساب جديد في راسلني';
+  const loc = [alert.signupCity, alert.signupCountry].filter(Boolean).join('، ');
+  const body = 'سجّل ' + (alert.displayName || 'مستخدم') +
+    (alert.username ? ' @' + alert.username : '') + ' حساباً جديداً' +
+    (loc ? ' · 📍 ' + loc : '');
+  let pushed = 0;
+  for (const uid of await adminUids(sa, token)) {
+    if (uid === caller.uid) continue;
+    const devRes = await fsReq(sa, token, 'GET',
+      '/users/' + encodeURIComponent(uid) + '/devices?pageSize=20');
+    const docs = (devRes.ok && devRes.data.documents) || [];
+    for (const d of docs) {
+      const f = docFields(d);
+      if (!f.token) continue;
+      const device = { token: f.token, platform: f.platform || '', path: '/' + String(d.name || '').split('/documents/')[1] };
+      if (await sendFcm(sa, token, device, title, body)) pushed++;
+    }
+  }
+  return { pushed };
+}
+
 module.exports = async (req, res) => {
   const sa = parseServiceAccount();
   const { emails, uids } = allowList();
@@ -199,8 +285,13 @@ module.exports = async (req, res) => {
   if (req.method === 'POST' && earlyBody && earlyBody.action === 'record_location') {
     try {
       const token = await serviceAccountToken(sa);
-      const out = await recordSignupLocation(sa, token, caller, req.headers);
-      return send(res, 200, Object.assign({ ok: true }, out));
+      let out;
+      try { out = await recordSignupLocation(sa, token, caller, req.headers); }
+      catch (e) { out = { recorded: false, reason: 'location_failed' }; }
+      // إشعار الأدمن بالحساب الجديد حتى لو التطبيق مغلق (مرة واحدة).
+      let push = { pushed: 0 };
+      try { push = await pushNewAccountToAdmins(sa, token, caller); } catch (e) { /* الإشعار لا يعطّل التسجيل */ }
+      return send(res, 200, Object.assign({ ok: true }, out, push));
     } catch (e) {
       return send(res, 502, { ok: false, error: 'signup_location_failed' });
     }
