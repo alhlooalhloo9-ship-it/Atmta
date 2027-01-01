@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v62-topbar-contrast"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v63-admin-new-account-chat"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -417,6 +417,7 @@ body.in-chat header.top,body.in-chat .installbar{display:none!important}
 #emojiPanel button{font-size:26px;line-height:1.25;padding:7px 0;background:transparent;border:0;border-radius:12px;cursor:pointer}
 #emojiPanel button:active{background:#e8f6ef;transform:scale(.92)}
 .emoji-btn.on{background:#d9f2e4}
+.chatfilters{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.chatfilters::-webkit-scrollbar{display:none}.chatfilter{flex:none;border:1.5px solid #cfe3d8;background:#fff;color:#14503d;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13.5px}.chatfilter.active{background:#0b6b4d;color:#fff;border-color:#0b6b4d}.chatfilter .cnt{background:#c0392b;color:#fff;border-radius:999px;padding:0 7px;margin-inline-start:5px;font-size:11.5px}
 </style>
 </head>
 <body><div id="splash">راسلني 📨</div><main class="shell">
@@ -464,12 +465,13 @@ body.in-chat header.top,body.in-chat .installbar{display:none!important}
  <div class="section-head"><div><h2>المحادثات</h2><span class="muted">رسائلك ومحادثاتك</span></div><button class="secondary" style="width:auto;margin:0;padding:9px 12px" onclick="openTab('contacts')">＋ محادثة</button></div>
  <div id="dbNotice" class="demo" style="display:none"></div>
  <div id="quickRow" class="quickrow" aria-label="محادثات سريعة"></div>
- <div class="search"><span>⌕</span><input class="field" placeholder="ابحث عن محادثة…" oninput="filterPeople(this.value,'chatList')"></div>
+ <div class="chatfilters" id="chatFilters"><button class="chatfilter active" type="button" data-f="all" onclick="setChatFilter('all',this)">الكل</button><button class="chatfilter" type="button" data-f="unread" onclick="setChatFilter('unread',this)">غير المقروءة</button><button class="chatfilter" type="button" data-f="groups" onclick="setChatFilter('groups',this)">المجموعات</button><button class="chatfilter" id="chatFilterNewAccounts" type="button" data-f="newaccounts" style="display:none" onclick="setChatFilter('newaccounts',this)">🆕 حسابات جديدة<span class="cnt" id="chatFilterNewCount" style="display:none"></span></button></div><div class="search"><span>⌕</span><input class="field" placeholder="ابحث عن محادثة…" oninput="filterPeople(this.value,'chatList')"></div>
  <div id="chatList">
  <div class="person" onclick="openChat('محمد','أهلاً! كيفك؟','أ')"><div class="avatar">أ</div><div class="meta"><strong>محمد</strong><p>أهلاً! كيفك؟</p></div><span class="muted">١٢:٣٠</span></div>
  <div class="person" onclick="openChat('سارة','وصلت الصورة، شكراً','س')"><div class="avatar">س</div><div class="meta"><strong>سارة</strong><p>وصلت الصورة، شكراً</p></div><span class="muted">أمس</span></div>
  </div><div class="demo" id="chatListNote">المحادثات الظاهرة بيانات تجريبية للعرض فقط. سجّل دخولك لعرض محادثاتك الحقيقية.</div>
 </section>
+<section id="adminNewChat" class="screen"><div class="chathead"><button class="back" onclick="show('home')" aria-label="رجوع">›</button><div class="avatar">🆕</div><div><strong>الإدارة — حسابات جديدة</strong><div class="muted">تنبيهات خاصة بك كأدمن فقط</div></div></div><div class="chatbody" id="adminNewChatBody"></div></section>
 <section id="contacts" class="screen">
  <div class="section-head"><div><h2>جهات الاتصال</h2><span class="muted">اعثر على أصدقائك الموجودين بالتطبيق</span></div></div>
  <div class="search"><span>⌕</span><input class="field" placeholder="ابحث بالاسم أو اسم المستخدم أو البريد" oninput="contactSearch(this.value)"></div>
@@ -581,6 +583,7 @@ document.addEventListener('dragstart',e=>{
 unsubMyProfile=null,unsubAdminNotice=null,adminUsersCache=[];
 let isAdminUser=false,adminDisplayName='الإدارة';
 let adminUsersLoaded=false,newAccountsLoaded=false;
+let chatFilter='all';
 let newAccountsCache=[],newAccountsUnseen=0,newAccountsTimer=null,newAccountBarDismissedFor=-1;
 function accountBlocked(){if(myAccountStatus==='active')return false;alert(myAccountStatus==='suspended'?'حسابك موقوف مؤقتاً من إدارة التطبيق، ولا يمكنك الإرسال أو الاتصال حتى رفع الإيقاف.':'حسابك مقيّد من إدارة التطبيق: يمكنك قراءة محادثاتك فقط، ولا يمكنك إرسال رسائل أو صوتيات أو صور أو الاتصال حتى رفع التقييد.');return true;}
 let unsubChats=null,unsubMessages=null,searchTimer=null;
@@ -595,7 +598,7 @@ try{if(window.firebase){if(!firebase.apps.length)firebase.initializeApp(firebase
  // والتنزيل نفسه بدأ مبكراً عبر preload ويأتي من الكاش في الفتح الدافئ.
  dbReady=new Promise(res=>{const load=()=>{const sc=document.createElement('script');sc.src='https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js';sc.onload=()=>{try{db=firebase.firestore();try{db.settings({experimentalAutoDetectLongPolling:true});}catch(e){}db.enablePersistence({synchronizeTabs:true}).catch(()=>{});res(true);}catch(e){res(false);}};sc.onerror=()=>res(false);document.head.appendChild(sc);};load();});
 }}catch(e){console.error("Firebase initialization failed",e);}
-const screens=['welcome','home','contacts','search','profile','chat'];
+const screens=['welcome','home','contacts','search','profile','chat','adminNewChat'];
 let currentScreen='boot',navDepth=0,authResolved=false,wasLoggedIn=false;
 function renderScreen(id){
  if(id!=='chat'&&currentScreen==='chat'){try{if(mediaRecorder&&mediaRecorder.state==='recording')cancelRecording();}catch(e){}exitSelection(true);try{hideImageViewer();cancelImagePreview();}catch(e){}}
@@ -1282,6 +1285,27 @@ function paintReadTicks(){
   t.textContent=read?'✓✓':'✓';t.classList.toggle('read',read);t.title=read?'مقروءة':'أُرسلت';
  });
 }
+
+function setChatFilter(f,btn){chatFilter=f;document.querySelectorAll('.chatfilter').forEach(b=>b.classList.toggle('active',b.dataset.f===f));lastChatRowsSig='';if(lastChatsUser)renderChatRows(lastChatsCache,lastChatsUser);}
+function adminNewAccountsRow(){
+ const latest=newAccountsCache[0];
+ const peer={uid:'__admin_new_accounts__',displayName:'الإدارة — حسابات جديدة',username:'',email:'',photoURL:''};
+ const sub=latest?('🆕 أنشأ '+(latest.displayName||'مستخدم')+(latest.username?(' @'+latest.username):'')+' حساباً جديداً'):'تنبيهات الحسابات الجديدة';
+ const t=latest&&latest.createdAt?formatChatTime({toMillis:()=>Date.parse(latest.createdAt)}):'';
+ return personRow(peer,sub,'',()=>openAdminNewAccountsChat(),t,null,newAccountsUnseen);
+}
+function openAdminNewAccountsChat(){
+ if(!isAdminUser)return;
+ const body=document.getElementById('adminNewChatBody');body.textContent='';
+ if(!newAccountsCache.length){body.appendChild(emptyBox('لا حسابات جديدة بعد','عند إنشاء أي مستخدم حساباً جديداً ستصلك هنا رسالة بمعلوماته.'));}
+ [...newAccountsCache].reverse().forEach(a=>{
+  const b=document.createElement('div');b.className='bubble in';b.style.whiteSpace='pre-line';
+  b.textContent='🆕 حساب جديد تم إنشاؤه\nالاسم: '+(a.displayName||'مستخدم')+'\nاسم المستخدم: '+(a.username?('@'+a.username):'—')+'\nوقت الإنشاء: '+(a.createdAt?new Date(a.createdAt).toLocaleString('ar'):'غير معروف')+'\n📍 الموقع التقريبي: '+signupLocationLabel(a);
+  body.appendChild(b);
+ });
+ show('adminNewChat');body.scrollTop=body.scrollHeight;
+ if(newAccountsUnseen>0)markAllNewAccountsRead();
+}
 function renderChatRows(chats,user){
   lastChatsCache=chats;lastChatsUser=user;
   const list=document.getElementById('chatList');
@@ -1298,17 +1322,18 @@ function renderChatRows(chats,user){
    const sig=[chat.id,peerId,peerDisplayName(peer),peer.photoURL,pres&&pres.online&&pres.showPresence!==false?'1':'0',chat.lastMessage||'',t,unread,chat.deletingBy?'1':'',readAt].join('|');
    return {chat:chat,peer:peer,peerId:peerId,t:t,unread:unread,readAt:readAt,sig:sig};
   });
-  const sigAll=user.uid+'#'+items.map(it=>it.sig).join('#');
+  const sigAll=user.uid+'#'+chatFilter+'#'+(isAdminUser?('adm'+newAccountsUnseen+':'+(newAccountsCache[0]?newAccountsCache[0].uid:'')):'')+'#'+items.map(it=>it.sig).join('#');
   if(sigAll===lastChatRowsSig&&list.childElementCount)return false; // لا شيء تغيّر بصرياً (كتابة/حضور مثلاً): لا إعادة رسم
   lastChatRowsSig=sigAll;
-  if(!items.length){
-   paintChatsUnreadTotal(0);renderQuickRow([]);chatRowCache.clear();
-   if(!list.querySelector(':scope > .empty')){list.textContent='';list.appendChild(emptyBox('لا محادثات بعد','ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));}
+  const shownItems=chatFilter==='unread'?items.filter(it=>it.unread>0):(chatFilter==='groups'||chatFilter==='newaccounts')?[]:items;
+  if(!shownItems.length&&!(isAdminUser&&(chatFilter==='all'||chatFilter==='newaccounts'||(chatFilter==='unread'&&newAccountsUnseen>0)))){
+   paintChatsUnreadTotal(items.reduce((a,it)=>a+it.unread,0)+(isAdminUser?newAccountsUnseen:0));renderQuickRow(items.map(it=>({peer:it.peer})));chatRowCache.clear();list.textContent='';
+   list.appendChild(emptyBox(chatFilter==='groups'?'لا مجموعات بعد':chatFilter==='unread'?'لا رسائل غير مقروءة':'لا محادثات بعد',chatFilter==='groups'?'المجموعات ستظهر هنا عند تفعيلها.':'ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));
    return true;
   }
   list.querySelectorAll(':scope > .empty').forEach(e=>e.remove());
   let unreadTotal=0;const seen=new Set();let prev=null;
-  items.forEach(it=>{
+  shownItems.forEach(it=>{
    unreadTotal+=it.unread;seen.add(it.chat.id);
    if(activeChatId===it.chat.id&&it.peerId){activePeerReadAtMs=it.readAt;paintReadTicks();}
    const cached=chatRowCache.get(it.chat.id);
@@ -1323,7 +1348,8 @@ function renderChatRows(chats,user){
    prev=placeAfter(list,row,prev);
   });
   chatRowCache.forEach((v,id)=>{if(!seen.has(id)){v.el.remove();chatRowCache.delete(id);}});
-  paintChatsUnreadTotal(unreadTotal);
+  if(isAdminUser&&(chatFilter==='all'||chatFilter==='newaccounts'||(chatFilter==='unread'&&newAccountsUnseen>0))){const r=adminNewAccountsRow();list.prepend(r);}
+  paintChatsUnreadTotal(items.reduce((a,it)=>a+it.unread,0)+(isAdminUser?newAccountsUnseen:0));
   renderQuickRow(items.map(it=>({peer:it.peer})));
   return true;
 }
@@ -2316,6 +2342,9 @@ function paintAdminStats(){
 }
 function paintNewAccounts(){
  paintAdminStats();
+ const chip=document.getElementById('chatFilterNewAccounts');if(chip)chip.style.display=isAdminUser?'':'none';
+ const cc=document.getElementById('chatFilterNewCount');if(cc){cc.style.display=newAccountsUnseen>0?'':'none';cc.textContent=newAccountsUnseen>99?'99+':String(newAccountsUnseen);}
+ if(lastChatsUser){lastChatRowsSig='';renderChatRows(lastChatsCache,lastChatsUser);}
  const badge=document.getElementById('newAccountsBadge');
  if(badge){badge.style.display=newAccountsUnseen>0?'inline-block':'none';badge.textContent=newAccountsUnseen>0?String(newAccountsUnseen):'';}
  const bar=document.getElementById('newAccountBar');
@@ -2403,6 +2432,7 @@ function stopNewAccountsWatch(){
  newAccountsCache=[];newAccountsUnseen=0;newAccountBarDismissedFor=-1;newAccountsLoaded=false;adminUsersLoaded=false;paintAdminStats();
  const bar=document.getElementById('newAccountBar');if(bar)bar.style.display='none';
  const badge=document.getElementById('newAccountsBadge');if(badge)badge.style.display='none';
+ const chip=document.getElementById('chatFilterNewAccounts');if(chip)chip.style.display='none';if(chatFilter==='newaccounts')chatFilter='all';
 }
 
 async function loadAdminDisplayName(){
