@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100); // مقياس خط ثابت: لا تتضخم الواجهة مع حجم خط النظام
         s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.8");
+        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.9");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -197,7 +197,24 @@ public class MainActivity extends Activity {
         });
 
         requestNotificationPermissionIfNeeded();
-        loadFromIntent(getIntent());
+        // خروج مؤقت (زر الهاتف/تطبيق آخر) ثم عودة: النشاط نفسه باقٍ
+        // فلا إعادة تحميل ويبقى المستخدم بنفس المحادثة/الصفحة.
+        // إن قتل النظام العملية بالخلفية وأعاد الإنشاء بحالة محفوظة،
+        // نستعيد نفس المحادثة. الإغلاق الكامل (إزالة من الأخيرة)
+        // إنشاء جديد بلا حالة محفوظة فيفتح الرئيسية (قائمة المحادثات).
+        String restoredChat = savedInstanceState != null
+                ? savedInstanceState.getString("openChatId") : null;
+        Intent startIntent = getIntent();
+        boolean hasDeepLink = startIntent != null
+                && (startIntent.getStringExtra("raselni_chatId") != null
+                    || startIntent.getStringExtra("raselni_callId") != null
+                    || startIntent.getData() != null);
+        if (!hasDeepLink && restoredChat != null
+                && restoredChat.matches("[A-Za-z0-9_-]{3,200}")) {
+            webView.loadUrl("https://" + HOST + "/?chatId=" + Uri.encode(restoredChat));
+        } else {
+            loadFromIntent(startIntent);
+        }
     }
 
 
@@ -431,7 +448,23 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        // الضغط على أيقونة التطبيق وهو بالخلفية: ابقَ بنفس المكان،
+        // لا إعادة تحميل ولا رجوع لقائمة المحادثات. الإشعار/الرابط
+        // العميق فقط يفتح محادثته.
+        if (intent != null && Intent.ACTION_MAIN.equals(intent.getAction())
+                && intent.getData() == null
+                && intent.getStringExtra("raselni_chatId") == null
+                && intent.getStringExtra("raselni_callId") == null
+                && webView != null && webView.getUrl() != null) {
+            return;
+        }
         loadFromIntent(intent);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("openChatId", openChatId);
     }
 
     @Override
