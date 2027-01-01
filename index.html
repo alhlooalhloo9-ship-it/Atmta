@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v65-new-account-push"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v66-new-account-delete-gone"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -587,6 +587,9 @@ let isAdminUser=false,adminDisplayName='الإدارة';
 let adminUsersLoaded=false,newAccountsLoaded=false;
 let chatFilter='all';
 let newAccountsCache=[],newAccountsUnseen=0,newAccountsTimer=null,newAccountBarDismissedFor=-1;
+let deletedNewAccountUids=new Set(),newAccountsLoadGen=0;
+function loadDeletedNewAccounts(){deletedNewAccountUids=new Set();try{if(currentUser){const a=JSON.parse(localStorage.getItem('raselni_deleted_new_accounts_'+currentUser.uid)||'[]');if(Array.isArray(a))a.forEach(u=>deletedNewAccountUids.add(String(u)));}}catch(e){}}
+function rememberDeletedNewAccounts(uids){(uids||[]).forEach(u=>{if(u)deletedNewAccountUids.add(String(u));});try{if(currentUser)localStorage.setItem('raselni_deleted_new_accounts_'+currentUser.uid,JSON.stringify([...deletedNewAccountUids].slice(-500)));}catch(e){}}
 function accountBlocked(){if(myAccountStatus==='active')return false;alert(myAccountStatus==='suspended'?'حسابك موقوف مؤقتاً من إدارة التطبيق، ولا يمكنك الإرسال أو الاتصال حتى رفع الإيقاف.':'حسابك مقيّد من إدارة التطبيق: يمكنك قراءة محادثاتك فقط، ولا يمكنك إرسال رسائل أو صوتيات أو صور أو الاتصال حتى رفع التقييد.');return true;}
 let unsubChats=null,unsubMessages=null,searchTimer=null;
 let myAliases={},unsubAliases=null,lastChatsCache=[],lastChatsUser=null;
@@ -1294,7 +1297,7 @@ function adminNewAccountsRow(){
  const peer={uid:'__admin_new_accounts__',displayName:'الإدارة — حسابات جديدة',username:'',email:'',photoURL:''};
  const sub=latest?('🆕 أنشأ '+(latest.displayName||'مستخدم')+(latest.username?(' @'+latest.username):'')+' حساباً جديداً'):'تنبيهات الحسابات الجديدة';
  const t=latest&&latest.createdAt?formatChatTime({toMillis:()=>Date.parse(latest.createdAt)}):'';
- return personRow(peer,sub,'',()=>openAdminNewAccountsChat(),t,()=>adminNewAccountsMenu(),newAccountsUnseen);
+ const row=personRow(peer,sub,'',()=>openAdminNewAccountsChat(),t,()=>adminNewAccountsMenu(),newAccountsUnseen);row.dataset.adminNewRow='1';return row;
 }
 function openAdminNewAccountsChat(){
  if(!isAdminUser)return;
@@ -1304,7 +1307,7 @@ function openAdminNewAccountsChat(){
   const b=document.createElement('div');b.className='bubble in';
   const tx=document.createElement('div');tx.style.whiteSpace='pre-line';
   tx.textContent='🆕 حساب جديد تم إنشاؤه\nالاسم: '+(a.displayName||'مستخدم')+'\nاسم المستخدم: '+(a.username?('@'+a.username):'—')+'\nوقت الإنشاء: '+(a.createdAt?new Date(a.createdAt).toLocaleString('ar'):'غير معروف')+'\n📍 الموقع التقريبي: '+signupLocationLabel(a);
-  const del=document.createElement('button');del.type='button';del.className='delone';del.textContent='🗑 حذف هذه الرسالة';
+  const del=document.createElement('button');del.type='button';del.className='delone';del.textContent='🗑 حذف هذا الحساب من عندي';
   del.onclick=e=>{e.stopPropagation();confirmDeleteNewAccountAlert(a);};
   b.appendChild(tx);b.appendChild(del);
   attachLongPress(b,()=>confirmDeleteNewAccountAlert(a));
@@ -1322,13 +1325,14 @@ function adminNewAccountsMenu(){
 }
 function confirmDeleteNewAccountAlert(a){
  if(!isAdminUser||!a)return;
- confirmSheet('حذف رسالة الحساب؟','ستُحذف رسالة «'+(a.displayName||'مستخدم')+(a.username?(' @'+a.username):'')+'» من سجل الحسابات الجديدة فقط، ولن يُحذف حساب المستخدم نفسه.','🗑 حذف الرسالة',async()=>{
+ confirmSheet('حذف هذا الحساب من عندك؟','ستُحذف رسالة «'+(a.displayName||'مستخدم')+(a.username?(' @'+a.username):'')+'» كاملة من واجهة محادثاتك وسجل الحسابات الجديدة عندك فقط، ولن تظهر عندك بعدها، ولن يُحذف حساب المستخدم نفسه من النظام.','🗑 حذف هذا الحساب من عندي',async()=>{
   try{
    const data=await newAccountsApi('POST',{action:'delete_one',uid:a.uid});
-   newAccountsCache=newAccountsCache.filter(x=>x.uid!==a.uid);
-   newAccountsUnseen=data.unseen||0;newAccountsLoaded=true;
+   newAccountsLoadGen++;rememberDeletedNewAccounts([a.uid]);
+   newAccountsCache=newAccountsCache.filter(x=>x.uid!==a.uid&&!deletedNewAccountUids.has(x.uid));
+   newAccountsUnseen=Math.max(0,(data.unseen||0));newAccountsLoaded=true;
    paintNewAccounts();
-   if(currentScreen==='adminNewChat')openAdminNewAccountsChat();
+   if(currentScreen==='adminNewChat'){if(newAccountsCache.length)openAdminNewAccountsChat();else navigate('home',true);}
    voiceToast('حُذفت رسالة الحساب 🗑');
   }catch(e){showSheet('تعذر الحذف',e.message,[]);}
  });
@@ -1336,12 +1340,14 @@ function confirmDeleteNewAccountAlert(a){
 function confirmDeleteAllNewAccounts(){
  if(!isAdminUser)return;
  if(!newAccountsCache.length){voiceToast('السجل فارغ أصلاً');return;}
- confirmSheet('حذف السجل كاملاً؟','ستُحذف كل رسائل سجل الحسابات الجديدة ('+newAccountsCache.length+') نهائياً، ولن تُحذف حسابات المستخدمين أنفسهم. أي حساب يُنشأ بعد الآن سيظهر من جديد.','🗑 حذف السجل كاملاً',async()=>{
+ confirmSheet('حذف السجل كاملاً؟','ستُحذف كل رسائل سجل الحسابات الجديدة ('+newAccountsCache.length+') نهائياً من واجهة محادثاتك، وسيختفي صف السجل كاملاً من عندك، ولن تُحذف حسابات المستخدمين أنفسهم من النظام. أي حساب يُنشأ بعد الآن سيظهر من جديد.','🗑 حذف السجل كاملاً',async()=>{
   try{
+   const goneUids=newAccountsCache.map(x=>x.uid);
    await newAccountsApi('POST',{action:'delete_all'});
+   newAccountsLoadGen++;rememberDeletedNewAccounts(goneUids);
    newAccountsCache=[];newAccountsUnseen=0;newAccountsLoaded=true;newAccountBarDismissedFor=-1;
    paintNewAccounts();
-   if(currentScreen==='adminNewChat')openAdminNewAccountsChat();
+   if(currentScreen==='adminNewChat')navigate('home',true);
    voiceToast('حُذف سجل الحسابات الجديدة 🗑');
   }catch(e){showSheet('تعذر الحذف',e.message,[]);}
  });
@@ -1362,13 +1368,14 @@ function renderChatRows(chats,user){
    const sig=[chat.id,peerId,peerDisplayName(peer),peer.photoURL,pres&&pres.online&&pres.showPresence!==false?'1':'0',chat.lastMessage||'',t,unread,chat.deletingBy?'1':'',readAt].join('|');
    return {chat:chat,peer:peer,peerId:peerId,t:t,unread:unread,readAt:readAt,sig:sig};
   });
-  const sigAll=user.uid+'#'+chatFilter+'#'+(isAdminUser?('adm'+newAccountsUnseen+':'+(newAccountsCache[0]?newAccountsCache[0].uid:'')):'')+'#'+items.map(it=>it.sig).join('#');
+  const adminRowVisible=!!(isAdminUser&&newAccountsCache.length&&(chatFilter==='all'||chatFilter==='newaccounts'||(chatFilter==='unread'&&newAccountsUnseen>0)));
+ const sigAll=user.uid+'#'+chatFilter+'#'+(isAdminUser?('adm'+newAccountsUnseen+':'+newAccountsCache.map(a=>a.uid).join(',')):'')+'#'+items.map(it=>it.sig).join('#');
   if(sigAll===lastChatRowsSig&&list.childElementCount)return false; // لا شيء تغيّر بصرياً (كتابة/حضور مثلاً): لا إعادة رسم
   lastChatRowsSig=sigAll;
   const shownItems=chatFilter==='unread'?items.filter(it=>it.unread>0):(chatFilter==='groups'||chatFilter==='newaccounts')?[]:items;
-  if(!shownItems.length&&!(isAdminUser&&(chatFilter==='all'||chatFilter==='newaccounts'||(chatFilter==='unread'&&newAccountsUnseen>0)))){
+  if(!shownItems.length&&!adminRowVisible){
    paintChatsUnreadTotal(items.reduce((a,it)=>a+it.unread,0)+(isAdminUser?newAccountsUnseen:0));renderQuickRow(items.map(it=>({peer:it.peer})));chatRowCache.clear();list.textContent='';
-   list.appendChild(emptyBox(chatFilter==='groups'?'لا مجموعات بعد':chatFilter==='unread'?'لا رسائل غير مقروءة':'لا محادثات بعد',chatFilter==='groups'?'المجموعات ستظهر هنا عند تفعيلها.':'ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));
+   list.appendChild(emptyBox(chatFilter==='groups'?'لا مجموعات بعد':chatFilter==='newaccounts'?'لا حسابات جديدة':chatFilter==='unread'?'لا رسائل غير مقروءة':'لا محادثات بعد',chatFilter==='groups'?'المجموعات ستظهر هنا عند تفعيلها.':chatFilter==='newaccounts'?'عند إنشاء أي مستخدم حساباً جديداً ستظهر رسالته هنا.':'ابحث عن مستخدم مسجل من تبويب البحث وابدأ أول محادثة.'));
    return true;
   }
   list.querySelectorAll(':scope > .empty').forEach(e=>e.remove());
@@ -1388,7 +1395,8 @@ function renderChatRows(chats,user){
    prev=placeAfter(list,row,prev);
   });
   chatRowCache.forEach((v,id)=>{if(!seen.has(id)){v.el.remove();chatRowCache.delete(id);}});
-  if(isAdminUser&&(chatFilter==='all'||chatFilter==='newaccounts'||(chatFilter==='unread'&&newAccountsUnseen>0))){const r=adminNewAccountsRow();list.prepend(r);}
+  list.querySelectorAll(':scope > [data-admin-new-row]').forEach(e=>e.remove());
+  if(adminRowVisible){const r=adminNewAccountsRow();list.prepend(r);}
   paintChatsUnreadTotal(items.reduce((a,it)=>a+it.unread,0)+(isAdminUser?newAccountsUnseen:0));
   renderQuickRow(items.map(it=>({peer:it.peer})));
   return true;
@@ -2424,18 +2432,26 @@ function paintNewAccounts(){
   card.appendChild(mb);
   if(!a.read){
    const b=document.createElement('button');b.type='button';b.textContent='تعليم كمقروء';
-   b.className='admin-btn';b.style.marginTop='8px';
+   b.className='admin-btn';b.style.marginTop='8px';b.style.marginInlineEnd='6px';
    b.onclick=()=>markNewAccountRead(a.uid);
    card.appendChild(b);
   }
+  const db2=document.createElement('button');db2.type='button';db2.textContent='🗑 حذف هذا الحساب من عندي';
+  db2.className='admin-btn';db2.style.marginTop='8px';
+  db2.onclick=()=>confirmDeleteNewAccountAlert(a);
+  card.appendChild(db2);
   list.appendChild(card);
  });
 }
 async function loadNewAccounts(){
+ const gen=newAccountsLoadGen;
  try{
   const data=await newAccountsApi('GET');
-  newAccountsCache=data.accounts||[];
-  newAccountsUnseen=data.unseen||0;newAccountsLoaded=true;
+  if(gen!==newAccountsLoadGen)return; // حذفٌ حدث أثناء الجلب: لا تُعد المحذوف
+  const all=data.accounts||[];
+  const goneUnread=all.filter(a=>deletedNewAccountUids.has(a.uid)&&!a.read).length;
+  newAccountsCache=all.filter(a=>!deletedNewAccountUids.has(a.uid));
+  newAccountsUnseen=Math.max(0,(data.unseen||0)-goneUnread);newAccountsLoaded=true;
   paintNewAccounts();
  }catch(e){
   const list=document.getElementById('newAccountsList');
@@ -2459,6 +2475,7 @@ async function markAllNewAccountsRead(){
  }catch(e){adminSay(e.message);}
 }
 function startNewAccountsWatch(){
+ loadDeletedNewAccounts();
  loadNewAccounts();
  if(newAccountsTimer)clearInterval(newAccountsTimer);
  newAccountsTimer=setInterval(()=>{if(currentUser)loadNewAccounts();},60000);
@@ -2469,7 +2486,7 @@ function startNewAccountsWatch(){
 }
 function stopNewAccountsWatch(){
  if(newAccountsTimer){clearInterval(newAccountsTimer);newAccountsTimer=null;}
- newAccountsCache=[];newAccountsUnseen=0;newAccountBarDismissedFor=-1;newAccountsLoaded=false;adminUsersLoaded=false;paintAdminStats();
+ newAccountsCache=[];newAccountsUnseen=0;newAccountBarDismissedFor=-1;newAccountsLoaded=false;adminUsersLoaded=false;deletedNewAccountUids=new Set();newAccountsLoadGen++;paintAdminStats();
  const bar=document.getElementById('newAccountBar');if(bar)bar.style.display='none';
  const badge=document.getElementById('newAccountsBadge');if(badge)badge.style.display='none';
  const chip=document.getElementById('chatFilterNewAccounts');if(chip)chip.style.display='none';if(chatFilter==='newaccounts')chatFilter='all';
