@@ -257,6 +257,23 @@ module.exports = async (req, res) => {
       if (!r.ok) throw new Error('mark_read_failed');
     };
 
+    const deleteAlert = async (alert) => {
+      const r = await fsReq(sa, token, 'DELETE', '/adminNewAccountAlerts/' + encodeURIComponent(alert._id));
+      if (!r.ok && r.status !== 404) throw new Error('delete_alert_failed');
+    };
+    // حذف رسالة/سجل التنبيه فقط — لا يمس حساب المستخدم نفسه أبداً.
+    if (action === 'delete_all') {
+      for (const a of alerts) await deleteAlert(a);
+      return send(res, 200, { ok: true, action, deleted: alerts.length, unseen: 0 });
+    }
+    if (action === 'delete_one') {
+      const uid = String(body.uid || '').trim();
+      const alert = alerts.find(a => a._id === uid);
+      if (!alert) return send(res, 404, { ok: false, error: 'alert_not_found' });
+      await deleteAlert(alert);
+      const unseen = alerts.filter(a => a.read !== true && a._id !== uid).length;
+      return send(res, 200, { ok: true, action, uid, unseen });
+    }
     if (action === 'mark_all_read') {
       const unread = alerts.filter(a => a.read !== true);
       for (const a of unread) await markRead(a);
