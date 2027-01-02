@@ -16,10 +16,10 @@ export default function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({
     android: {
-      versionCode: 10,
-      versionName: '1.9',
+      versionCode: 11,
+      versionName: '2.0',
       apkUrl: '/api/apk',
-      notes: 'إشعارات أصلية للرسائل والمكالمات والتطبيق مغلق. إن رفض الهاتف التثبيت فوق النسخة القديمة، احذف القديمة أولاً ثم ثبّت هذه وسجّل دخولك.'
+      notes: 'حذف الرسائل المحددة لدى الجميع نهائياً من الطرفين، وتحديث داخل التطبيق مع نسبة التنزيل.'
     }
   });
 }

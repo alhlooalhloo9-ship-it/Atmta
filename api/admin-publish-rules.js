@@ -261,10 +261,10 @@ service cloud.firestore {
         // الاستثناء الوحيد حذف المحادثة كاملة: من علّمها deletingBy
         // باسمه يمسح رسائل الطرفين ثم وثيقة المحادثة — وهي الصلاحية
         // نفسها التي يملكها أي مشارك بحذف المحادثة كلها أصلاً.
+        // حذف لدى الجميع: أي مشارك في المحادثة يحذف أي رسالة فيها
+        // (رسائله ورسائل الطرف الآخر) نهائياً من الطرفين، بطلب أحمد.
         allow delete: if signedIn()
-          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
-          && (resource.data.senderId == request.auth.uid
-              || get(/databases/$(database)/documents/chats/$(chatId)).data.get('deletingBy', '') == request.auth.uid);
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
       }
     }
 

@@ -2,6 +2,7 @@ package app.alhloo.chat;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -13,6 +14,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -55,6 +58,8 @@ public class MainActivity extends Activity {
     private long updateDownloadId = -1;
     private Uri pendingInstallUri;
     private BroadcastReceiver downloadReceiver;
+    private AlertDialog updateProgressDialog;
+    private final Handler updateProgressHandler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,7 +95,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100); // مقياس خط ثابت: لا تتضخم الواجهة مع حجم خط النظام
         s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/1.9");
+        s.setUserAgentString(s.getUserAgentString() + " AlhlooChatAndroid/2.0");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -312,6 +317,7 @@ public class MainActivity extends Activity {
             public void onReceive(Context context, Intent intent) {
                 long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
                 if (id != updateDownloadId) return;
+                hideUpdateProgress();
                 DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
                 if (dm == null) return;
                 try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(id))) {
@@ -365,11 +371,50 @@ public class MainActivity extends Activity {
             DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
             if (dm == null) throw new IllegalStateException("no download manager");
             updateDownloadId = dm.enqueue(request);
-            Toast.makeText(this, "بدأ تنزيل التحديث داخل التطبيق…", Toast.LENGTH_SHORT).show();
+            showUpdateProgress();
         } catch (Exception e) {
             Toast.makeText(this,
                     "تعذّر بدء تنزيل التحديث — تحقق من الاتصال وحاول مجدداً",
                     Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** نافذة نسبة تنزيل التحديث داخل التطبيق نفسه. */
+    private void showUpdateProgress() {
+        hideUpdateProgress();
+        updateProgressDialog = new AlertDialog.Builder(this)
+                .setTitle("تحديث راسلني")
+                .setMessage("جارٍ تنزيل التحديث داخل التطبيق… 0%")
+                .setCancelable(false)
+                .create();
+        updateProgressDialog.show();
+        updateProgressHandler.post(new Runnable() {
+            @Override public void run() {
+                if (updateProgressDialog == null || !updateProgressDialog.isShowing()) return;
+                DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                int pct = -1;
+                if (dm != null) {
+                    try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(updateDownloadId))) {
+                        if (c != null && c.moveToFirst()) {
+                            long done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                            long total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                            if (total > 0) pct = (int) Math.min(100, done * 100 / total);
+                        }
+                    } catch (Exception ignored) { }
+                }
+                updateProgressDialog.setMessage(pct >= 0
+                        ? "جارٍ تنزيل التحديث داخل التطبيق… " + pct + "%"
+                        : "جارٍ تنزيل التحديث داخل التطبيق…");
+                updateProgressHandler.postDelayed(this, 400);
+            }
+        });
+    }
+
+    private void hideUpdateProgress() {
+        updateProgressHandler.removeCallbacksAndMessages(null);
+        if (updateProgressDialog != null) {
+            try { updateProgressDialog.dismiss(); } catch (Exception ignored) { }
+            updateProgressDialog = null;
         }
     }
 

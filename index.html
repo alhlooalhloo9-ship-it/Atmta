@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v67-stay-in-place"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v68-delete-for-everyone"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -1792,22 +1792,28 @@ function deleteSelected(){
  const mine=ids.filter(id=>{const m=currentMessages.find(x=>x.id===id);return m&&m.senderId===currentUser.uid;});
  const theirs=n-mine.length;
  const label=n===1?'الرسالة المحددة':n+' رسالة محددة';
- showSheet('حذف '+label+'؟','اختر كيف تريد الحذف. «حذف لديّ» يخفيها عندك أنت فقط وتبقى عند الطرف الآخر. «حذف لدى الجميع» يمسحها من البيانات عندك وعند الطرف الآخر معاً نهائياً'+(theirs?' — لكن رسائل الطرف الآخر ('+theirs+') لا تملك مسحها من عنده، فستُخفى لديك فقط، ورسائلك أنت ('+mine.length+') تُمسح من الطرفين.':'.'),[
+ showSheet('حذف '+label+'؟','اختر كيف تريد الحذف. «حذف لديّ» يخفيها عندك أنت فقط وتبقى عند الطرف الآخر. «حذف لدى الجميع» يمسح كل الرسائل المحددة نهائياً من البيانات عندك وعند الطرف الآخر معاً — رسائلك ورسائل الطرف الآخر على حد سواء — ولا يمكن التراجع.',[
   {label:'🙈 حذف لديّ فقط',fn:async()=>{
     mergeHidden(activeChatId,0,ids);await persistHidden(activeChatId);
     exitSelection();subscribeMessages();voiceToast('حُذفت لديك فقط 🙈');
   }},
-  {label:'🗑 حذف لدى الجميع'+(theirs&&mine.length?' (رسائلي)':''),danger:true,fn:async()=>{
-   if(!mine.length){mergeHidden(activeChatId,0,ids);await persistHidden(activeChatId);exitSelection();subscribeMessages();voiceToast('حُذفت لديك فقط 🙈');return;}
+  {label:'🗑 حذف لدى الجميع نهائياً',danger:true,fn:async()=>{
    deletingBusy=true;updateSelBar();
    try{
-    const col=db.collection('chats').doc(activeChatId).collection('messages');
-    for(let i=0;i<mine.length;i+=400){
-     const batch=db.batch();
-     mine.slice(i,i+400).forEach(id=>batch.delete(col.doc(id)));
-     await batch.commit();
+    const ref=db.collection('chats').doc(activeChatId);
+    const col=ref.collection('messages');
+    // علامة deletingBy تسمح بقواعد البيانات الحالية للمشارك بمسح
+    // رسائل الطرفين المحددة؛ تُزال فور انتهاء الحذف.
+    await ref.set({deletingBy:currentUser.uid},{merge:true});
+    try{
+     for(let i=0;i<ids.length;i+=400){
+      const batch=db.batch();
+      ids.slice(i,i+400).forEach(id=>batch.delete(col.doc(id)));
+      await batch.commit();
+     }
+    }finally{
+     try{await ref.update({deletingBy:firebase.firestore.FieldValue.delete()});}catch(e){}
     }
-    if(theirs){mergeHidden(activeChatId,0,ids);await persistHidden(activeChatId);}
     exitSelection();
     await refreshLastMessage(activeChatId);
     voiceToast('حُذفت لدى الجميع 🗑');
@@ -3742,7 +3748,7 @@ showInviteLanding();
 })();
 // تنبيه نسخة غلاف أندرويد جديدة: تحديثات الويب تصل تلقائياً عند الفتح،
 // أما تغيير الغلاف نفسه فيحتاج APK جديداً — نافذة واضحة عند الفتح داخل
-// التطبيق فقط، مع «تحديث الآن» و«لاحقاً» (تأجيل 24 ساعة، لا إخفاء نهائي).
+// التطبيق فقط، مع «تحديث الآن» و«لاحقاً» (تأجيل 12 ساعة، لا إخفاء نهائي).
 (function(){
  const ua=navigator.userAgent;
  const m=/AlhlooChatAndroid\/([0-9]+(?:\.[0-9]+)*)/.exec(ua);
@@ -3787,9 +3793,9 @@ showInviteLanding();
   const btns=document.createElement('div');btns.className='ubtns';
   const go=document.createElement('a');
   go.href=apkHrefFor(a);go.textContent='تحديث الآن';
-  go.onclick=ev=>{startUpdate(a,ev);try{localStorage.setItem(snoozeKey,String(Date.now()+24*60*60*1000));}catch(e){}wrap.classList.remove('show');};
+  go.onclick=ev=>{startUpdate(a,ev);try{localStorage.setItem(snoozeKey,String(Date.now()+12*60*60*1000));}catch(e){}wrap.classList.remove('show');};
   const later=document.createElement('button');later.type='button';later.textContent='لاحقاً';
-  later.onclick=()=>{try{localStorage.setItem(snoozeKey,String(Date.now()+24*60*60*1000));}catch(e){}wrap.classList.remove('show');};
+  later.onclick=()=>{try{localStorage.setItem(snoozeKey,String(Date.now()+12*60*60*1000));}catch(e){}wrap.classList.remove('show');};
   btns.appendChild(go);btns.appendChild(later);
   card.appendChild(icon);card.appendChild(h);card.appendChild(t);card.appendChild(btns);
   wrap.appendChild(card);document.body.appendChild(wrap);
