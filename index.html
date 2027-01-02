@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v68-delete-for-everyone"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
+<meta name="theme-color" content="#0b3d2e"><meta name="app-version" content="raselni-v69-select-and-fit"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/api/icon?size=180&v=29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="راسلني"><meta name="description" content="راسلني 📨 - تطبيق مراسلة مستقل">
 <title>راسلني 📨</title>
 <style>
 :root{--bg:#eef5f1;--card:#fff;--ink:#12312a;--muted:#71857d;--green:#0e8a63;--green2:#0b3d2e;--deep:#0b3d2e;--mint:#dff2e9;--mint2:#bfe9d6;--line:#e3eee8;--soft:#e8f4ef;--shadow:0 10px 30px rgba(11,61,46,.10)}
@@ -420,6 +420,42 @@ body.in-chat header.top,body.in-chat .installbar{display:none!important}
 #emojiPanel button:active{background:#e8f6ef;transform:scale(.92)}
 .emoji-btn.on{background:#d9f2e4}
 .chatfilters{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.chatfilters::-webkit-scrollbar{display:none}.chatfilter{flex:none;border:1.5px solid #cfe3d8;background:#fff;color:#14503d;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13.5px}.chatfilter.active{background:#0b6b4d;color:#fff;border-color:#0b6b4d}.chatfilter .cnt{background:#c0392b;color:#fff;border-radius:999px;padding:0 7px;margin-inline-start:5px;font-size:11.5px}
+
+/* v69: الضغط المطوّل على أي جزء من فقاعة الرسالة (النص، الوقت، ✓✓، الصورة، الصوت)
+   يحدّد الرسالة للحذف بدل تحديد نص النظام وقائمة النسخ المنبثقة */
+.bubble,.bubble *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bubble{-webkit-tap-highlight-color:transparent}
+
+/* v69: تناسق الحجم مع جميع الشاشات — الاسم و«متصل الآن» يأخذان المساحة
+   المتبقية كاملة في رأس المحادثة بدل الانضغاط بين الأزرار الثابتة */
+.chathead>div:nth-child(3){flex:1 1 auto;min-width:0}
+.chathead .sp{display:none}
+#chatName,#chatSubtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:400px){
+ .chathead{gap:5px;padding-left:5px;padding-right:5px}
+ .chathead .avatar{width:38px;height:38px;font-size:15px}
+ .chathead .back,.chathead .callbtn,.chathead .chatmenu{width:38px;height:38px}
+ .chathead .callbtn svg{width:21px;height:21px}
+ #chatName{font-size:16px}
+ #chatSubtitle{font-size:12.5px}
+ .bubble{max-width:88%;font-size:16px}
+ .voice{min-width:min(210px,62vw)}
+ .composer{gap:5px;padding-left:6px;padding-right:6px}
+ .composer .mic,.composer .send{width:44px;height:44px}
+ .emoji-btn,.composer .attach{width:36px;height:36px}
+ .person{gap:9px;padding:10px 11px}
+ .person .avatar{width:44px;height:44px}
+}
+@media (max-width:340px){
+ .chathead{gap:3px;padding-left:3px;padding-right:3px}
+ .chathead .avatar{width:34px;height:34px;font-size:14px}
+ .chathead .back,.chathead .callbtn,.chathead .chatmenu{width:34px;height:34px}
+ .chathead .callbtn svg{width:19px;height:19px}
+ #chatName{font-size:15px}
+ #chatSubtitle{font-size:12px}
+ .selbar{gap:5px;padding:8px}
+ .selbar button{padding:7px 9px;font-size:12px}
+}
 </style>
 </head>
 <body><div id="splash">راسلني 📨</div><main class="shell">
@@ -1625,7 +1661,7 @@ function subscribeMessages(){
     const img=document.createElement('img');img.className='msg-img';img.src=m.imageData;img.alt='صورة مرسلة';img.draggable=false;img.loading='lazy';
     if(m.imageWidth&&m.imageHeight){img.width=m.imageWidth;img.height=m.imageHeight;}
     img.onclick=e=>{
-     if(b.dataset.longPressed){delete b.dataset.longPressed;return;}
+     if(b.dataset.longPressed){delete b.dataset.longPressed;e.stopPropagation();return;}
      e.stopPropagation();
      if(selectionMode)toggleSelect(m);else openImageViewer(m);
     };
@@ -1656,12 +1692,14 @@ function subscribeMessages(){
      wrap.classList.toggle('playing',!au.paused);
     };
     btn.onclick=e=>{
-     if(selectionMode){e.preventDefault();toggleSelect(m);return;}
+     if(b.dataset.longPressed){delete b.dataset.longPressed;e.preventDefault();e.stopPropagation();return;}
+     if(selectionMode){e.preventDefault();e.stopPropagation();toggleSelect(m);return;}
      e.stopPropagation();
      if(au.paused){Object.values(voiceAudios).forEach(x=>{if(x!==au&&!x.paused)x.pause();});au.play().catch(()=>alert('تعذر تشغيل الرسالة الصوتية.'));}
      else au.pause();
     };
     wave.onclick=e=>{
+     if(b.dataset.longPressed){delete b.dataset.longPressed;e.preventDefault();e.stopPropagation();return;}
      if(selectionMode)return; // فقاعة الرسالة تتولى التحديد
      e.stopPropagation();
      const t=total();if(!t)return;
@@ -1709,6 +1747,9 @@ function attachLongPress(el,fn){
  el.addEventListener('pointercancel',cancel);
  el.addEventListener('pointerleave',cancel);
  el.addEventListener('contextmenu',e=>{e.preventDefault();});
+ // منع تحديد نص النظام داخل فقاعة الرسالة حتى لا تظهر أدوات النسخ
+ // بدل تحديد الرسالة عند الضغط المطوّل على النص أو الوقت
+ el.addEventListener('selectstart',e=>{e.preventDefault();});
 }
 function showSheet(title,text,options){
  const wrap=document.getElementById('sheetWrap'),box=document.getElementById('sheetBox');

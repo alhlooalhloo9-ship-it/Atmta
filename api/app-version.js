@@ -16,10 +16,10 @@ export default function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({
     android: {
-      versionCode: 11,
-      versionName: '2.0',
+      versionCode: 12,
+      versionName: '2.1',
       apkUrl: '/api/apk',
-      notes: 'حذف الرسائل المحددة لدى الجميع نهائياً من الطرفين، وتحديث داخل التطبيق مع نسبة التنزيل.'
+      notes: 'إصلاح تحديد الرسائل بالضغط المطوّل على النص والوقت، وتناسق حجم التطبيق و«متصل الآن» مع جميع الشاشات.'
     }
   });
 }
